@@ -10,7 +10,7 @@ import { AuthService } from './core/services/authService';
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })
-export class AppComponent {
+export class App {
   readonly auth = inject(AuthService);
   private router = inject(Router);
 
