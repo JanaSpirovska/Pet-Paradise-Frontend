@@ -29,7 +29,7 @@ export class AppointmentCalendarComponent implements OnInit {
   newHour = 11;
   newType: AppointmentType = 'VET';
 
-  readonly hours =;
+  readonly hours = Array.from({ length: 8 }, (_, index) => index + 9);
 
   readonly visibleDays = computed<string[]>(() => {
     const base = new Date(this.anchorDate() + 'T00:00:00');
