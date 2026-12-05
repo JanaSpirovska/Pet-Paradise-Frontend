@@ -1,0 +1,182 @@
+.calendar-page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem;
+}
+
+.calendar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.subtitle {
+  color: #4b5563;
+  margin-top: 0.25rem;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.view-toggle button {
+  padding: 0.5rem 0.9rem;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  cursor: pointer;
+
+  &.active {
+    background: #2563eb;
+    color: #fff;
+    border-color: #2563eb;
+  }
+}
+
+.book-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding: 0.9rem;
+  background: #f1f5f9;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+
+  input,
+  select {
+    padding: 0.45rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+  }
+}
+
+.btn-primary {
+  padding: 0.5rem 1rem;
+  background: #16a34a;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.banner {
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  background: #fef3c7;
+  color: #92400e;
+  margin-bottom: 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  &.error {
+    background: #fee2e2;
+    color: #991b1b;
+  }
+}
+
+.grid-wrapper {
+  overflow-x: auto;
+}
+
+.calendar-grid {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+
+  th,
+  td {
+    border: 1px solid #e2e8f0;
+    padding: 0.5rem;
+    vertical-align: top;
+    min-width: 140px;
+  }
+
+  th {
+    background: #f8fafc;
+    text-align: left;
+  }
+}
+
+.time-col {
+  width: 80px;
+  min-width: 80px !important;
+  font-weight: 600;
+  color: #475569;
+}
+
+.slot-cell {
+  height: 76px;
+  transition: background-color 0.15s ease;
+
+  &.slot-hover {
+    background: #dcfce7;
+  }
+
+  &.slot-conflict {
+    background: #fee2e2;
+  }
+}
+
+.appt-card {
+  padding: 0.45rem 0.6rem;
+  border-radius: 6px;
+  color: #fff;
+  cursor: grab;
+  margin-bottom: 0.3rem;
+
+  &:focus {
+    outline: 3px solid #111827;
+  }
+
+  &.vet {
+    background: #2563eb;
+  }
+
+  &.grooming {
+    background: #7c3aed;
+  }
+
+  &.locked {
+    opacity: 0.7;
+    cursor: not-allowed;
+  }
+}
+
+.appt-title {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9rem;
+}
+
+.appt-meta {
+  font-size: 0.8rem;
+  opacity: 0.9;
+}
+
+.kbd-actions {
+  display: flex;
+  gap: 0.25rem;
+  margin-top: 0.35rem;
+
+  button {
+    padding: 0.15rem 0.45rem;
+    font-size: 0.75rem;
+    border: none;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.25);
+    color: #fff;
+    cursor: pointer;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.4);
+    }
+  }
+}
