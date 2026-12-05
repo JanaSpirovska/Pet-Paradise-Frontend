@@ -1,1 +1,155 @@
-<p>appointment-calendar works!</p>
+<main class="calendar-page">
+  <header class="calendar-header">
+    <div>
+      <h1>Appointment Schedule</h1>
+      <p class="subtitle">
+        Signed in as <strong>{{ auth.userName() }}</strong> ({{ auth.role() }}) —
+        Drag appointments or focus a card and use <strong>Arrow keys</strong> to reschedule.
+      </p>
+    </div>
+
+    <div class="controls">
+      <label for="anchor-date">Start Date</label>
+      <input
+        id="anchor-date"
+        type="date"
+        [ngModel]="anchorDate()"
+        (ngModelChange)="anchorDate.set($event)"
+      />
+
+      <div class="view-toggle" role="group" aria-label="Calendar View Mode">
+        <button
+          type="button"
+          [class.active]="viewMode() === 'week'"
+          (click)="viewMode.set('week')"
+        >
+          Week View
+        </button>
+        <button
+          type="button"
+          [class.active]="viewMode() === 'day'"
+          (click)="viewMode.set('day')"
+        >
+          Day View
+        </button>
+      </div>
+    </div>
+  </header>
+
+  @if (calendar.bannerMessage()) {
+    <div class="banner" role="alert">{{ calendar.bannerMessage() }}</div>
+  }
+
+  @if (calendar.errorMessage()) {
+    <div class="banner error" role="alert">
+      {{ calendar.errorMessage() }}
+      <button type="button" (click)="calendar.loadAppointments(auth.isStaff())">Retry</button>
+    </div>
+  }
+
+  <section class="book-bar" aria-label="Book New Appointment">
+    <label for="book-date">Date</label>
+    <input id="book-date" type="date" [(ngModel)]="newDate" />
+
+    <label for="book-hour">Time</label>
+    <select id="book-hour" [(ngModel)]="newHour">
+      @for (h of hours; track h) {
+        <option [value]="h">{{ h }}:00</option>
+      }
+    </select>
+
+    <label for="book-type">Service</label>
+    <select id="book-type" [(ngModel)]="newType">
+      <option value="VET">Vet Checkup (45 min)</option>
+      <option value="GROOMING">Grooming (90 min)</option>
+    </select>
+
+    <button type="button" class="btn-primary" (click)="onBookAppointment()">
+      Book Appointment
+    </button>
+  </section>
+
+  @if (calendar.isLoading()) {
+    <p class="loading" role="status">Loading schedule (waking Render server if idle)...</p>
+  } @else {
+    <section class="grid-wrapper" aria-label="Appointment Calendar Grid">
+      <table class="calendar-grid">
+        <thead>
+          <tr>
+            <th>Time</th>
+            @for (day of visibleDays(); track day) {
+              <th>{{ day }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (hour of hours; track hour) {
+            <tr>
+              <td class="time-col">{{ hour }}:00</td>
+              @for (day of visibleDays(); track day) {
+                @let slotIso = buildSlotIso(day, hour);
+                <td
+                  class="slot-cell"
+                  [class.slot-hover]="hoverSlotIso() === slotIso && !isHoveredConflict(slotIso)"
+                  [class.slot-conflict]="isHoveredConflict(slotIso)"
+                  (dragover)="onDragOver($event, slotIso)"
+                  (dragleave)="onDragLeave()"
+                  (drop)="onDrop($event, slotIso)"
+                >
+                  @for (appt of appointmentsInSlot(day, hour); track appt.id) {
+                    <div
+                      class="appt-card"
+                      [class.vet]="appt.appointmentType === 'VET'"
+                      [class.grooming]="appt.appointmentType === 'GROOMING'"
+                      [class.locked]="!canEditAppointment(appt)"
+                      [attr.draggable]="canEditAppointment(appt)"
+                      tabindex="0"
+                      [attr.aria-label]="appt.appointmentType + ' appointment at ' + appt.timeOfAppointment"
+                      (dragstart)="onDragStart($event, appt)"
+                      (keydown)="onCardKeydown($event, appt)"
+                    >
+                      <div class="appt-title">
+                        <strong>{{ appt.appointmentType }}</strong>
+                        <span>({{ calendar.getDurationMinutes(appt.appointmentType) }}m)</span>
+                      </div>
+                      <div class="appt-meta">
+                        Client #{{ calendar.getOwnerId(appt) ?? 'N/A' }}
+                      </div>
+
+                      @if (canEditAppointment(appt)) {
+                        <div class="kbd-actions">
+                          <button
+                            type="button"
+                            aria-label="Move 1 hour earlier"
+                            (click)="shiftAppointment(appt, 0, -1)"
+                          >
+                            ↑
+                          </button>
+                          <button
+                            type="button"
+                            aria-label="Move 1 hour later"
+                            (click)="shiftAppointment(appt, 0, 1)"
+                          >
+                            ↓
+                          </button>
+                          <button
+                            type="button"
+                            aria-label="Move 1 day forward"
+                            (click)="shiftAppointment(appt, 1, 0)"
+                          >
+                            →
+                          </button>
+                        </div>
+                      }
+                    </div>
+                  }
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </section>
+  }
+</main>
+
