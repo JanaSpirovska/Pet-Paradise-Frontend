@@ -6,7 +6,7 @@ import {
   AppointmentType,
   CalendarAppointment,
   CalendarStateService
-} from '../calendar-state.service';
+} from '../../../core/services/calendarStateService';
 
 @Component({
   selector: 'app-appointment-calendar',
