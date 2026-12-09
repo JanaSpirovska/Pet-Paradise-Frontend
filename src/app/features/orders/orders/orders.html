@@ -1,0 +1,43 @@
+<main class="orders-page">
+  <header class="page-header">
+    <div>
+      <h1>My Orders</h1>
+      <p class="subtitle">Track your PetParadise supply purchases.</p>
+    </div>
+    <a routerLink="/store" class="shop-link">Back to Store</a>
+  </header>
+
+  @if (isLoading()) {
+    <p class="status-box" role="status">Loading your orders...</p>
+  } @else if (errorMessage()) {
+    <div class="status-box error" role="alert">
+      <span>{{ errorMessage() }}</span>
+      <button type="button" (click)="loadOrders()">Retry</button>
+    </div>
+  } @else if (orders().length === 0) {
+    <p class="status-box">You haven't placed any orders yet.</p>
+  } @else {
+    <section class="orders-table-wrap" aria-label="Order History">
+      <table>
+        <thead>
+          <tr>
+            <th>Order #</th>
+            <th>Date</th>
+            <th>Status</th>
+            <th>Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (order of orders(); track order.id) {
+            <tr>
+              <td><strong>#{{ order.id }}</strong></td>
+              <td>{{ order.orderDate | date: 'medium' }}</td>
+              <td><span class="status-pill">{{ order.status }}</span></td>
+              <td>{{ order.totalAmount !== undefined ? ('$' + order.totalAmount.toFixed(2)) : '—' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </section>
+  }
+</main>
