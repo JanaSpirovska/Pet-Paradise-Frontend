@@ -76,4 +76,12 @@ export class StoreService {
     const params = new HttpParams().set('page', page).set('size', size);
     return this.http.get<SpringPage<Order>>(`${this.baseUrl}/orders/my`, { params });
   }
+
+   createProduct(newProduct: Omit<Product, 'id' | 'status'>): Observable<Product> {
+    return this.http.post<Product>(`${this.baseUrl}/products/products`, {
+      ...newProduct,
+      status: newProduct.quantity > 0 ? 'AVAILABLE' : 'OUT_OF_STOCK'
+    });
+  }
+
 }
