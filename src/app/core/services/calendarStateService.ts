@@ -6,9 +6,10 @@ export type AppointmentType = 'VET' | 'GROOMING';
 
 export interface CalendarAppointment {
   id: number;
-  timeOfAppointment: string; // ISO string e.g. '2026-12-15T10:00:00'
+  timeOfAppointment: string; // e.g. '2026-12-15T10:00:00'
   appointmentType: AppointmentType;
-  customerId: number;
+  customer?: { id: number; name?: string };
+  customerId?: number;
   deletedAt?: string | null;
 }
 
@@ -17,24 +18,58 @@ export interface CalendarAppointment {
 })
 export class CalendarStateService {
   private http = inject(HttpClient);
+  private readonly baseUrl = environment.apiUrl;
 
   readonly appointments = signal<CalendarAppointment[]>([]);
   readonly isLoading = signal<boolean>(false);
   readonly errorMessage = signal<string | null>(null);
   readonly bannerMessage = signal<string | null>(null);
 
-  // Tracks latest move version per appointment ID to safely handle two quick moves in a row
+  // Per-appointment move counter to safely handle two rapid moves in a row
   private moveVersion = new Map<number, number>();
+
+  getOwnerId(appt: CalendarAppointment): number | undefined {
+    return appt.customer?.id ?? appt.customerId;
+  }
 
   getDurationMinutes(type: AppointmentType): number {
     return type === 'GROOMING' ? 90 : 45;
   }
 
-  hasOverlap(
-    proposedStartIso: string,
-    type: AppointmentType,
-    excludeId?: number
-  ): boolean {
+  loadAppointments(isStaff: boolean): void {
+    this.isLoading.set(true);
+    this.errorMessage.set(null);
+
+    if (isStaff) {
+      this.http
+        .get<{ content: CalendarAppointment[] }>(`${this.baseUrl}/appointments/appointments?size=100`)
+        .subscribe({
+          next: (page) => {
+            this.appointments.set(page.content);
+            this.isLoading.set(false);
+          },
+          error: () => {
+            this.errorMessage.set('Could not load shelter appointments. Please retry.');
+            this.isLoading.set(false);
+          }
+        });
+    } else {
+      this.http
+        .get<CalendarAppointment[]>(`${this.baseUrl}/appointments/my`)
+        .subscribe({
+          next: (list) => {
+            this.appointments.set(list);
+            this.isLoading.set(false);
+          },
+          error: () => {
+            this.errorMessage.set('Could not load your appointments. Please retry.');
+            this.isLoading.set(false);
+          }
+        });
+    }
+  }
+
+  hasOverlap(proposedStartIso: string, type: AppointmentType, excludeId?: number): boolean {
     const startA = new Date(proposedStartIso).getTime();
     const endA = startA + this.getDurationMinutes(type) * 60_000;
 
@@ -48,51 +83,68 @@ export class CalendarStateService {
     });
   }
 
-  moveAppointmentOptimistic(
-    appointmentId: number,
-    newStartIso: string,
-    canEdit: boolean
-  ): void {
+  createAppointment(timeOfAppointment: string, appointmentType: AppointmentType, customerId: number): void {
     this.bannerMessage.set(null);
 
-    if (!canEdit) {
-      this.bannerMessage.set('You can only reschedule your own appointments.');
+    if (this.hasOverlap(timeOfAppointment, appointmentType)) {
+      this.bannerMessage.set('Cannot book: that time slot overlaps with an existing appointment.');
       return;
     }
 
-    const currentList = this.appointments();
-    const target = currentList.find((a) => a.id === appointmentId);
+    this.http
+      .post<CalendarAppointment>(`${this.baseUrl}/appointments/appointments`, {
+        timeOfAppointment,
+        appointmentType,
+        customer: { id: customerId }
+      })
+      .subscribe({
+        next: (created) => {
+          this.appointments.update((list) => [...list, created]);
+          this.bannerMessage.set('Appointment booked successfully.');
+        },
+        error: (err: HttpErrorResponse) => {
+          this.bannerMessage.set(
+            err.status === 409
+              ? 'Slot conflict (409): someone else just booked this time.'
+              : 'Failed to create appointment.'
+          );
+        }
+      });
+  }
+
+  moveAppointmentOptimistic(appointmentId: number, newStartIso: string, canEdit: boolean): void {
+    this.bannerMessage.set(null);
+
+    if (!canEdit) {
+      this.bannerMessage.set('Access denied: you can only reschedule your own appointments.');
+      return;
+    }
+
+    const target = this.appointments().find((a) => a.id === appointmentId);
     if (!target || target.timeOfAppointment === newStartIso) return;
 
-    // Client-side overlap check for immediate feedback
     if (this.hasOverlap(newStartIso, target.appointmentType, appointmentId)) {
       this.bannerMessage.set('Cannot move here: time slot overlaps with another appointment.');
       return;
     }
 
-    // Increment per-appointment move version to handle rapid consecutive drags
     const nextVersion = (this.moveVersion.get(appointmentId) ?? 0) + 1;
     this.moveVersion.set(appointmentId, nextVersion);
-
     const previousTime = target.timeOfAppointment;
 
-    // 1. Optimistic UI update: reflect new slot immediately
+    // 1. Optimistic update: move immediately in Signals
     this.appointments.update((list) =>
-      list.map((a) =>
-        a.id === appointmentId ? { ...a, timeOfAppointment: newStartIso } : a
-      )
+      list.map((a) => (a.id === appointmentId ? { ...a, timeOfAppointment: newStartIso } : a))
     );
 
-    // 2. Persist to Spring Boot backend
+    // 2. Persist to backend and roll back if rejected (409 or error)
     this.http
-      .put<CalendarAppointment>(`${environment.apiUrl}/appointments/${appointmentId}`, {
+      .put<CalendarAppointment>(`${this.baseUrl}/appointments/${appointmentId}`, {
         timeOfAppointment: newStartIso,
-        appointmentType: target.appointmentType,
-        customerId: target.customerId
+        appointmentType: target.appointmentType
       })
       .subscribe({
         next: (saved) => {
-          // Only apply server response if no newer move has been triggered since
           if (this.moveVersion.get(appointmentId) === nextVersion) {
             this.appointments.update((list) =>
               list.map((a) => (a.id === appointmentId ? saved : a))
@@ -100,18 +152,15 @@ export class CalendarStateService {
           }
         },
         error: (err: HttpErrorResponse) => {
-          // Roll back only if this is still the latest move attempt for this appointment
           if (this.moveVersion.get(appointmentId) === nextVersion) {
             this.appointments.update((list) =>
-              list.map((a) =>
-                a.id === appointmentId ? { ...a, timeOfAppointment: previousTime } : a
-              )
+              list.map((a) => (a.id === appointmentId ? { ...a, timeOfAppointment: previousTime } : a))
             );
-            const reason =
+            this.bannerMessage.set(
               err.status === 409
-                ? 'Slot conflict (409): someone else booked this time. Move rolled back.'
-                : 'Could not save appointment move. Reverted to previous time.';
-            this.bannerMessage.set(reason);
+                ? 'Conflict (409): another user took this slot. Appointment rolled back.'
+                : 'Server error while saving move. Reverted to previous slot.'
+            );
           }
         }
       });
