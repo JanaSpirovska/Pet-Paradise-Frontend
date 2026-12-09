@@ -7,6 +7,11 @@
     <nav aria-label="Main Navigation" class="nav-links">
       <a routerLink="/calendar" routerLinkActive="active">Calendar</a>
       <a routerLink="/animals" routerLinkActive="active">Animals</a>
+      <a routerLink="/matcher" routerLinkActive="active">Pet Matcher</a>
+      <a routerLink="/store" routerLinkActive="active">Store</a>
+      @if (!auth.isStaff()) {
+        <a routerLink="/orders" routerLinkActive="active">My Orders</a>
+      }
       @if (auth.isStaff()) {
         <a routerLink="/analytics" routerLinkActive="active">Analytics (Staff)</a>
       }
