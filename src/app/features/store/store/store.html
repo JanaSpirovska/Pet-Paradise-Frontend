@@ -1,1 +1,86 @@
-<p>store works!</p>
+<main class="store-page">
+  <header class="page-header">
+    <div>
+      <h1>Pet Supply Store</h1>
+      <p class="subtitle">
+        {{ auth.isStaff() ? 'Staff Inventory Mode: adjust stock levels live.' : 'Shop food, toys, and comfort gear for your pet.' }}
+      </p>
+    </div>
+  </header>
+
+  @if (bannerMessage()) {
+    <div class="status-box" role="alert">{{ bannerMessage() }}</div>
+  }
+
+  @if (isLoading()) {
+    <p class="status-box" role="status">Loading supply catalog...</p>
+  } @else if (errorMessage()) {
+    <div class="status-box error" role="alert">
+      <span>{{ errorMessage() }}</span>
+      <button type="button" (click)="loadProducts()">Retry</button>
+    </div>
+  } @else {
+    <div class="store-layout">
+      <section class="product-grid" aria-label="Product Catalog">
+        @for (item of products(); track item.id) {
+          <article class="product-card">
+            <div class="card-top">
+              <span class="cat-tag">{{ item.category }}</span>
+              <strong>${{ item.price.toFixed(2) }}</strong>
+            </div>
+
+            <h2>{{ item.name }}</h2>
+            <p class="desc">{{ item.description }}</p>
+            <p class="stock">In stock: <strong>{{ item.quantity }}</strong></p>
+
+            @if (auth.isStaff()) {
+              <div class="staff-controls">
+                <button type="button" (click)="onAdjustStock(item, -1)" [disabled]="item.quantity <= 0">-1 Stock</button>
+                <button type="button" (click)="onAdjustStock(item, 1)">+1 Stock</button>
+              </div>
+            } @else {
+              <button
+                type="button"
+                class="btn-add"
+                [disabled]="item.quantity <= 0"
+                (click)="store.addToCart(item)"
+              >
+                {{ item.quantity > 0 ? 'Add to Cart' : 'Out of Stock' }}
+              </button>
+            }
+          </article>
+        }
+      </section>
+
+      @if (!auth.isStaff()) {
+        <aside class="cart-panel" aria-label="Shopping Cart">
+          <h2>Your Cart ({{ store.totalItems() }})</h2>
+
+          @if (store.cart().length === 0) {
+            <p class="empty-cart">Your cart is empty.</p>
+          } @else {
+            <ul class="cart-list">
+              @for (entry of store.cart(); track entry.product.id) {
+                <li>
+                  <span>{{ entry.product.name }} × {{ entry.quantity }}</span>
+                  <button type="button" (click)="store.removeFromCart(entry.product.id)">Remove</button>
+                </li>
+              }
+            </ul>
+
+            <p class="cart-total">Total: <strong>${{ store.totalPrice().toFixed(2) }}</strong></p>
+
+            <button
+              type="button"
+              class="btn-checkout"
+              [disabled]="isCheckingOut()"
+              (click)="onCheckout()"
+            >
+              {{ isCheckingOut() ? 'Placing Order...' : 'Place Order' }}
+            </button>
+          }
+        </aside>
+      }
+    </div>
+  }
+</main>
