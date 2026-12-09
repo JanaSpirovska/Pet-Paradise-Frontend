@@ -179,4 +179,14 @@
       background: rgba(255, 255, 255, 0.4);
     }
   }
+
+  .kbd-actions .btn-cancel {
+  margin-left: auto;
+  background: rgba(220, 38, 38, 0.85);
+
+  &:hover {
+    background: rgba(185, 28, 28, 1);
+  }
+}
+
 }
