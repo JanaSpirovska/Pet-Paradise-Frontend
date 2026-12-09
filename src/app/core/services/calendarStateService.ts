@@ -165,4 +165,31 @@ export class CalendarStateService {
         }
       });
   }
+   deleteAppointmentOptimistic(appointmentId: number, canEdit: boolean): void {
+    this.bannerMessage.set(null);
+
+    if (!canEdit) {
+      this.bannerMessage.set('Access denied: you can only cancel your own appointments.');
+      return;
+    }
+
+    const previousList = this.appointments();
+    const target = previousList.find((a) => a.id === appointmentId);
+    if (!target) return;
+
+    // 1. Optimistic removal from calendar grid
+    this.appointments.update((list) => list.filter((a) => a.id !== appointmentId));
+
+    // 2. Call DELETE /appointments/{id} and roll back if it fails
+    this.http.delete(`${this.baseUrl}/appointments/${appointmentId}`).subscribe({
+      next: () => {
+        this.bannerMessage.set('Appointment cancelled.');
+      },
+      error: () => {
+        this.appointments.set(previousList);
+        this.bannerMessage.set('Could not cancel appointment. Restored to schedule.');
+      }
+    });
+  }
+
 }
