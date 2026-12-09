@@ -19,6 +19,10 @@
     </div>
   </header>
 
+  @if (actionBanner()) {
+    <div class="status-box success" role="alert">{{ actionBanner() }}</div>
+  }
+
   @if (isLoading()) {
     <p class="status-box" role="status">Loading animals (waking Render server if idle)...</p>
   } @else if (errorMessage()) {
@@ -45,11 +49,22 @@
             <li>Energy: <strong>{{ animal.energyLevel }}</strong></li>
             <li>Good with kids: <strong>{{ animal.goodWithKids ? 'Yes' : 'No' }}</strong></li>
             <li>Needs yard: <strong>{{ animal.requiresYard ? 'Yes' : 'No' }}</strong></li>
-            <li>Friendly / Cuddly: <strong>{{ animal.friendly ? 'Friendly' : 'Shy' }} / {{ animal.cuddly ? 'Cuddly' : 'Independent' }}</strong></li>
+            <li>
+              Friendly / Cuddly:
+              <strong>{{ animal.friendly ? 'Friendly' : 'Shy' }} / {{ animal.cuddly ? 'Cuddly' : 'Independent' }}</strong>
+            </li>
           </ul>
+
+          <div class="card-actions">
+            <a class="btn-outline" [routerLink]="['/animals', animal.id]">Details</a>
+            @if (animal.status === 'AVAILABLE' && !auth.isStaff()) {
+              <button type="button" class="btn-adopt" (click)="onAdopt(animal)">
+                Adopt {{ animal.animalName }}
+              </button>
+            }
+          </div>
         </article>
       }
     </section>
   }
 </main>
-
