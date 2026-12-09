@@ -30,4 +30,12 @@ export class AnimalService {
       animalId
     });
   }
+
+   createAnimal(newAnimal: Omit<Animal, 'id' | 'status'>): Observable<Animal> {
+    return this.http.post<Animal>(`${this.baseUrl}/animals/animals`, {
+      ...newAnimal,
+      status: 'AVAILABLE'
+    });
+  }
+
 }
