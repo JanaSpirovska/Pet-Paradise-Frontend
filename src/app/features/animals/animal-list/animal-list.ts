@@ -71,4 +71,34 @@ export class AnimalListComponent implements OnInit {
       }
     });
   }
+
+   newPet = {
+    animalName: '',
+    species: 'DOG' as Species,
+    breed: '',
+    age: 1,
+    gender: 'MALE' as 'MALE' | 'FEMALE',
+    energyLevel: 'MEDIUM' as 'LOW' | 'MEDIUM' | 'HIGH',
+    goodWithKids: true,
+    friendly: true,
+    cuddly: true,
+    requiresYard: false
+  };
+
+  onCreatePet(): void {
+    if (!this.newPet.animalName || !this.newPet.breed) return;
+
+    this.animalService.createAnimal(this.newPet).subscribe({
+      next: (created) => {
+        this.animals.update((list) => [created, ...list]);
+        this.showAddModal.set(false);
+        this.actionBanner.set(`Added ${created.animalName} to the shelter directory.`);
+        this.newPet.animalName = '';
+        this.newPet.breed = '';
+      },
+      error: () => {
+        this.actionBanner.set('Failed to add new animal.');
+      }
+    });
+  }
 }
