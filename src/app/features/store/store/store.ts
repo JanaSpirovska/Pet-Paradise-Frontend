@@ -75,4 +75,30 @@ export class StoreComponent implements OnInit {
       }
     });
   }
+
+    readonly showAddProduct = signal<boolean>(false);
+  newProduct = {
+    name: '',
+    description: '',
+    category: 'FOOD' as Product['category'],
+    price: 15,
+    quantity: 10
+  };
+
+  onCreateProduct(): void {
+    if (!this.newProduct.name) return;
+
+    this.store.createProduct(this.newProduct).subscribe({
+      next: (created) => {
+        this.products.update((list) => [created, ...list]);
+        this.showAddProduct.set(false);
+        this.bannerMessage.set(`Added "${created.name}" to the store.`);
+        this.newProduct.name = '';
+        this.newProduct.description = '';
+      },
+      error: () => {
+        this.bannerMessage.set('Failed to create product.');
+      }
+    });
+  }
 }
