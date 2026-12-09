@@ -1,0 +1,67 @@
+<main class="matcher-page">
+  <header>
+    <h1>Lifestyle Pet Matcher</h1>
+    <p class="subtitle">Tell us about your home to find compatible shelter pets.</p>
+  </header>
+
+  <form class="matcher-form" (ngSubmit)="onFindMatches()">
+    <div class="field">
+      <label for="match-species">Preferred Species</label>
+      <select id="match-species" name="preferredSpecies" [(ngModel)]="profile.preferredSpecies">
+        <option [ngValue]="null">Any Species</option>
+        <option value="DOG">Dog</option>
+        <option value="CAT">Cat</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="match-activity">Your Activity Level</label>
+      <select id="match-activity" name="activityLevel" [(ngModel)]="profile.activityLevel">
+        <option value="LOW">Low (Relaxed)</option>
+        <option value="MEDIUM">Medium (Daily Walks)</option>
+        <option value="HIGH">High (Active / Outdoors)</option>
+      </select>
+    </div>
+
+    <div class="checks">
+      <label for="match-yard">
+        <input id="match-yard" name="hasYard" type="checkbox" [(ngModel)]="profile.hasYard" />
+        Fenced Yard Available
+      </label>
+
+      <label for="match-kids">
+        <input id="match-kids" name="hasKids" type="checkbox" [(ngModel)]="profile.hasKids" />
+        Children at Home
+      </label>
+    </div>
+
+    <button type="submit" [disabled]="isLoading()">
+      {{ isLoading() ? 'Matching...' : 'Find My Best Matches' }}
+    </button>
+  </form>
+
+  @if (errorMessage()) {
+    <div class="status-box error" role="alert">{{ errorMessage() }}</div>
+  }
+
+  @if (hasSearched() && !isLoading()) {
+    <section aria-label="Matched Pets">
+      <h2>Recommended Pets ({{ matches().length }})</h2>
+
+      @if (matches().length === 0) {
+        <p class="status-box">No exact matches found—try relaxing one of your filters.</p>
+      } @else {
+        <div class="match-grid">
+          @for (pet of matches(); track pet.id) {
+            <article class="match-card">
+              <h3>{{ pet.animalName }}</h3>
+              <p>{{ pet.breed }} · {{ pet.species }} · {{ pet.age }} yr(s)</p>
+              <p>Energy: <strong>{{ pet.energyLevel }}</strong></p>
+              <a [routerLink]="['/animals', pet.id]">View Full Profile →</a>
+            </article>
+          }
+        </div>
+      }
+    </section>
+  }
+</main>
