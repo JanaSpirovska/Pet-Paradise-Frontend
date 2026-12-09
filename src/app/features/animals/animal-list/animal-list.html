@@ -19,6 +19,60 @@
     </div>
   </header>
 
+   @if (auth.isStaff()) {
+    <div class="staff-bar">
+      <button type="button" class="btn-primary" (click)="showAddModal.set(!showAddModal())">
+        {{ showAddModal() ? 'Close Form' : '+ Add New Animal' }}
+      </button>
+    </div>
+
+    @if (showAddModal()) {
+      <section class="modal-card" aria-label="Add New Shelter Animal">
+        <h2>Register New Pet</h2>
+        <form (ngSubmit)="onCreatePet()" class="staff-form">
+          <div>
+            <label for="pet-name">Pet Name</label>
+            <input id="pet-name" name="animalName" required [(ngModel)]="newPet.animalName" />
+          </div>
+          <div>
+            <label for="pet-species">Species</label>
+            <select id="pet-species" name="species" [(ngModel)]="newPet.species">
+              <option value="DOG">Dog</option>
+              <option value="CAT">Cat</option>
+            </select>
+          </div>
+          <div>
+            <label for="pet-breed">Breed</label>
+            <input id="pet-breed" name="breed" required [(ngModel)]="newPet.breed" />
+          </div>
+          <div>
+            <label for="pet-age">Age (Years)</label>
+            <input id="pet-age" name="age" type="number" min="0" [(ngModel)]="newPet.age" />
+          </div>
+          <div>
+            <label for="pet-energy">Energy Level</label>
+            <select id="pet-energy" name="energyLevel" [(ngModel)]="newPet.energyLevel">
+              <option value="LOW">Low</option>
+              <option value="MEDIUM">Medium</option>
+              <option value="HIGH">High</option>
+            </select>
+          </div>
+          <div class="checks">
+            <label for="pet-kids">
+              <input id="pet-kids" name="goodWithKids" type="checkbox" [(ngModel)]="newPet.goodWithKids" />
+              Good with kids
+            </label>
+            <label for="pet-yard">
+              <input id="pet-yard" name="requiresYard" type="checkbox" [(ngModel)]="newPet.requiresYard" />
+              Requires yard
+            </label>
+          </div>
+          <button type="submit" class="btn-adopt">Save Pet</button>
+        </form>
+      </section>
+    }
+  }
+
   @if (actionBanner()) {
     <div class="status-box success" role="alert">{{ actionBanner() }}</div>
   }
