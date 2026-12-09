@@ -1,1 +1,48 @@
-<p>animal-detail works!</p>
+<main class="detail-page">
+  <a routerLink="/animals" class="back-link">← Back to All Animals</a>
+
+  @if (isLoading()) {
+    <p class="status-box" role="status">Loading pet profile...</p>
+  } @else if (errorMessage()) {
+    <div class="status-box error" role="alert">{{ errorMessage() }}</div>
+  } @else if (animal(); as pet) {
+    @if (bannerMessage()) {
+      <div class="status-box" role="alert">{{ bannerMessage() }}</div>
+    }
+
+    <article class="detail-card">
+      <header class="detail-header">
+        <div>
+          <h1>{{ pet.animalName }}</h1>
+          <p class="subtitle">{{ pet.breed }} · {{ pet.species }} · {{ pet.gender }} · {{ pet.age }} yr(s)</p>
+        </div>
+        <span class="badge" [class.adopted]="pet.status === 'ADOPTED'">{{ pet.status }}</span>
+      </header>
+
+      <section class="trait-grid" aria-label="Pet Characteristics">
+        <div class="trait-item">
+          <span>Energy Level</span>
+          <strong>{{ pet.energyLevel }}</strong>
+        </div>
+        <div class="trait-item">
+          <span>Good With Kids</span>
+          <strong>{{ pet.goodWithKids ? 'Yes' : 'No' }}</strong>
+        </div>
+        <div class="trait-item">
+          <span>Requires Fenced Yard</span>
+          <strong>{{ pet.requiresYard ? 'Yes' : 'No' }}</strong>
+        </div>
+        <div class="trait-item">
+          <span>Temperament</span>
+          <strong>{{ pet.friendly ? 'Friendly' : 'Shy' }} & {{ pet.cuddly ? 'Cuddly' : 'Independent' }}</strong>
+        </div>
+      </section>
+
+      @if (pet.status === 'AVAILABLE' && !auth.isStaff()) {
+        <button type="button" class="btn-adopt" (click)="onAdopt()">
+          Adopt {{ pet.animalName }}
+        </button>
+      }
+    </article>
+  }
+</main>
