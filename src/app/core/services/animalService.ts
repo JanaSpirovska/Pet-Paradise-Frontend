@@ -23,4 +23,11 @@ export class AnimalService {
   findMatches(profile: CustomerProfile): Observable<Animal[]> {
     return this.http.post<Animal[]>(`${this.baseUrl}/api/adoptions/matches`, profile);
   }
+  
+  adoptAnimal(customerId: number, animalId: number): Observable<unknown> {
+    return this.http.post(`${this.baseUrl}/api/adoptions`, {
+      customerId,
+      animalId
+    });
+  }
 }
