@@ -1,7 +1,7 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { AnimalService } from '../../../core/services/animal.service';
+import { AnimalService } from '../../../core/services/animalService';
 import { Animal, Species } from '../../../core/models/pet-paradise.models';
 
 @Component({
