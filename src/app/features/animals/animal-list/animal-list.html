@@ -1,1 +1,55 @@
-<p>animal-list works!</p>
+<main class="animals-page">
+  <header class="page-header">
+    <div>
+      <h1>Shelter Animals</h1>
+      <p class="subtitle">Browse pets currently cared for at PetParadise.</p>
+    </div>
+
+    <div class="filter-bar">
+      <label for="species-select">Filter by Species</label>
+      <select
+        id="species-select"
+        [ngModel]="speciesFilter()"
+        (ngModelChange)="speciesFilter.set($event)"
+      >
+        <option value="ALL">All Species</option>
+        <option value="DOG">Dogs</option>
+        <option value="CAT">Cats</option>
+      </select>
+    </div>
+  </header>
+
+  @if (isLoading()) {
+    <p class="status-box" role="status">Loading animals (waking Render server if idle)...</p>
+  } @else if (errorMessage()) {
+    <div class="status-box error" role="alert">
+      <span>{{ errorMessage() }}</span>
+      <button type="button" (click)="loadAnimals()">Retry</button>
+    </div>
+  } @else if (filteredAnimals().length === 0) {
+    <p class="status-box">No animals match your selected filter right now.</p>
+  } @else {
+    <section class="animal-grid" aria-label="Animal Directory">
+      @for (animal of filteredAnimals(); track animal.id) {
+        <article class="animal-card">
+          <div class="card-top">
+            <h2>{{ animal.animalName }}</h2>
+            <span class="badge" [class.adopted]="animal.status === 'ADOPTED'">
+              {{ animal.status }}
+            </span>
+          </div>
+
+          <p class="breed">{{ animal.breed }} · {{ animal.species }} · {{ animal.age }} yr(s)</p>
+
+          <ul class="traits">
+            <li>Energy: <strong>{{ animal.energyLevel }}</strong></li>
+            <li>Good with kids: <strong>{{ animal.goodWithKids ? 'Yes' : 'No' }}</strong></li>
+            <li>Needs yard: <strong>{{ animal.requiresYard ? 'Yes' : 'No' }}</strong></li>
+            <li>Friendly / Cuddly: <strong>{{ animal.friendly ? 'Friendly' : 'Shy' }} / {{ animal.cuddly ? 'Cuddly' : 'Independent' }}</strong></li>
+          </ul>
+        </article>
+      }
+    </section>
+  }
+</main>
+
