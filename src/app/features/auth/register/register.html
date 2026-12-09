@@ -1,1 +1,70 @@
-<p>register works!</p>
+<main class="auth-container">
+  <section class="auth-card" aria-labelledby="register-heading">
+    <h1 id="register-heading">Create PetParadise Account</h1>
+
+    @if (errorMessage()) {
+      <div class="alert alert-error" role="alert">{{ errorMessage() }}</div>
+    }
+
+    <form (ngSubmit)="onSubmit()" #regForm="ngForm">
+      <div class="form-group">
+        <label for="name">Full Name</label>
+        <input id="name" name="name" type="text" required [(ngModel)]="form.name" />
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input id="email" name="email" type="email" required [(ngModel)]="form.email" />
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" required [(ngModel)]="form.password" />
+      </div>
+
+      <div class="form-group">
+        <label for="role">Account Role</label>
+        <select id="role" name="role" [(ngModel)]="form.role">
+          <option value="ADOPTER">Adopter</option>
+          <option value="STAFF">Shelter Staff</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="species">Preferred Species</label>
+        <select id="species" name="preferredSpecies" [(ngModel)]="form.preferredSpecies">
+          <option value="DOG">Dog</option>
+          <option value="CAT">Cat</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="activity">Activity Level</label>
+        <select id="activity" name="activityLevel" [(ngModel)]="form.activityLevel">
+          <option value="LOW">Low</option>
+          <option value="MEDIUM">Medium</option>
+          <option value="HIGH">High</option>
+        </select>
+      </div>
+
+      <div class="checkbox-row">
+        <label for="hasYard">
+          <input id="hasYard" name="hasYard" type="checkbox" [(ngModel)]="form.hasYard" />
+          I have a fenced yard
+        </label>
+        <label for="hasKids">
+          <input id="hasKids" name="hasKids" type="checkbox" [(ngModel)]="form.hasKids" />
+          Children in household
+        </label>
+      </div>
+
+      <button type="submit" [disabled]="isLoading() || regForm.invalid">
+        {{ isLoading() ? 'Creating account...' : 'Register' }}
+      </button>
+    </form>
+
+    <p class="switch-link">
+      Already have an account? <a routerLink="/login">Sign in</a>
+    </p>
+  </section>
+</main>
