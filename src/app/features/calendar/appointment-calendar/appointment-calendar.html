@@ -139,6 +139,15 @@
                           >
                             →
                           </button>
+                            <button
+                            type="button"
+                            class="btn-cancel"
+                            aria-label="Cancel appointment"
+                            (click)="calendar.deleteAppointmentOptimistic(appt.id, canEditAppointment(appt))"
+                          >
+                            ✕
+                          </button>
+                        </div>
                         </div>
                       }
                     </div>
