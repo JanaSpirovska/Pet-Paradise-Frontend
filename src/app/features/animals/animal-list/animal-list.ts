@@ -22,6 +22,7 @@ export class AnimalListComponent implements OnInit {
   readonly isLoading = signal<boolean>(false);
   readonly errorMessage = signal<string | null>(null);
   readonly actionBanner = signal<string | null>(null);
+  readonly showAddModal = signal<boolean>(false);
 
   readonly filteredAnimals = computed(() => {
     const filter = this.speciesFilter();
