@@ -1,1 +1,74 @@
-<p>analytics works!</p>
+<main class="analytics-page">
+  <header class="page-header">
+    <div>
+      <h1>Shelter Analytics & Audit Trail</h1>
+      <p class="subtitle">Staff-only operational summary of adoptions and system actions.</p>
+    </div>
+    <button type="button" (click)="loadAnalytics()">Refresh Data</button>
+  </header>
+
+  @if (isLoading()) {
+    <p class="status-box" role="status">Loading analytics (waking Render server if idle)...</p>
+  } @else if (errorMessage()) {
+    <div class="status-box error" role="alert">
+      <span>{{ errorMessage() }}</span>
+      <button type="button" (click)="loadAnalytics()">Retry</button>
+    </div>
+  } @else {
+    <div class="panels">
+      <section class="panel" aria-labelledby="breed-heading">
+        <h2 id="breed-heading">Adoptions by Breed</h2>
+
+        @if (breedReports().length === 0) {
+          <p class="empty-note">No completed adoptions recorded yet.</p>
+        } @else {
+          <table>
+            <thead>
+              <tr>
+                <th>Breed</th>
+                <th>Adopted Count</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of breedReports(); track item.breed) {
+                <tr>
+                  <td>{{ item.breed }}</td>
+                  <td><strong>{{ item.count }}</strong></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </section>
+
+      <section class="panel" aria-labelledby="audit-heading">
+        <h2 id="audit-heading">Recent System Audit Log</h2>
+
+        @if (auditLogs().length === 0) {
+          <p class="empty-note">No audit events recorded yet.</p>
+        } @else {
+          <table>
+            <thead>
+              <tr>
+                <th>Action</th>
+                <th>Entity</th>
+                <th>ID</th>
+                <th>Timestamp</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (entry of auditLogs(); track entry.id) {
+                <tr>
+                  <td><span class="action-tag">{{ entry.action }}</span></td>
+                  <td>{{ entry.entityType }}</td>
+                  <td>#{{ entry.entityId }}</td>
+                  <td>{{ entry.timestamp | date: 'short' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </section>
+    </div>
+  }
+</main>
