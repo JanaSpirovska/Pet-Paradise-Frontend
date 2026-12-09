@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard, staffGuard } from './core/guards/auth.guard';
+import { authGuard, staffGuard } from './core/guards/auth-guard';
 import { LoginComponent } from './features/auth/login/login';
 import { RegisterComponent } from './features/auth/register/register';
 import { AppointmentCalendarComponent } from './features/calendar/appointment-calendar/appointment-calendar';
