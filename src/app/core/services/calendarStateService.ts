@@ -147,8 +147,20 @@ export class CalendarStateService {
         next: (saved) => {
           if (this.moveVersion.get(appointmentId) === nextVersion) {
             this.appointments.update((list) =>
-              list.map((a) => (a.id === appointmentId ? saved : a))
+              list.map((a) =>
+                a.id === appointmentId
+                  ? {
+                      ...a,
+                      ...saved,
+                      timeOfAppointment:
+                        typeof saved?.timeOfAppointment === 'string'
+                          ? saved.timeOfAppointment
+                          : newStartIso
+                    }
+                  : a
+              )
             );
+            this.bannerMessage.set('Appointment rescheduled.');
           }
         },
         error: (err: HttpErrorResponse) => {
@@ -165,7 +177,8 @@ export class CalendarStateService {
         }
       });
   }
-   deleteAppointmentOptimistic(appointmentId: number, canEdit: boolean): void {
+
+  deleteAppointmentOptimistic(appointmentId: number, canEdit: boolean): void {
     this.bannerMessage.set(null);
 
     if (!canEdit) {
@@ -191,5 +204,4 @@ export class CalendarStateService {
       }
     });
   }
-
 }
