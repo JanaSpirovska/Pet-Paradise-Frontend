@@ -20,22 +20,24 @@ export class AnimalService {
     return this.http.get<Animal>(`${this.baseUrl}/animals/${id}`);
   }
 
-  findMatches(profile: CustomerProfile): Observable<Animal[]> {
-    return this.http.post<Animal[]>(`${this.baseUrl}/api/adoptions/matches`, profile);
-  }
-  
-  adoptAnimal(customerId: number, animalId: number): Observable<unknown> {
-    return this.http.post(`${this.baseUrl}/api/adoptions`, {
-      customerId,
-      animalId
-    });
-  }
-
-   createAnimal(newAnimal: Omit<Animal, 'id' | 'status'>): Observable<Animal> {
+  createAnimal(pet: Partial<Animal>): Observable<Animal> {
     return this.http.post<Animal>(`${this.baseUrl}/animals/animals`, {
-      ...newAnimal,
+      ...pet,
+      gender: pet.gender ?? 'MALE',
+      friendly: pet.friendly ?? true,
+      cuddly: pet.cuddly ?? true,
       status: 'AVAILABLE'
     });
   }
 
+  adoptAnimal(animal: Animal): Observable<Animal> {
+    return this.http.put<Animal>(`${this.baseUrl}/animals/${animal.id}`, {
+      ...animal,
+      status: 'ADOPTED'
+    });
+  }
+
+  findMatches(profile: CustomerProfile): Observable<Animal[]> {
+    return this.http.post<Animal[]>(`${this.baseUrl}/api/adoptions/matches`, profile);
+  }
 }
