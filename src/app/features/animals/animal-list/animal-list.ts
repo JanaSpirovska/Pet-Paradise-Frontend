@@ -52,26 +52,21 @@ export class AnimalListComponent implements OnInit {
   }
 
   onAdopt(animal: Animal): void {
-    const customerId = this.auth.customerId();
-    if (!customerId || animal.status !== 'AVAILABLE') return;
+  if (!this.auth.customerId() || animal.status !== 'AVAILABLE') return;
 
-    this.actionBanner.set(null);
-    this.animalService.adoptAnimal(customerId, animal.id).subscribe({
-      next: () => {
-        this.animals.update((list) =>
-          list.map((a) => (a.id === animal.id ? { ...a, status: 'ADOPTED' } : a))
-        );
-        this.actionBanner.set(`Congratulations! You adopted ${animal.animalName}.`);
-      },
-      error: (err) => {
-        this.actionBanner.set(
-          err.status === 409
-            ? `${animal.animalName} was just adopted by someone else!`
-            : `Could not complete adoption for ${animal.animalName}.`
-        );
-      }
-    });
-  }
+  this.actionBanner.set(null);
+  this.animalService.adoptAnimal(animal).subscribe({
+    next: (updated) => {
+      this.animals.update((list) =>
+        list.map((a) => (a.id === animal.id ? updated : a))
+      );
+      this.actionBanner.set(`Congratulations! You adopted ${animal.animalName}.`);
+    },
+    error: () => {
+      this.actionBanner.set(`Could not complete adoption for ${animal.animalName}.`);
+    }
+  });
+}
 
    newPet = {
     animalName: '',
