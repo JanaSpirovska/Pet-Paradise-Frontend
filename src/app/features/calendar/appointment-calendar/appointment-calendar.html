@@ -121,29 +121,29 @@
                           <button
                             type="button"
                             aria-label="Move 1 hour earlier"
-                            (click)="shiftAppointment(appt, 0, -1)"
+                            (click)="$event.stopPropagation(); shiftAppointment(appt, 0, -1)"
                           >
                             ↑
                           </button>
                           <button
                             type="button"
                             aria-label="Move 1 hour later"
-                            (click)="shiftAppointment(appt, 0, 1)"
+                            (click)="$event.stopPropagation(); shiftAppointment(appt, 0, 1)"
                           >
                             ↓
                           </button>
                           <button
                             type="button"
                             aria-label="Move 1 day forward"
-                            (click)="shiftAppointment(appt, 1, 0)"
+                            (click)="$event.stopPropagation(); shiftAppointment(appt, 1, 0)"
                           >
                             →
                           </button>
-                            <button
+                          <button
                             type="button"
                             class="btn-cancel"
                             aria-label="Cancel appointment"
-                            (click)="calendar.deleteAppointmentOptimistic(appt.id, canEditAppointment(appt))"
+                            (click)="$event.stopPropagation(); onCancelAppointment(appt)"
                           >
                             ✕
                           </button>
@@ -160,4 +160,3 @@
     </section>
   }
 </main>
-
