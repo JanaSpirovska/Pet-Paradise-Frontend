@@ -1,8 +1,9 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable, tap } from 'rxjs';
+import { Observable, tap, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { Order, Product, SpringPage } from '../models/pet-paradise.models';
+import { AuthService } from './authService';
 
 export interface CartItem {
   product: Product;
@@ -14,6 +15,7 @@ export interface CartItem {
 })
 export class StoreService {
   private http = inject(HttpClient);
+  private auth = inject(AuthService);
   private readonly baseUrl = environment.apiUrl;
 
   private readonly cartState = signal<CartItem[]>([]);
@@ -30,6 +32,13 @@ export class StoreService {
   getProducts(page = 0, size = 50): Observable<SpringPage<Product>> {
     const params = new HttpParams().set('page', page).set('size', size);
     return this.http.get<SpringPage<Product>>(`${this.baseUrl}/products/products`, { params });
+  }
+
+  createProduct(product: Partial<Product>): Observable<Product> {
+    return this.http.post<Product>(`${this.baseUrl}/products/products`, {
+      ...product,
+      status: (product.quantity ?? 0) > 0 ? 'AVAILABLE' : 'OUT_OF_STOCK'
+    });
   }
 
   updateProductStock(product: Product, newQuantity: number): Observable<Product> {
@@ -63,25 +72,32 @@ export class StoreService {
   }
 
   placeOrder(): Observable<Order> {
+    const customerId = this.auth.customerId();
+    if (!customerId) {
+      return throwError(() => new Error('No logged-in customer ID found.'));
+    }
+
     const payload: Record<number, number> = {};
     for (const item of this.cartState()) {
       payload[item.product.id] = item.quantity;
     }
+
+    const params = new HttpParams().set('customerId', customerId);
     return this.http
-      .post<Order>(`${this.baseUrl}/orders`, payload)
+      .post<Order>(`${this.baseUrl}/orders`, payload, { params })
       .pipe(tap(() => this.clearCart()));
   }
 
   getMyOrders(page = 0, size = 20): Observable<SpringPage<Order>> {
+    const customerId = this.auth.customerId();
+    if (!customerId) {
+      return throwError(() => new Error('No logged-in customer ID found.'));
+    }
+
     const params = new HttpParams().set('page', page).set('size', size);
-    return this.http.get<SpringPage<Order>>(`${this.baseUrl}/orders/my`, { params });
+    return this.http.get<SpringPage<Order>>(
+      `${this.baseUrl}/orders/customer/${customerId}`,
+      { params }
+    );
   }
-
-   createProduct(newProduct: Omit<Product, 'id' | 'status'>): Observable<Product> {
-    return this.http.post<Product>(`${this.baseUrl}/products/products`, {
-      ...newProduct,
-      status: newProduct.quantity > 0 ? 'AVAILABLE' : 'OUT_OF_STOCK'
-    });
-  }
-
 }
