@@ -49,22 +49,17 @@ export class AnimalDetailComponent implements OnInit {
   }
 
   onAdopt(): void {
-    const pet = this.animal();
-    const customerId = this.auth.customerId();
-    if (!pet || !customerId || pet.status !== 'AVAILABLE') return;
+  const pet = this.animal();
+  if (!pet || !this.auth.customerId() || pet.status !== 'AVAILABLE') return;
 
-    this.animalService.adoptAnimal(customerId, pet.id).subscribe({
-      next: () => {
-        this.animal.set({ ...pet, status: 'ADOPTED' });
-        this.bannerMessage.set(`Congratulations! You adopted ${pet.animalName}.`);
-      },
-      error: (err) => {
-        this.bannerMessage.set(
-          err.status === 409
-            ? `${pet.animalName} has already been adopted!`
-            : 'Could not complete adoption.'
-        );
-      }
-    });
-  }
+  this.animalService.adoptAnimal(pet).subscribe({
+    next: (updated) => {
+      this.animal.set(updated);
+      this.bannerMessage.set(`Congratulations! You adopted ${pet.animalName}.`);
+    },
+    error: () => {
+      this.bannerMessage.set('Could not complete adoption.');
+    }
+  });
+ }
 }
