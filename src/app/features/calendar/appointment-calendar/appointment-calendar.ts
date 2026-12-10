@@ -60,7 +60,9 @@ export class AppointmentCalendarComponent implements OnInit {
 
   appointmentsInSlot(day: string, hour: number): CalendarAppointment[] {
     const prefix = `${day}T${hour.toString().padStart(2, '0')}`;
-    return this.calendar.appointments().filter((a) => a.timeOfAppointment.startsWith(prefix));
+    return this.calendar
+      .appointments()
+      .filter((a) => typeof a.timeOfAppointment === 'string' && a.timeOfAppointment.startsWith(prefix));
   }
 
   // --- HTML5 Drag-and-Drop Handlers ---
@@ -127,6 +129,12 @@ export class AppointmentCalendarComponent implements OnInit {
 
     const newIso = `${this.formatDate(current)}T${nextHour.toString().padStart(2, '0')}:00:00`;
     this.calendar.moveAppointmentOptimistic(appt.id, newIso, this.canEditAppointment(appt));
+  }
+
+  onCancelAppointment(appt: CalendarAppointment): void {
+    if (confirm(`Cancel this ${appt.appointmentType} appointment?`)) {
+      this.calendar.deleteAppointmentOptimistic(appt.id, this.canEditAppointment(appt));
+    }
   }
 
   onBookAppointment(): void {
