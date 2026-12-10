@@ -70,5 +70,9 @@
   - Fixed the AdoptionService in the java backend so that it fully works now. It now shows the status and disables the option to adopt an animal since it has already been adopted.
   - Couldn't view my order after placing it so I checked the backend, my Order.java entity had some problems.     @OneToMany was missing cascade = CascadeType.ALL.
   - When testing the application, I came across a different problem. When I tried to move an appointment to the next hour when there was an appointment already there, one appointment got deleted automatically. I had to fix this by implementing safeguards. I also added a prompt so that the user can confirm if they want to delete an appointment. This was added incase of accidental deletion.
+  - Tried to fix the OrderItem.java entity so that it doesnt say "items may be out of stock" when someone tries to place an order.
 - **Next steps:**
   - Deploy to Vercel
+  - Fix problem with multiple appointments. Multiple appointments cannot be booked. Only one appointment can be booked.
+  - Fix the Order problem, it still says items are out of stock
+  
