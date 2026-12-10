@@ -1,56 +1,74 @@
 # Development Log — PetParadise Adoption, Care & Supply Studio
 
 ## 2026-12-01 — Project Kickoff & Backend Pivot
-- **What I worked on:** 
-    - Reviewed professor's proposal approval feedback and updated the Spring Boot backend (`Pet-Paradise`) to replace the shared `X-API-Key` filter with JWT authentication (`ADOPTER` and `STAFF` roles) and server-side appointment time-overlap validation (`409 Conflict`). 
-    - I also deployed my backend on Render.
+- **What I worked on:**
+  - Reviewed professor's proposal approval feedback and updated the Spring Boot backend (`Pet-Paradise`) to replace the shared `X-API-Key` filter with JWT authentication (`ADOPTER` and `STAFF` roles) and server-side appointment time-overlap validation (`409 Conflict`).
+  - Deployed the Spring Boot backend on Render.
 - **Decisions made:**
   - Separated frontend and backend into two repositories so the Angular commit history stays clean and focused.
   - Made the Week/Day Appointment Calendar the architectural centerpiece using Angular Signals for optimistic drag-and-drop updates and rollback.
-- **Issues & fixes:** Found a bug in my original `AppointmentService.updateAppointment` where `timeOfAppointment` wasn't being saved; fixed it and added 45-minute (`VET`) and 90-minute (`GROOMING`) interval overlap checks.
+- **Issues & fixes:**
+  - Found a bug in my original `AppointmentService.updateAppointment` where `timeOfAppointment` wasn't being saved; fixed it and added 45-minute (`VET`) and 90-minute (`GROOMING`) interval overlap checks.
 
-
-## 2026-12-05 - Angular Frontend Setup, Angular Workspace
-- **What I worked on:** 
-    - Initialised and setup the angular front end.
-    - Created the project repository and committed my first committed
-    - Wrote the devlog file and updated it.
-    - Used AI to assist me with writing the AGENTS.md file so the AI follows the rules and guidelines clearly to help with project flow and control.
-    - Created the file which ensures that every service and component has strict TypeScript interfaces which match my Spring Boot JSON responses.
-    - Added the `AuthService` (Signals + `localStorage` session persistence) as well as the `authInterceptor` (`Bearer` token injection + `401`/`403` handling)
-    - Created the `authGuard` / `staffGuard` (`CanActivate` functional guards). The authGuard file is used to enforce login and role access (staffGuard for /analytics or stock management).
-    - Added the different services and their functionalities. Added the analyticsService, animalService, authService, calendarService and storeService.
-    - Created an authentication feature which incorporates login and registration.
-    - Added the HTML, SCSS and TS code for the Calendar feature. 
-    - Updated the app.routes.ts so /login and register work publicly, /calendar is protected by authGuard, and any unknown URL redirects cleanly- 
-    - Created accessible `LoginComponent` and `RegisterComponent` separated into `.ts`, `.html`, and `.scss` files with `<label for="...">` bindings, loading/error alerts, and demo credential fill buttons for `STAFF` and `ADOPTER` accounts.
-    - **Issues & fixes:** 
-        - Found some bugs in the code in the first few lines where there are imports. I fixed the names so that the services have the correct names.
-        - Used AI to help me fix the code in appointment-calendar, before it was "from '../calendar-state.service';" and it got changed to "from '../../../core/services/calendarStateService";
-        - I also changed the readOnly hours variable, it was previously empty. Now mArray.from creates an array with 8 items, and the callback calculates each item. 8 means that the callback runs 8 times. Index goes from 0 to 7. Index + 9 makes each value go from 9 to 16. So hours become [9, 10, 11, 12, 13, 14, 15, 16] hour slots from 9 AM to 4 PM.
-        - I had a white screen when I tried to open my angular app on my local host 4200 port which meant I clearly had an error. According to my research, I could figure the problem out using inspect. I right clicked and clicked inspect to see if I could figure out what was wrong. It said main.ts:6 RuntimeError: NG0908: In this configuration Angular requires Zone.js. My angular app was generated as a zoneless application (provideZonelessChangeDetection()), so adding provideZoneChangeDetection() caused Angular to look for zone.js. I had to change my app.config.ts file so it uses provideZonelessChangeDetection.
+## 2026-12-05 — Angular Frontend Setup & Workspace Architecture
+- **What I worked on:**
+  - Initialized and set up the Angular frontend workspace, created the GitHub repository, and pushed the initial commit.
+  - Created and updated the development log (`DEVLOG.md`).
+  - Used AI to assist with writing `AGENTS.md` so AI tools follow project rules, conventions, and workflow guardrails consistently.
+  - Created strict TypeScript interfaces matching the Spring Boot JSON responses across every service and component.
+  - Added `AuthService` (Angular Signals + `localStorage` session persistence) and `authInterceptor` (`Bearer` token injection + `401`/`403` handling).
+  - Created `authGuard` and `staffGuard` (`CanActivate` functional guards) to enforce authentication and role-based access (such as `staffGuard` for `/analytics` and stock management).
+  - Implemented core services and their functionalities: `analyticsService`, `animalService`, `authService`, `calendarService`, and `storeService`.
+  - Built the authentication feature with accessible `LoginComponent` and `RegisterComponent` split into `.ts`, `.html`, and `.scss` files with `<label for="...">` bindings, loading/error alerts, and demo credential fill buttons for `STAFF` and `ADOPTER` accounts.
+  - Added the HTML, SCSS, and TypeScript code for the Appointment Calendar feature.
+  - Updated `app.routes.ts` so `/login` and `/register` are public, `/calendar` is protected by `authGuard`, and unknown URLs redirect cleanly.
+- **Issues & fixes:**
+  - Fixed incorrect import paths and service naming mismatches across the top of component files (e.g., updating `from '../calendar-state.service'` in `appointment-calendar` to `from '../../../core/services/calendarStateService'`).
+  - Updated the `readonly hours` array from empty to `Array.from({ length: 8 }, (_, index) => index + 9)`, generating `[9, 10, 11, 12, 13, 14, 15, 16]` for 9:00 AM to 4:00 PM time slots.
+  - Debugged a blank white screen on `localhost:4200` using browser DevTools (`RuntimeError: NG0908: In this configuration Angular requires Zone.js`). Because the app was generated as a zoneless Angular application, switching `app.config.ts` from `provideZoneChangeDetection()` back to `provideZonelessChangeDetection()` resolved the crash.
 - **Where AI helped & where I steered it:**
-  - Used AI to scaffold the Signals-based `AuthService`, functional route guards, and separated component files. Steered the file structure to keep components split cleanly into `.ts`/`.html`/`.scss` and committed each service/feature incrementally.
+  - Used AI to scaffold the Signals-based `AuthService`, functional route guards, and separated component files. Steered the architecture to keep components cleanly split into `.ts`/`.html`/`.scss` files and committed each service and feature incrementally.
 - **Next steps:**
-  - Adding the Adoption Feature
+  - Add the Adoption feature.
 
-    ## 2026-12-09 — Committed Uncommitted files, Calendar Cancellation, Staff Creation Forms, Pet Details, Matcher & Deployment Prep
-  - **What I worked on:** 
-    - I committed some files which were previously not added. The files were originally updated and modified on 5th December 2026.
-    - I added the Adoption feature to the animalService.ts
-    - I added the Order Feature. This feature enables customers to place orders from the store.
-    - I added the Store Feature. This feature enables for the store to sell its products.
-    - I also added the Matcher Feature. This feature enables adopters to be matched with their ideal pets by comparing their lifestyles and needs.
-    - Enhanced `AppointmentCalendarComponent` and `CalendarStateService` with optimistic appointment cancellation (`DELETE /appointments/{id}`) and automatic rollback on failure.
-    - Added Staff management flows to `AnimalListComponent` (`+ Add New Animal` form via `POST /animals/animals`) and `StoreComponent` (`+ Add New Product` form via `POST /products/products`), while keeping one-click pet adoption (`POST /api/adoptions`) and shopping cart checkout scoped to `ADOPTER` accounts.
-    - Built the parameterized pet profile page (`AnimalDetailComponent` at `/animals/:id`) and the `MatcherComponent` (`/matcher` calling `POST /api/adoptions/matches`).
-   
-  - **Issues & fixes:** 
-    - Fixed module name in the app.routes.ts file so it is correct
-    - Removed extra div which was in the appointment-calendar.html file
-    - Had a missing signal here: this.showAddModal.set(false). It caused problems for me so I asked AI for assistance to help sort out the missing signal.
+## 2026-12-09 — Uncommitted Files, Calendar Cancellation, Staff Forms, Pet Details & Matcher
+- **What I worked on:**
+  - Committed previously uncommitted files that had been created and modified on December 5, 2026.
+  - Added the Adoption feature to `animalService.ts`.
+  - Added the Order feature so customers can place orders from the store.
+  - Added the Store feature to display and sell pet products.
+  - Added the Pet Matcher feature so adopters can compare their lifestyle and preferences against available pets.
+  - Enhanced `AppointmentCalendarComponent` and `CalendarStateService` with optimistic appointment cancellation (`DELETE /appointments/{id}`) and automatic rollback on failure.
+  - Added Staff management flows to `AnimalListComponent` (`+ Add New Animal` form via `POST /animals/animals`) and `StoreComponent` (`+ Add New Product` form via `POST /products/products`), while keeping one-click pet adoption (`POST /api/adoptions`) and shopping cart checkout scoped to `ADOPTER` accounts.
+  - Built the parameterized pet profile page (`AnimalDetailComponent` at `/animals/:id`) and `MatcherComponent` (`/matcher` calling `POST /api/adoptions/matches`).
+- **Issues & fixes:**
+  - Fixed a module name typo in `app.routes.ts`.
+  - Removed an extra closing `</div>` in `appointment-calendar.html`.
+  - Resolved a missing signal update (`this.showAddModal.set(false)`) with AI assistance so modal visibility state updates cleanly.
+- **Next steps:**
+  - Add `vercel.json` for SPA client-side routing support.
+  - Deploy `Pet-Paradise-Frontend` to Vercel for the December 14 checkpoint.
+  - Write the 3 required calendar unit tests in `calendar-state.service.spec.ts`.
+  - Update `README.md` with live Vercel and Render links, demo `STAFF` and `ADOPTER` credentials, and local setup instructions ahead of the December 14 checkpoint.
 
-  - **Next steps:**
-    - Deploy `Pet-Paradise-Frontend` to Vercel for the December 14 checkpoint, and write the 3 required calendar unit tests in `calendar-state.service.spec.ts`.
-    - Add `vercel.json` for SP 
-    - Update `README.md` with live Render API links, demo `STAFF` and `ADOPTER` credentials, and local setup instructions ahead of the December 14 checkpoint.
+## 2026-12-10 — Bug and Feature Fixing, Vercel JSON file, Updated README & DEVLOG
+- **What I worked on:**
+  - Added `vercel.json` for SPA client-side routing support.
+  - Updated the README file
+  - Updated the DEVLOG file
+  - Fixed the Order feature so that it works, it had a problem since POST was being sent without the ID of the customer. It previously did not let me place any orders.
+  - Fixed the Adoption problem, it would not let me adopt an animal. It also did not update the status of the adopted animal after an adoption occured.
+  - Added a new file to conduct testing
+  - Changes app.spec.ts so that more tests are passed
+- **Issues & fixes:**
+  - Fixed a module name typo in `app.routes.ts`.
+  - When I was testing my application, I noticed that I could not place an order. I used AI to help me identify the issues by comparing my frontend with my backend. There were two problems with placing an order.
+   1 - POST /orders requires @RequestParam("customerId") Long customerId in the query string (POST /orders?customerId=2), which is why sending POST /orders without ?customerId=... returned a 400 Bad Request. 
+   2 - Fetching a customer's orders is mapped at GET /orders/customer/{customerId} (not /orders/my).
+  - I also came across a problem when it comes to the adoption, I could not adopt an animal. AdoptionController    only has @PostMapping("/matches") — there is no POST /api/adoptions endpoint! That's why clicking Adopt failed with 404 Not Found (or 405). FIX - Update adoptAnimal to accept the Animal object and send PUT /animals/{id} with status: 'ADOPTED':
+  - I tested the fixes and came across different problems, animals could be adopted but their statuses do not change! Turns out, I had a bug in my backend file 'AnimalService.java'. It copies every single field from updatedAnimal (animalName, age, gender, breed, etc.), except animal.setStatus(...) is completely missing!
+  - Fixed the AdoptionService in the java backend so that it fully works now. It now shows the status and disables the option to adopt an animal since it has already been adopted.
+  - Couldn't view my order after placing it so I checked the backend, my Order.java entity had some problems.     @OneToMany was missing cascade = CascadeType.ALL.
+  - When testing the application, I came across a different problem. When I tried to move an appointment to the next hour when there was an appointment already there, one appointment got deleted automatically. I had to fix this by implementing safeguards. I also added a prompt so that the user can confirm if they want to delete an appointment. This was added incase of accidental deletion.
+- **Next steps:**
+  - Deploy to Vercel
