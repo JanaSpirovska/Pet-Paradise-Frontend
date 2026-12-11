@@ -1,6 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable, tap, throwError } from 'rxjs';
+import { Observable, map, tap, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { Order, Product, SpringPage } from '../models/pet-paradise.models';
 import { AuthService } from './authService';
@@ -71,7 +71,7 @@ export class StoreService {
     this.cartState.set([]);
   }
 
-  placeOrder(): Observable<Order> {
+  placeOrder(): Observable<void> {
     const customerId = this.auth.customerId();
     if (!customerId) {
       return throwError(() => new Error('No logged-in customer ID found.'));
@@ -84,8 +84,11 @@ export class StoreService {
 
     const params = new HttpParams().set('customerId', customerId);
     return this.http
-      .post<Order>(`${this.baseUrl}/orders`, payload, { params })
-      .pipe(tap(() => this.clearCart()));
+      .post(`${this.baseUrl}/orders`, payload, { params, responseType: 'text' })
+      .pipe(
+        tap(() => this.clearCart()),
+        map(() => undefined)
+      );
   }
 
   getMyOrders(page = 0, size = 20): Observable<SpringPage<Order>> {
