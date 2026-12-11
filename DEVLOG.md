@@ -73,6 +73,15 @@
   - Tried to fix the OrderItem.java entity so that it doesnt say "items may be out of stock" when someone tries to place an order.
 - **Next steps:**
   - Deploy to Vercel
-  - Fix problem with multiple appointments. Multiple appointments cannot be booked. Only one appointment can be booked.
   - Fix the Order problem, it still says items are out of stock
-  
+
+  ## 2026-12-11 — Bug Fixing, Vercel Deployment
+- **What I worked on:**
+  - Tried to fix the problem with the "out of stock message when placing an order". When I tried again it said this: "Checkout failed: Unexpected token ']', ..."derItems":]}}]}}]}}]"... is not valid JSON (HTTP 201)". Fixed the import on the storeService file. 
+  - Deployed frontend to vercel
+- **Issues & fixes:**
+  - Fixed the problem when placing an order.
+  - Fixed the backend file Product.java to include JsonIgnore
+  - **Next steps:**
+  - Display order history so that the customers can see their orders
+  - Display the appointments on the calendar which have been booked by other customers
