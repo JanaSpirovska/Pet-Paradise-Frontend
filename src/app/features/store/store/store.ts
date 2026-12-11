@@ -1,4 +1,5 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -69,11 +70,45 @@ export class StoreComponent implements OnInit {
         this.isCheckingOut.set(false);
         this.router.navigate(['/orders']);
       },
-      error: () => {
+      error: (error: unknown) => {
         this.isCheckingOut.set(false);
-        this.bannerMessage.set('Checkout failed—one or more items may be out of stock.');
+        this.bannerMessage.set(this.getCheckoutErrorMessage(error));
       }
     });
+  }
+
+  private getCheckoutErrorMessage(error: unknown): string {
+    if (error instanceof HttpErrorResponse) {
+      const serverMessage = this.getServerErrorMessage(error.error);
+      if (serverMessage) {
+        return `Checkout failed: ${serverMessage} (HTTP ${error.status}).`;
+      }
+
+      return error.status === 0
+        ? 'Checkout failed: Could not reach the server. Please try again.'
+        : `Checkout failed: The server returned HTTP ${error.status}.`;
+    }
+
+    return error instanceof Error
+      ? `Checkout failed: ${error.message}`
+      : 'Checkout failed because of an unexpected error.';
+  }
+
+  private getServerErrorMessage(body: unknown): string | null {
+    if (typeof body === 'string' && body.trim()) {
+      return body.trim();
+    }
+
+    if (
+      typeof body === 'object' &&
+      body !== null &&
+      'message' in body &&
+      typeof body.message === 'string'
+    ) {
+      return body.message;
+    }
+
+    return null;
   }
 
     readonly showAddProduct = signal<boolean>(false);
