@@ -20,7 +20,8 @@
 - **Exact Backend Endpoints & JSON Shapes:**
   - Animals: `GET /animals/animals` (paginated `{ content, totalElements, totalPages, number, size }`), `GET /animals/{id}`
   - Matcher: `POST /api/adoptions/matches` (accepts `CustomerProfile`, returns `Animal[]`)
-  - Products & Orders: `GET /products/products` (paginated), `POST /orders` (body: `{ [productId: number]: quantity }`), `GET /orders/my`
+  - Products & Orders: `GET /products/products` (paginated), `POST /orders?customerId={id}` (body: `{ [productId: number]: quantity }`), `GET /orders/customer/{id}` (paginated)
+  - Order JSON uses `shippingStatus` and `orderItems` (each with `quantity` and a `product`); calculate totals from item quantities and product prices.
   - JSON field names: `Animal` serializes `"status"` (`AVAILABLE` | `ADOPTED` | `DELETED`) and `"goodWithKids"`. `Appointment` serializes `"timeOfAppointment"` (ISO string) and `"customer"` (nested object `{ id, name }`, so check `appointment.customer?.id ?? appointment.customerId`).
 
 ## 3. Centerpiece Feature: Appointment Calendar ("The Hard Part")
