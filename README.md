@@ -65,6 +65,11 @@ Use the built-in quick-fill buttons on `/login` or sign in with either seeded ac
 
 ---
 
-## Engineering Process & Documentation
-- **`AGENTS.md`:** Project-specific AI coding guidelines, backend API contract rules, Signal state patterns, and incremental workflow guardrails.
-- **`DEVLOG.md`:** Chronological engineering log documenting architectural decisions, backend/frontend debugging, and milestone progress.
+## AI Tools & Engineering Process
+
+This project was built using an incremental, developer-directed workflow combining **Google Gemini** and **GitHub Copilot (VS Code)**, governed by project-specific rules committed in `AGENTS.md`:
+
+- **Google Gemini:** Used for initial Angular workspace architecture, scaffolding standalone components and Angular Signals services (`AuthService`, `CalendarStateService`, `AnimalService`, `StoreService`, `AnalyticsService`), debugging Spring Boot ↔ Angular REST API contract mismatches (`OrderController` query params and `PUT /animals/{id}` adoption updates), troubleshooting Angular bootstrap/Zone.js configuration (`NG0908`), and drafting unit test suites (`calendar-state.service.spec.ts`).
+- **GitHub Copilot (VS Code):** Used for inline TypeScript/SCSS completions, template refactoring, and repetitive form/table markup inside VS Code.
+- **Project Instruction File (`AGENTS.md`):** Committed at the repository root to enforce strict TypeScript, Angular Signals state management, role-based access rules (`ADOPTER` vs. `STAFF`), exact backend JSON/endpoint contracts, and small incremental commits.
+- **Development Log (`DEVLOG.md`):** Chronological log documenting architectural decisions, bugs encountered and resolved, and milestone progress.
