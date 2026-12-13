@@ -56,8 +56,14 @@ export interface Product {
 export interface Order {
   id: number;
   orderDate: string;
-  status: 'PENDING' | 'PROCESSING' | 'SHIPPED' | 'DELIVERED';
-  totalAmount?: number;
+  shippingStatus: 'PENDING' | 'PROCESSING' | 'SHIPPED' | 'DELIVERED';
+  orderItems?: OrderItem[] | null;
+}
+
+export interface OrderItem {
+  id: number;
+  quantity: number;
+  product: Pick<Product, 'id' | 'name' | 'price'>;
 }
 
 export interface BreedReport {
