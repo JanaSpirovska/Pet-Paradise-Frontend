@@ -5,7 +5,7 @@ A full-stack pet shelter management, lifestyle adoption matching, supply store, 
 ---
 
 ## Live Deployment Links
-- **Frontend Web App (Vercel):** https://pet-paradise-frontend-2osh7odsd-jana-spirovska.vercel.app/
+- **Frontend Web App (Vercel):** https://pet-paradise-frontend-nsm2ktsxu-jana-spirovska.vercel.app/
 - **Backend REST API (Render):** https://pet-paradise-api-x59z.onrender.com
 - **Interactive Swagger API Docs:** https://onrender.com
 - **Backend Repository:** https://github.com/JanaSpirovska/Pet-Paradise.git
