@@ -1,4 +1,5 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { StoreService } from '../../../core/services/storeService';
@@ -27,19 +28,36 @@ export class OrdersComponent implements OnInit {
     this.errorMessage.set(null);
 
     this.store.getMyOrders(0, 20).subscribe({
-      next: (res: any) => {
-        const list = Array.isArray(res) ? res : (res?.content ?? []);
+      next: (res) => {
+        const list = Array.isArray(res) ? res : res.content;
         this.orders.set(list);
         this.isLoading.set(false);
       },
-      error: (err) => {
-        this.errorMessage.set(
-          err.status === 404
-            ? 'No orders found for your account.'
-            : 'Could not load your order history.'
-        );
+      error: (error: unknown) => {
+        this.errorMessage.set(this.getLoadErrorMessage(error));
         this.isLoading.set(false);
       }
     });
+  }
+
+  orderTotal(order: Order): number {
+    return (order.orderItems ?? []).reduce(
+      (total, item) => total + item.quantity * item.product.price,
+      0
+    );
+  }
+
+  private getLoadErrorMessage(error: unknown): string {
+    if (!(error instanceof HttpErrorResponse)) {
+      return 'Could not load your order history.';
+    }
+
+    if (error.status === 404) {
+      return 'The order history endpoint was not found. Please check the backend route.';
+    }
+
+    return error.status === 0
+      ? 'Could not reach the server while loading your order history.'
+      : `Could not load your order history (HTTP ${error.status}).`;
   }
 }
