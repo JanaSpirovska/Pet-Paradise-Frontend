@@ -9,7 +9,7 @@ import { Order } from '../../../core/models/pet-paradise.models';
   standalone: true,
   imports: [CommonModule, RouterLink],
   templateUrl: './orders.html',
-  styleUrl: './orders.scss'
+  styleUrl: './orders.scss' 
 })
 export class OrdersComponent implements OnInit {
   private store = inject(StoreService);
@@ -27,12 +27,17 @@ export class OrdersComponent implements OnInit {
     this.errorMessage.set(null);
 
     this.store.getMyOrders(0, 20).subscribe({
-      next: (page) => {
-        this.orders.set(page.content);
+      next: (res: any) => {
+        const list = Array.isArray(res) ? res : (res?.content ?? []);
+        this.orders.set(list);
         this.isLoading.set(false);
       },
-      error: () => {
-        this.errorMessage.set('Could not load your order history.');
+      error: (err) => {
+        this.errorMessage.set(
+          err.status === 404
+            ? 'No orders found for your account.'
+            : 'Could not load your order history.'
+        );
         this.isLoading.set(false);
       }
     });
