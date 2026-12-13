@@ -32,8 +32,8 @@
             <tr>
               <td><strong>#{{ order.id }}</strong></td>
               <td>{{ order.orderDate | date: 'medium' }}</td>
-              <td><span class="status-pill">{{ order.status }}</span></td>
-              <td>{{ order.totalAmount !== undefined ? ('$' + order.totalAmount.toFixed(2)) : '—' }}</td>
+              <td><span class="status-pill">{{ order.shippingStatus }}</span></td>
+              <td>${{ orderTotal(order).toFixed(2) }}</td>
             </tr>
           }
         </tbody>
