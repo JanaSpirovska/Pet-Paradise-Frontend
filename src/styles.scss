@@ -1,1 +1,362 @@
-/* You can add global styles to this file, and also import other style files */
+/* ============================================================
+   PetParadise — Global Design Tokens & Base Styles
+   Warm Coastal Sanctuary Palette (custom SCSS, no CSS frameworks)
+   ============================================================ */
+
+:root {
+  /* Core palette */
+  --color-bg: #f6f4ef;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f2efe9;
+  --color-surface-tint: #f0fdfa;
+
+  --color-nav-bg: #132a2e;
+  --color-nav-surface: #1d3b40;
+
+  --color-primary: #0f766e;
+  --color-primary-hover: #0d625b;
+  --color-primary-soft: #ccfbf1;
+  --color-primary-ring: rgba(15, 118, 110, 0.24);
+
+  --color-secondary: #6d28d9;
+  --color-secondary-hover: #5b21b6;
+  --color-secondary-soft: #ede9fe;
+
+  --color-accent: #d97706;
+  --color-accent-soft: #fef3c7;
+  --color-accent-text: #92400e;
+
+  --color-success: #15803d;
+  --color-success-hover: #166534;
+  --color-success-soft: #dcfce7;
+  --color-success-text: #14532d;
+
+  --color-danger: #be123c;
+  --color-danger-hover: #9f1239;
+  --color-danger-soft: #ffe4e6;
+  --color-danger-text: #881337;
+
+  --color-info-soft: #e0f2fe;
+  --color-info-text: #075985;
+
+  /* Neutrals */
+  --color-text: #18222a;
+  --color-text-muted: #52606d;
+  --color-text-soft: #6b7b8c;
+  --color-border: #e5e0d8;
+  --color-border-strong: #d2cbc0;
+
+  /* Typography */
+  --font-display: 'Outfit', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Radii */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-pill: 999px;
+
+  /* Shadows */
+  --shadow-xs: 0 1px 2px rgba(24, 34, 42, 0.05);
+  --shadow-sm: 0 2px 8px rgba(24, 34, 42, 0.06), 0 1px 2px rgba(24, 34, 42, 0.04);
+  --shadow-md: 0 10px 28px rgba(24, 34, 42, 0.08), 0 2px 6px rgba(24, 34, 42, 0.04);
+  --shadow-lg: 0 20px 48px rgba(24, 34, 42, 0.12), 0 4px 12px rgba(24, 34, 42, 0.05);
+
+  /* Motion */
+  --transition: 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font-body);
+  color: var(--color-text);
+  background-color: var(--color-bg);
+  background-image:
+    radial-gradient(ellipse 80% 45% at 15% -5%, rgba(15, 118, 110, 0.08), transparent 60%),
+    radial-gradient(ellipse 70% 40% at 88% 0%, rgba(217, 119, 6, 0.07), transparent 55%);
+  background-attachment: fixed;
+  line-height: 1.55;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  color: var(--color-text);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+h1 {
+  font-size: clamp(1.65rem, 2.6vw, 2.15rem);
+  font-weight: 700;
+  margin: 0;
+}
+
+h2 {
+  font-weight: 700;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--color-primary);
+  transition: color var(--transition);
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+input[type='text'],
+input[type='email'],
+input[type='password'],
+input[type='number'],
+input[type='date'],
+select,
+textarea {
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  transition: border-color var(--transition), box-shadow var(--transition), background-color var(--transition);
+
+  &:hover:not(:disabled) {
+    border-color: var(--color-primary);
+  }
+
+  &:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px var(--color-primary-ring);
+  }
+}
+
+input[type='checkbox'] {
+  accent-color: var(--color-primary);
+  width: 1rem;
+  height: 1rem;
+  cursor: pointer;
+}
+
+button {
+  transition:
+    background-color var(--transition),
+    border-color var(--transition),
+    color var(--transition),
+    box-shadow var(--transition),
+    transform var(--transition);
+}
+
+button:focus-visible,
+a:focus-visible,
+[tabindex='0']:focus-visible {
+  outline: 2.5px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+::selection {
+  background: var(--color-primary-soft);
+  color: var(--color-text);
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+main {
+  animation: fadeSlideUp 0.28s ease-out;
+}
+
+/* Shared layout & component primitives (DRY + keeps component style budgets lean) */
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.subtitle {
+  color: var(--color-text-muted);
+  margin-top: 0.3rem;
+  font-size: 0.95rem;
+}
+
+.staff-bar {
+  margin-bottom: 1.25rem;
+}
+
+.btn-primary {
+  padding: 0.6rem 1.2rem;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, var(--color-primary), #0d9488);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.92rem;
+  box-shadow: 0 3px 10px rgba(15, 118, 110, 0.24);
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: linear-gradient(135deg, var(--color-primary-hover), var(--color-primary));
+    transform: translateY(-1px);
+  }
+}
+
+.badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.25rem 0.68rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-success-soft);
+  color: var(--color-success-text);
+
+  &.adopted {
+    background: var(--color-surface-muted);
+    color: var(--color-text-muted);
+  }
+}
+
+.status-box {
+  padding: 0.95rem 1.15rem;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-xs);
+  margin-bottom: 1.25rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  font-weight: 500;
+
+  button {
+    padding: 0.35rem 0.8rem;
+    border: 1px solid currentColor;
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    color: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  &.success {
+    background: var(--color-success-soft);
+    color: var(--color-success-text);
+    border-color: #bbf7d0;
+  }
+
+  &.error {
+    background: var(--color-danger-soft);
+    color: var(--color-danger-text);
+    border-color: #fecdd3;
+  }
+}
+
+.banner {
+  padding: 0.8rem 1rem;
+  border-radius: var(--radius-md);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+  border: 1px solid #fde68a;
+  margin-bottom: 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  font-size: 0.92rem;
+  font-weight: 500;
+  box-shadow: var(--shadow-xs);
+
+  button {
+    padding: 0.35rem 0.8rem;
+    border: 1px solid currentColor;
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    color: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  &.error {
+    background: var(--color-danger-soft);
+    color: var(--color-danger-text);
+    border-color: #fecdd3;
+  }
+
+  &.kbd-status {
+    background: var(--color-info-soft);
+    color: var(--color-info-text);
+    border-color: #bae6fd;
+    font-size: 0.9rem;
+  }
+}
+
+.loading {
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+  color: var(--color-text-muted);
+  background: var(--color-surface);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-md);
+}
+
+.kbd-target-indicator {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--color-success-text);
+  background: rgba(21, 128, 61, 0.12);
+  border: 1.5px dashed var(--color-success);
+  border-radius: 6px;
+  padding: 0.2rem 0.4rem;
+  margin-bottom: 0.3rem;
+  text-align: center;
+
+  &.conflict {
+    color: var(--color-danger-text);
+    background: rgba(190, 18, 60, 0.12);
+    border-color: var(--color-danger);
+  }
+}
