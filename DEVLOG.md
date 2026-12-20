@@ -85,3 +85,14 @@
   - **Next steps:**
   - Display order history so that the customers can see their orders
   - Display the appointments on the calendar which have been booked by other customers
+
+  ## 2026-13-11 — Updated README, Bug Fixing
+- **What I worked on:**
+  - Updated README to include the AI tools used for this engineering process
+  - Worked on fixing the orders page so orders can be seen. Tested it out on the browser and it didn't work. Afterwards I tried again and it gave me HTTP 500. I realised that the problem was probably with the backend.
+  - Redeployed the latest version of the frontend to Vercel
+- **Issues & fixes:**
+  - Fixed the problem with the orders by changing the backend. Had AI help me with fixing the backend so it used PostgreSQL
+- **Next steps:**
+  - Testing the app  
+  
