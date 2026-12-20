@@ -103,4 +103,13 @@ export class StoreService {
       { params }
     );
   }
+
+  getAllOrders(page = 0, size = 50): Observable<SpringPage<Order>> {
+    const params = new HttpParams().set('page', page).set('size', size);
+    return this.http.get<SpringPage<Order>>(`${this.baseUrl}/orders`, { params });
+  }
+
+  shipOrder(orderId: number): Observable<Order> {
+    return this.http.put<Order>(`${this.baseUrl}/orders/${orderId}/ship`, {});
+  }
 }

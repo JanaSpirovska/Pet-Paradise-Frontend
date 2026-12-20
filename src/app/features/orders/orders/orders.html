@@ -1,43 +1,92 @@
 <main class="orders-page">
   <header class="page-header">
     <div>
-      <h1>My Orders</h1>
-      <p class="subtitle">Track your PetParadise supply purchases.</p>
+      <h1>{{ auth.isStaff() ? 'Manage Orders' : 'My Orders' }}</h1>
+      <p class="subtitle">
+        {{
+          auth.isStaff()
+            ? 'Review all customer orders and ship pending purchases.'
+            : 'Track your PetParadise supply purchases.'
+        }}
+      </p>
     </div>
     <a routerLink="/store" class="shop-link">Back to Store</a>
   </header>
 
+  @if (bannerMessage()) {
+    <div class="status-box success" role="status">{{ bannerMessage() }}</div>
+  }
+
   @if (isLoading()) {
-    <p class="status-box" role="status">Loading your orders...</p>
-  } @else if (errorMessage()) {
+    <p class="status-box" role="status">Loading orders...</p>
+  } @else if (errorMessage() && orders().length === 0) {
     <div class="status-box error" role="alert">
       <span>{{ errorMessage() }}</span>
       <button type="button" (click)="loadOrders()">Retry</button>
     </div>
-  } @else if (orders().length === 0) {
-    <p class="status-box">You haven't placed any orders yet.</p>
   } @else {
-    <section class="orders-table-wrap" aria-label="Order History">
-      <table>
-        <thead>
-          <tr>
-            <th>Order #</th>
-            <th>Date</th>
-            <th>Status</th>
-            <th>Total</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (order of orders(); track order.id) {
+    @if (errorMessage()) {
+      <div class="status-box error" role="alert">
+        <span>{{ errorMessage() }}</span>
+      </div>
+    }
+
+    @if (orders().length === 0) {
+      <p class="status-box">
+        {{ auth.isStaff() ? 'No orders have been placed yet.' : "You haven't placed any orders yet." }}
+      </p>
+    } @else {
+      <section class="orders-table-wrap" aria-label="Order History">
+        <table>
+          <thead>
             <tr>
-              <td><strong>#{{ order.id }}</strong></td>
-              <td>{{ order.orderDate | date: 'medium' }}</td>
-              <td><span class="status-pill">{{ order.shippingStatus }}</span></td>
-              <td>${{ orderTotal(order).toFixed(2) }}</td>
+              <th>Order #</th>
+              <th>Date</th>
+              <th>Status</th>
+              <th>Total</th>
+              @if (auth.isStaff()) {
+                <th>Action</th>
+              }
             </tr>
-          }
-        </tbody>
-      </table>
-    </section>
+          </thead>
+          <tbody>
+            @for (order of orders(); track order.id) {
+              <tr>
+                <td><strong>#{{ order.id }}</strong></td>
+                <td>{{ order.orderDate | date: 'medium' }}</td>
+                <td>
+                  <span
+                    class="status-pill"
+                    [class.pending]="order.shippingStatus === 'PENDING'"
+                    [class.processing]="order.shippingStatus === 'PROCESSING'"
+                    [class.shipped]="order.shippingStatus === 'SHIPPED'"
+                    [class.delivered]="order.shippingStatus === 'DELIVERED'"
+                  >
+                    {{ order.shippingStatus }}
+                  </span>
+                </td>
+                <td>${{ orderTotal(order).toFixed(2) }}</td>
+                @if (auth.isStaff()) {
+                  <td>
+                    @if (canShip(order)) {
+                      <button
+                        type="button"
+                        class="btn-ship"
+                        [disabled]="shippingOrderId() === order.id"
+                        (click)="onShipOrder(order)"
+                      >
+                        {{ shippingOrderId() === order.id ? 'Shipping...' : 'Ship Order' }}
+                      </button>
+                    } @else {
+                      <span class="shipped-note">Completed</span>
+                    }
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </section>
+    }
   }
 </main>

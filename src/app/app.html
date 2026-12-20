@@ -9,9 +9,9 @@
       <a routerLink="/animals" routerLinkActive="active">Animals</a>
       <a routerLink="/matcher" routerLinkActive="active">Pet Matcher</a>
       <a routerLink="/store" routerLinkActive="active">Store</a>
-      @if (!auth.isStaff()) {
-        <a routerLink="/orders" routerLinkActive="active">My Orders</a>
-      }
+      <a routerLink="/orders" routerLinkActive="active">
+        {{ auth.isStaff() ? 'Manage Orders' : 'My Orders' }}
+      </a>
       @if (auth.isStaff()) {
         <a routerLink="/analytics" routerLinkActive="active">Analytics (Staff)</a>
       }

@@ -89,6 +89,51 @@ table {
   border-radius: var(--radius-pill);
   background: var(--color-info-soft);
   color: var(--color-info-text);
+
+  &.pending {
+    background: var(--color-accent-soft);
+    color: var(--color-accent-text);
+  }
+
+  &.processing {
+    background: var(--color-info-soft);
+    color: var(--color-info-text);
+  }
+
+  &.shipped,
+  &.delivered {
+    background: var(--color-success-soft);
+    color: var(--color-success-text);
+  }
+}
+
+.btn-ship {
+  padding: 0.42rem 0.85rem;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, var(--color-primary), #0d9488);
+  color: #fff;
+  font-size: 0.84rem;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(15, 118, 110, 0.22);
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: linear-gradient(135deg, var(--color-primary-hover), var(--color-primary));
+    transform: translateY(-1px);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+}
+
+.shipped-note {
+  color: var(--color-text-soft);
+  font-size: 0.85rem;
+  font-weight: 600;
 }
 
 .status-box {
