@@ -80,6 +80,12 @@
     background: #fee2e2;
     color: #991b1b;
   }
+
+  &.kbd-status {
+    background: #dbeafe;
+    color: #1e40af;
+    font-size: 0.9rem;
+  }
 }
 
 .grid-wrapper {
@@ -125,6 +131,24 @@
   }
 }
 
+.kbd-target-indicator {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #166534;
+  background: rgba(22, 163, 74, 0.14);
+  border: 1px dashed #16a34a;
+  border-radius: 4px;
+  padding: 0.15rem 0.35rem;
+  margin-bottom: 0.25rem;
+  text-align: center;
+
+  &.conflict {
+    color: #991b1b;
+    background: rgba(220, 38, 38, 0.14);
+    border-color: #dc2626;
+  }
+}
+
 .appt-card {
   padding: 0.45rem 0.6rem;
   border-radius: 6px;
@@ -148,6 +172,20 @@
     opacity: 0.7;
     cursor: not-allowed;
   }
+
+  &.kbd-moving {
+    outline: 3px dashed #f59e0b;
+    outline-offset: 2px;
+  }
+}
+
+.kbd-moving-pill {
+  margin-top: 0.3rem;
+  padding: 0.15rem 0.35rem;
+  border-radius: 4px;
+  background: rgba(17, 24, 39, 0.35);
+  font-size: 0.7rem;
+  font-weight: 600;
 }
 
 .appt-title {
@@ -178,15 +216,19 @@
     &:hover {
       background: rgba(255, 255, 255, 0.4);
     }
+
+    &:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: 1px;
+    }
   }
 
-  .kbd-actions .btn-cancel {
-  margin-left: auto;
-  background: rgba(220, 38, 38, 0.85);
+  .btn-cancel {
+    margin-left: auto;
+    background: rgba(220, 38, 38, 0.85);
 
-  &:hover {
-    background: rgba(185, 28, 28, 1);
+    &:hover {
+      background: rgba(185, 28, 28, 1);
+    }
   }
-}
-
 }

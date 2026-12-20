@@ -4,7 +4,8 @@
       <h1>Appointment Schedule</h1>
       <p class="subtitle">
         Signed in as <strong>{{ auth.userName() }}</strong> ({{ auth.role() }}) —
-        Drag appointments or focus a card and use <strong>Arrow keys</strong> to reschedule.
+        Drag appointments, or focus a card and use <strong>Enter / Arrow keys</strong> to preview a slot,
+        <strong>Enter</strong> to confirm, and <strong>Escape</strong> to cancel.
       </p>
     </div>
 
@@ -46,6 +47,12 @@
       <button type="button" (click)="calendar.loadAppointments(auth.isStaff())">Retry</button>
     </div>
   }
+
+  <div class="kbd-status-region" aria-live="polite" aria-atomic="true">
+    @if (keyboardStatusMessage()) {
+      <div class="banner kbd-status">{{ keyboardStatusMessage() }}</div>
+    }
+  </div>
 
   <section class="book-bar" aria-label="Book New Appointment">
     <label for="book-date">Date</label>
@@ -90,21 +97,32 @@
                 @let slotIso = buildSlotIso(day, hour);
                 <td
                   class="slot-cell"
-                  [class.slot-hover]="hoverSlotIso() === slotIso && !isHoveredConflict(slotIso)"
-                  [class.slot-conflict]="isHoveredConflict(slotIso)"
+                  [attr.data-slot]="slotIso"
+                  [class.slot-hover]="isSlotPreview(slotIso)"
+                  [class.slot-conflict]="isSlotConflict(slotIso)"
                   (dragover)="onDragOver($event, slotIso)"
                   (dragleave)="onDragLeave()"
                   (drop)="onDrop($event, slotIso)"
                 >
+                  @if (isKeyboardTarget(slotIso)) {
+                    <div
+                      class="kbd-target-indicator"
+                      [class.conflict]="isSlotConflict(slotIso)"
+                    >
+                      {{ isSlotConflict(slotIso) ? 'Conflict' : 'Drop here (Enter)' }}
+                    </div>
+                  }
                   @for (appt of appointmentsInSlot(day, hour); track appt.id) {
                     <div
                       class="appt-card"
+                      [attr.data-appt-id]="appt.id"
                       [class.vet]="appt.appointmentType === 'VET'"
                       [class.grooming]="appt.appointmentType === 'GROOMING'"
                       [class.locked]="!canEditAppointment(appt)"
+                      [class.kbd-moving]="isMovingWithKeyboard(appt)"
                       [attr.draggable]="canEditAppointment(appt)"
                       tabindex="0"
-                      [attr.aria-label]="appt.appointmentType + ' appointment at ' + appt.timeOfAppointment"
+                      [attr.aria-label]="getCardAriaLabel(appt)"
                       (dragstart)="onDragStart($event, appt)"
                       (keydown)="onCardKeydown($event, appt)"
                     >
@@ -116,8 +134,21 @@
                         Client #{{ calendar.getOwnerId(appt) ?? 'N/A' }}
                       </div>
 
+                      @if (isMovingWithKeyboard(appt)) {
+                        <div class="kbd-moving-pill">
+                          Moving — Enter to save, Esc to cancel
+                        </div>
+                      }
+
                       @if (canEditAppointment(appt)) {
                         <div class="kbd-actions">
+                          <button
+                            type="button"
+                            aria-label="Move 1 day earlier"
+                            (click)="$event.stopPropagation(); shiftAppointment(appt, -1, 0)"
+                          >
+                            ←
+                          </button>
                           <button
                             type="button"
                             aria-label="Move 1 hour earlier"

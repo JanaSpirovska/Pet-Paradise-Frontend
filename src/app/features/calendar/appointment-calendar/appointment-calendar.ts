@@ -1,4 +1,13 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  Injector,
+  OnInit,
+  afterNextRender,
+  computed,
+  inject,
+  signal
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../../core/services/authService';
@@ -16,6 +25,9 @@ import {
   styleUrl: './appointment-calendar.scss'
 })
 export class AppointmentCalendarComponent implements OnInit {
+  private readonly host = inject(ElementRef<HTMLElement>);
+  private readonly injector = inject(Injector);
+
   readonly auth = inject(AuthService);
   readonly calendar = inject(CalendarStateService);
 
@@ -23,6 +35,11 @@ export class AppointmentCalendarComponent implements OnInit {
   readonly anchorDate = signal<string>('2026-12-15'); // Matches seed data date
   readonly draggedAppt = signal<CalendarAppointment | null>(null);
   readonly hoverSlotIso = signal<string | null>(null);
+
+  // Keyboard reschedule state (Arrow keys to preview, Enter to confirm, Escape to cancel)
+  readonly keyboardAppt = signal<CalendarAppointment | null>(null);
+  readonly keyboardTargetSlotIso = signal<string | null>(null);
+  readonly keyboardStatusMessage = signal<string | null>(null);
 
   // Quick booking form state
   newDate = '2026-12-15';
@@ -94,45 +111,159 @@ export class AppointmentCalendarComponent implements OnInit {
     this.calendar.moveAppointmentOptimistic(appt.id, targetSlotIso, this.canEditAppointment(appt));
   }
 
-  isHoveredConflict(slotIso: string): boolean {
+  isMovingWithKeyboard(appt: CalendarAppointment): boolean {
+    return this.keyboardAppt()?.id === appt.id;
+  }
+
+  isSlotPreview(slotIso: string): boolean {
+    if (this.keyboardAppt() && this.keyboardTargetSlotIso() === slotIso) {
+      return !this.isSlotConflict(slotIso);
+    }
+    return this.hoverSlotIso() === slotIso && !this.isSlotConflict(slotIso);
+  }
+
+  isSlotConflict(slotIso: string): boolean {
+    const kbdAppt = this.keyboardAppt();
+    if (kbdAppt && this.keyboardTargetSlotIso() === slotIso) {
+      return this.calendar.hasOverlap(slotIso, kbdAppt.appointmentType, kbdAppt.id);
+    }
     const dragging = this.draggedAppt();
     if (!dragging || this.hoverSlotIso() !== slotIso) return false;
     return this.calendar.hasOverlap(slotIso, dragging.appointmentType, dragging.id);
   }
 
-  // --- Keyboard Alternative (Arrow Keys + Accessible Shift Buttons) ---
+  isKeyboardTarget(slotIso: string): boolean {
+    return this.keyboardAppt() !== null && this.keyboardTargetSlotIso() === slotIso;
+  }
+
+  getCardAriaLabel(appt: CalendarAppointment): string {
+    const base = `${appt.appointmentType} appointment at ${appt.timeOfAppointment}`;
+    if (!this.canEditAppointment(appt)) {
+      return `${base}. Read-only.`;
+    }
+    if (this.isMovingWithKeyboard(appt)) {
+      return `${base}. Moving mode active. Target ${this.keyboardTargetSlotIso() ?? appt.timeOfAppointment}. Use Arrow keys to choose a slot, Enter to confirm, Escape to cancel.`;
+    }
+    return `${base}. Press Enter or Arrow keys to reschedule.`;
+  }
+
+  // --- Keyboard Alternative (Arrow Keys + Enter to Confirm / Escape to Cancel + Shift Buttons) ---
   onCardKeydown(event: KeyboardEvent, appt: CalendarAppointment): void {
+    // Do not intercept keys pressed on child action buttons
+    if (event.target !== event.currentTarget) return;
     if (!this.canEditAppointment(appt)) return;
+
+    const isActive = this.isMovingWithKeyboard(appt);
+
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      if (isActive) {
+        this.confirmKeyboardMove();
+      } else {
+        this.startKeyboardMove(appt);
+      }
+      return;
+    }
+
+    if (event.key === 'Escape' && isActive) {
+      event.preventDefault();
+      this.cancelKeyboardMove();
+      return;
+    }
 
     if (event.key === 'ArrowDown') {
       event.preventDefault();
-      this.shiftAppointment(appt, 0, 1);
+      if (!isActive) this.startKeyboardMove(appt);
+      this.stepKeyboardTarget(0, 1);
     } else if (event.key === 'ArrowUp') {
       event.preventDefault();
-      this.shiftAppointment(appt, 0, -1);
+      if (!isActive) this.startKeyboardMove(appt);
+      this.stepKeyboardTarget(0, -1);
     } else if (event.key === 'ArrowRight') {
       event.preventDefault();
-      this.shiftAppointment(appt, 1, 0);
+      if (!isActive) this.startKeyboardMove(appt);
+      this.stepKeyboardTarget(1, 0);
     } else if (event.key === 'ArrowLeft') {
       event.preventDefault();
-      this.shiftAppointment(appt, -1, 0);
+      if (!isActive) this.startKeyboardMove(appt);
+      this.stepKeyboardTarget(-1, 0);
     }
   }
 
+  startKeyboardMove(appt: CalendarAppointment): void {
+    if (!this.canEditAppointment(appt)) return;
+    const normalizedIso = this.normalizeSlotIso(appt.timeOfAppointment);
+    this.keyboardAppt.set(appt);
+    this.keyboardTargetSlotIso.set(normalizedIso);
+    this.keyboardStatusMessage.set(
+      `Moving ${appt.appointmentType} appointment from ${this.formatSlotLabel(normalizedIso)}. Use Arrow keys to select a slot, Enter to confirm, or Escape to cancel.`
+    );
+  }
+
+  cancelKeyboardMove(): void {
+    const appt = this.keyboardAppt();
+    if (!appt) return;
+    this.keyboardAppt.set(null);
+    this.keyboardTargetSlotIso.set(null);
+    this.keyboardStatusMessage.set(`Cancelled moving ${appt.appointmentType} appointment.`);
+    this.focusAppointmentCard(appt.id);
+  }
+
+  confirmKeyboardMove(): void {
+    const appt = this.keyboardAppt();
+    const targetIso = this.keyboardTargetSlotIso();
+    if (!appt || !targetIso) return;
+
+    const currentIso = this.normalizeSlotIso(appt.timeOfAppointment);
+    if (targetIso === currentIso) {
+      this.keyboardAppt.set(null);
+      this.keyboardTargetSlotIso.set(null);
+      this.keyboardStatusMessage.set(`Kept ${appt.appointmentType} appointment at ${this.formatSlotLabel(currentIso)}.`);
+      this.focusAppointmentCard(appt.id);
+      return;
+    }
+
+    if (this.calendar.hasOverlap(targetIso, appt.appointmentType, appt.id)) {
+      this.keyboardStatusMessage.set(
+        `Conflict at ${this.formatSlotLabel(targetIso)}. Choose another slot with Arrow keys or press Escape to cancel.`
+      );
+      return;
+    }
+
+    this.keyboardAppt.set(null);
+    this.keyboardTargetSlotIso.set(null);
+    this.ensureDayVisible(targetIso.slice(0, 10));
+    this.calendar.moveAppointmentOptimistic(appt.id, targetIso, this.canEditAppointment(appt));
+    this.keyboardStatusMessage.set(
+      `Moved ${appt.appointmentType} appointment to ${this.formatSlotLabel(targetIso)}.`
+    );
+    this.focusAppointmentCard(appt.id);
+  }
+
   shiftAppointment(appt: CalendarAppointment, dayDelta: number, hourDelta: number): void {
-    const current = new Date(appt.timeOfAppointment);
-    current.setDate(current.getDate() + dayDelta);
-    current.setHours(current.getHours() + hourDelta);
+    if (!this.canEditAppointment(appt)) return;
+    if (this.keyboardAppt()?.id === appt.id) {
+      this.keyboardAppt.set(null);
+      this.keyboardTargetSlotIso.set(null);
+    }
 
-    const nextHour = current.getHours();
-    if (nextHour < 9 || nextHour > 16) return;
+    const nextIso = this.computeShiftedSlotIso(appt.timeOfAppointment, dayDelta, hourDelta);
+    if (!nextIso) {
+      this.keyboardStatusMessage.set('Appointments must stay between 9:00 and 16:00.');
+      return;
+    }
 
-    const newIso = `${this.formatDate(current)}T${nextHour.toString().padStart(2, '0')}:00:00`;
-    this.calendar.moveAppointmentOptimistic(appt.id, newIso, this.canEditAppointment(appt));
+    this.ensureDayVisible(nextIso.slice(0, 10));
+    this.calendar.moveAppointmentOptimistic(appt.id, nextIso, this.canEditAppointment(appt));
+    this.focusAppointmentCard(appt.id);
   }
 
   onCancelAppointment(appt: CalendarAppointment): void {
     if (confirm(`Cancel this ${appt.appointmentType} appointment?`)) {
+      if (this.keyboardAppt()?.id === appt.id) {
+        this.keyboardAppt.set(null);
+        this.keyboardTargetSlotIso.set(null);
+      }
       this.calendar.deleteAppointmentOptimistic(appt.id, this.canEditAppointment(appt));
     }
   }
@@ -142,6 +273,80 @@ export class AppointmentCalendarComponent implements OnInit {
     if (!customerId) return;
     const slotIso = this.buildSlotIso(this.newDate, Number(this.newHour));
     this.calendar.createAppointment(slotIso, this.newType, customerId);
+  }
+
+  formatSlotLabel(slotIso: string): string {
+    const [date, time] = slotIso.split('T');
+    return `${date} ${(time ?? '').slice(0, 5)}`;
+  }
+
+  private stepKeyboardTarget(dayDelta: number, hourDelta: number): void {
+    const appt = this.keyboardAppt();
+    const currentTarget = this.keyboardTargetSlotIso();
+    if (!appt || !currentTarget) return;
+
+    const nextIso = this.computeShiftedSlotIso(currentTarget, dayDelta, hourDelta);
+    if (!nextIso) {
+      this.keyboardStatusMessage.set(
+        `Reached schedule boundary (9:00–16:00). Current target: ${this.formatSlotLabel(currentTarget)}.`
+      );
+      return;
+    }
+
+    this.ensureDayVisible(nextIso.slice(0, 10));
+    this.keyboardTargetSlotIso.set(nextIso);
+    const conflict = this.calendar.hasOverlap(nextIso, appt.appointmentType, appt.id);
+    this.keyboardStatusMessage.set(
+      conflict
+        ? `Target ${this.formatSlotLabel(nextIso)} — CONFLICT with another appointment. Choose another slot or press Escape to cancel.`
+        : `Target ${this.formatSlotLabel(nextIso)} — available. Press Enter to confirm or Escape to cancel.`
+    );
+  }
+
+  private computeShiftedSlotIso(baseIso: string, dayDelta: number, hourDelta: number): string | null {
+    const current = new Date(baseIso);
+    current.setDate(current.getDate() + dayDelta);
+    current.setHours(current.getHours() + hourDelta);
+
+    const nextHour = current.getHours();
+    if (nextHour < 9 || nextHour > 16) return null;
+
+    return this.buildSlotIso(this.formatDate(current), nextHour);
+  }
+
+  private normalizeSlotIso(iso: string): string {
+    const d = new Date(iso);
+    return this.buildSlotIso(this.formatDate(d), d.getHours());
+  }
+
+  private ensureDayVisible(targetDay: string): void {
+    const visible = this.visibleDays();
+    if (visible.includes(targetDay)) return;
+
+    if (this.viewMode() === 'day') {
+      this.anchorDate.set(targetDay);
+      return;
+    }
+
+    if (targetDay < visible[0]) {
+      this.anchorDate.set(targetDay);
+    } else if (targetDay > visible[visible.length - 1]) {
+      const target = new Date(targetDay + 'T00:00:00');
+      target.setDate(target.getDate() - 4);
+      this.anchorDate.set(this.formatDate(target));
+    }
+  }
+
+  private focusAppointmentCard(appointmentId: number): void {
+    afterNextRender(
+      () => {
+        const el = this.host.nativeElement.querySelector(
+          `[data-appt-id="${appointmentId}"]`
+        ) as HTMLElement | null;
+        el?.focus();
+      },
+      { injector: this.injector }
+    );
   }
 
   private formatDate(d: Date): string {
