@@ -5,7 +5,7 @@ A full-stack pet shelter management, lifestyle adoption matching, supply store, 
 ---
 
 ## Live Deployment Links
-- **Frontend Web App (Vercel):** https://pet-paradise-frontend-nsm2ktsxu-jana-spirovska.vercel.app/
+- **Frontend Web App (Vercel):** https://pet-paradise-frontend.vercel.app/
 - **Backend REST API (Render):** https://pet-paradise-api-x59z.onrender.com
 - **Interactive Swagger API Docs:** https://onrender.com
 - **Backend Repository:** https://github.com/JanaSpirovska/Pet-Paradise.git
@@ -34,7 +34,7 @@ Use the built-in quick-fill buttons on `/login` or sign in with either seeded ac
 
 ### 2. Interactive Appointment Calendar (`/calendar`)
 - **Week & Day Views:** Toggle between a 5-day workweek grid and a focused single-day schedule.
-- **Dual Rescheduling Modes:** Supports HTML5 **drag-and-drop** across time slots as well as full **keyboard navigation** (focus any appointment card and use **Arrow keys** or the accessible `↑` `↓` `→` shift controls).
+- **Dual Rescheduling Modes:** Supports HTML5 **drag-and-drop** across time slots as well as full **keyboard navigation** (focus any appointment card and press **Enter** or **Arrow keys** to preview a slot with live conflict feedback, **Enter** to confirm, **Escape** to cancel, or use the accessible `←` `↑` `↓` `→` shift controls).
 - **Overlap Validation:** Enforces service durations (`VET` = 45 minutes, `GROOMING` = 90 minutes) with live visual conflict highlighting during drag-over.
 - **Optimistic UI & `409 Conflict` Rollback:** Updates appointment slots immediately in Signals state, persists via `PUT /appointments/{id}`, rolls back automatically on `409 Conflict` or server errors, and tracks per-appointment move versions so rapid consecutive moves never overwrite newer state.
 
@@ -61,7 +61,7 @@ Use the built-in quick-fill buttons on `/login` or sign in with either seeded ac
    ```bash
    ng test --watch=false
    ```
-   Runs unit tests in `src/app/features/calendar/calendar-state.service.spec.ts` covering overlap duration rules (`45m` vs. `90m`), optimistic rollback on `409 Conflict`, and rapid consecutive move versioning.
+   Runs unit tests in `src/app/core/services/calendar-state.service.spec.ts` (overlap duration rules `45m` vs. `90m`, optimistic rollback on `409 Conflict`, and rapid consecutive move versioning) and `src/app/features/calendar/appointment-calendar/appointment-calendar.spec.ts` (keyboard rescheduling preview, confirm, cancel, conflict blocking, focus preservation, and role enforcement).
 
 ---
 
