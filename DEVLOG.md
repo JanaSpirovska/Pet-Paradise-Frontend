@@ -75,7 +75,7 @@
   - Deploy to Vercel
   - Fix the Order problem, it still says items are out of stock
 
-  ## 2026-12-11 — Bug Fixing, Vercel Deployment
+  ## 2026-12-12 — Bug Fixing, Vercel Deployment
 - **What I worked on:**
   - Tried to fix the problem with the "out of stock message when placing an order". When I tried again it said this: "Checkout failed: Unexpected token ']', ..."derItems":]}}]}}]}}]"... is not valid JSON (HTTP 201)". Fixed the import on the storeService file. 
   - Deployed frontend to vercel
@@ -86,7 +86,7 @@
   - Display order history so that the customers can see their orders
   - Display the appointments on the calendar which have been booked by other customers
 
-  ## 2026-13-11 — Updated README, Bug Fixing
+  ## 2026-12-13 — Updated README, Bug Fixing
 - **What I worked on:**
   - Updated README to include the AI tools used for this engineering process
   - Worked on fixing the orders page so orders can be seen. Tested it out on the browser and it didn't work. Afterwards I tried again and it gave me HTTP 500. I realised that the problem was probably with the backend.
@@ -96,3 +96,33 @@
 - **Next steps:**
   - Testing the app  
   
+
+## 2026-12-20 — Professor Feedback, UI Polish, Staff Order Shipping & Stock Deduction
+- **What I worked on:**
+  - Addressed professor feedback as clean, logical working-step commits instead of file-by-file commits:
+    - Committed removal of the 4 unused Angular CLI stub services (`analytics.ts`, `animal.ts`, `auth.ts`, `store.ts`) and duplicate test file (`calendar-state.service.ts`) (`48301ea`).
+    - Upgraded `AppointmentCalendarComponent` with an accessible keyboard rescheduling flow (`Enter`/`Space`/Arrow keys to preview slots with live green/red conflict highlights, `Enter` to confirm, `Escape` to cancel, focus restoration via `afterNextRender`, `aria-live` status announcements, the missing `←` shift button, and fixed the nested `.btn-cancel` SCSS bug) plus 6 unit tests (`3572a7c`).
+    - Updated `README.md` with the verified Vercel production URL (`https://pet-paradise-frontend.vercel.app/`, avoiding the preview link login prompt), updated keyboard instructions, and fixed the unit test file path (`2a29801`).
+  - Redesigned the app's custom SCSS with a cohesive "Warm Coastal Sanctuary" design system (`--color-primary`, `--color-danger`, `--color-bg`, and full token scale in `src/styles.scss`), `Outfit` + `Plus Jakarta Sans` fonts, sticky gradient navbar, and polished cards, forms, pills, and tables across every page (`c62d7b2`). Previewed the redesign in an interactive Before/After HTML preview before committing.
+  - Added Staff order management wired to the existing backend endpoints (`GET /orders` and `PUT /orders/{id}/ship`): added `getAllOrders()` and `shipOrder()` to `StoreService`, updated `OrdersComponent` with a **Ship Order** action and color-coded status pills (`PENDING`, `PROCESSING`, `SHIPPED`, `DELIVERED`), and exposed the `/orders` nav link to `STAFF` as **Manage Orders** (`c68a1c6`).
+  - Updated the Spring Boot backend `OrderService.createOrder(...)` (inside `@Transactional`) to validate quantities, check available stock, decrement `product.quantity`, and mark items `OUT_OF_STOCK` when quantity reaches `0`.
+  - Executed the following command so PostgreSQL doesn't reject OUT_OF_STOCK when stock hits 0: ALTER TABLE product DROP CONSTRAINT IF EXISTS product_status_check;
+- **Decisions made:**
+  - Decremented product stock in the backend `@Transactional` `OrderService.createOrder` method rather than from the Angular checkout, keeping `PUT /products/{id}` `STAFF`-only and preventing client-side race conditions or stale stock on refresh.
+  - Extracted shared primitives (`.page-header`, `.subtitle`, `.btn-primary`, `.badge`, `.status-box`, `.banner`, `.loading`, `.kbd-target-indicator`) into `src/styles.scss` to reduce duplication and meet Angular's `4kB` component style budget.
+  - Set `optimization.fonts.inline: false` in `angular.json` so `ng build` succeeds cleanly in offline/restricted environments while browsers still load Google Fonts online.
+- **Issues & fixes:**
+ - **Issues & fixes:**
+  - Production `ng build` failed trying to inline Google Fonts over the internet; disabling font inlining in `angular.json` fixed the build.
+  - Trimmed `appointment-calendar.scss`, `store.scss`, and `animal-list.scss` warnings down to **0 errors, 0 warnings** (`420.82 kB` initial bundle).
+  - Fixed a backend Maven compilation error on Render where `OrderService.java` had been accidentally replaced with only the `createOrder` method; restored the full class with the updated stock-deduction logic.
+  - Fixed a missing comma syntax error in `ProductStatus.java` (`AVAILABLE, DELETED, OUT_OF_STOCK`) and updated `OrderService.createOrder` to call `product.setProductStatus(ProductStatus.OUT_OF_STOCK)` (matching the `Product` entity setter), confirming the backend compiles and deploys cleanly on Render.
+  - Updated `JwtAuthFilter` on the backend to restrict `GET /orders` and `PUT /orders/{id}/ship` to `STAFF` tokens (`403 Forbidden` for `ADOPTER`), while keeping `POST /orders` and `GET /orders/customer/{id}` accessible to adopters.
+- **Next steps:**
+  - Clean up the unit test file list in `README.md` (reflecting the removal of the stub `app.spec.ts` and `appointment-calendar.spec.ts` files) and confirm the exact Swagger UI link (`https://onrender.com`).
+  - Run `ng test --watch=false` and perform a final end-to-end check on `https://vercel.app` across both `STAFF` and `ADOPTER` accounts ahead of the December 27 submission.
+- **Next steps:**
+  - Push and verify the updated `Pet-Paradise` backend deploy on Render so placing an order decreases product stock live.
+  - Verify `SecurityConfig` on the backend restricts `GET /orders` and `PUT /orders/{id}/ship` to `STAFF`.
+  - Clean up the test documentation in `README.md` (since `2e29e32` removed `app.spec.ts` and `appointment-calendar.spec.ts`) and replace the placeholder `https://onrender.com` Swagger link once the exact endpoint is confirmed.
+  - Perform final end-to-end testing on the live Vercel + Render deployment for both `STAFF` and `ADOPTER` accounts.
