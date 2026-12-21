@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AnimalService } from '../../../core/services/animalService';
 import { AuthService } from '../../../core/services/authService';
-import { Animal, Species } from '../../../core/models/pet-paradise.models';
+import { Animal, SPECIES_OPTIONS, Species } from '../../../core/models/pet-paradise.models';
 
 @Component({
   selector: 'app-animal-list',
@@ -17,6 +17,7 @@ export class AnimalListComponent implements OnInit {
   private animalService = inject(AnimalService);
   readonly auth = inject(AuthService);
 
+  readonly speciesOptions = SPECIES_OPTIONS;
   readonly animals = signal<Animal[]>([]);
   readonly speciesFilter = signal<'ALL' | Species>('ALL');
   readonly isLoading = signal<boolean>(false);

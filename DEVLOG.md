@@ -124,12 +124,17 @@
   - Clean up the test documentation in `README.md` (since `2e29e32` removed `app.spec.ts` and `appointment-calendar.spec.ts`) and replace the placeholder `https://onrender.com` Swagger link once the exact endpoint is confirmed.
   - Perform final end-to-end testing on the live Vercel + Render deployment for both `STAFF` and `ADOPTER` accounts.
 
-  ## 2026-12-21 — 
-  - **What I worked on:**
-    -
-  - **Decisions made:**
-    -
-  - **Issues & fixes:**
-    -
-  - **Next steps:**
-    -
+  ## 2026-12-21 — Product Creation and Staff Audit Log Fixes
+- **What I worked on:**
+  - Investigated why staff couldn’t add new products and why the audit log wasn’t showing.
+  - Updated the product service to send and read the backend’s `productStatus` field, while keeping the frontend’s `status` field consistent. The reason why products couldn't be added was because of this mismatch of names.
+  - Updated analytics to read report and audit entries from the backend’s paginated `content` response. So it is now responsive and staff can look at the analytics.
+  - Corrected the README’s Swagger link for the documentation and updated its notes about the product and analytics API responses.
+- **Issues & fixes:**
+  - Product data used different status field names in the frontend and backend, so I aligned the service mapping with the API.
+  - The audit and adoption report endpoints return paginated data, not plain arrays. The analytics page now reads their `content` arrays.
+- **Testing:**
+  - `npm run build` passed.
+  - `npm test -- --watch=false` passed (3 tests).
+- **Next steps:**
+  - Test product creation and audit log display in the deployed app using a staff account.

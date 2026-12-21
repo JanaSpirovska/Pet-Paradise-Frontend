@@ -13,8 +13,9 @@
         (ngModelChange)="speciesFilter.set($event)"
       >
         <option value="ALL">All Species</option>
-        <option value="DOG">Dogs</option>
-        <option value="CAT">Cats</option>
+        @for (species of speciesOptions; track species.value) {
+          <option [value]="species.value">{{ species.plural }}</option>
+        }
       </select>
     </div>
   </header>
@@ -37,8 +38,9 @@
           <div>
             <label for="pet-species">Species</label>
             <select id="pet-species" name="species" [(ngModel)]="newPet.species">
-              <option value="DOG">Dog</option>
-              <option value="CAT">Cat</option>
+              @for (species of speciesOptions; track species.value) {
+                <option [value]="species.value">{{ species.label }}</option>
+              }
             </select>
           </div>
           <div>
@@ -106,8 +108,9 @@
               <div>
                 <label [for]="'edit-species-' + animal.id">Species</label>
                 <select [id]="'edit-species-' + animal.id" name="species" [(ngModel)]="editPet.species">
-                  <option value="DOG">Dog</option>
-                  <option value="CAT">Cat</option>
+                  @for (species of speciesOptions; track species.value) {
+                    <option [value]="species.value">{{ species.label }}</option>
+                  }
                 </select>
               </div>
               <div>
