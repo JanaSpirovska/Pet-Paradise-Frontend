@@ -5,6 +5,10 @@ import { environment } from '../../../environments/environment';
 import { Order, Product, SpringPage } from '../models/pet-paradise.models';
 import { AuthService } from './authService';
 
+interface ProductApiResponse extends Omit<Product, 'status'> {
+  productStatus: Product['status'];
+}
+
 export interface CartItem {
   product: Product;
   quantity: number;
@@ -31,21 +35,32 @@ export class StoreService {
 
   getProducts(page = 0, size = 50): Observable<SpringPage<Product>> {
     const params = new HttpParams().set('page', page).set('size', size);
-    return this.http.get<SpringPage<Product>>(`${this.baseUrl}/products/products`, { params });
+    return this.http
+      .get<SpringPage<ProductApiResponse>>(`${this.baseUrl}/products/products`, { params })
+      .pipe(map((pageOfProducts) => ({
+        ...pageOfProducts,
+        content: pageOfProducts.content.map((product) => this.toProduct(product))
+      })));
   }
 
-  createProduct(product: Partial<Product>): Observable<Product> {
-    return this.http.post<Product>(`${this.baseUrl}/products/products`, {
-      ...product,
-      status: (product.quantity ?? 0) > 0 ? 'AVAILABLE' : 'OUT_OF_STOCK'
-    });
+  createProduct(product: Omit<Product, 'id' | 'status'>): Observable<Product> {
+    return this.http
+      .post<ProductApiResponse>(`${this.baseUrl}/products/products`, {
+        ...product,
+        productStatus: product.quantity > 0 ? 'AVAILABLE' : 'OUT_OF_STOCK'
+      })
+      .pipe(map((createdProduct) => this.toProduct(createdProduct)));
   }
 
   updateProductStock(product: Product, newQuantity: number): Observable<Product> {
-    return this.http.put<Product>(`${this.baseUrl}/products/${product.id}`, {
-      ...product,
-      quantity: Math.max(0, newQuantity)
-    });
+    const { status, ...productDetails } = product;
+    return this.http
+      .put<ProductApiResponse>(`${this.baseUrl}/products/${product.id}`, {
+        ...productDetails,
+        quantity: Math.max(0, newQuantity),
+        productStatus: status
+      })
+      .pipe(map((updatedProduct) => this.toProduct(updatedProduct)));
   }
 
   addToCart(product: Product): void {
@@ -111,5 +126,10 @@ export class StoreService {
 
   shipOrder(orderId: number): Observable<Order> {
     return this.http.put<Order>(`${this.baseUrl}/orders/${orderId}/ship`, {});
+  }
+
+  private toProduct(product: ProductApiResponse): Product {
+    const { productStatus, ...productDetails } = product;
+    return { ...productDetails, status: productStatus };
   }
 }
