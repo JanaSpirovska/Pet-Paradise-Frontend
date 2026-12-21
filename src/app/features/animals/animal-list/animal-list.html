@@ -20,6 +20,68 @@
     </div>
   </header>
 
+  <section class="animal-filters" aria-label="Search and filter animals">
+    <div>
+      <label for="animal-search">Search by name or breed</label>
+      <input
+        id="animal-search"
+        type="search"
+        [ngModel]="searchTerm()"
+        (ngModelChange)="searchTerm.set($event)"
+      />
+    </div>
+    <div>
+      <label for="min-age">Minimum age</label>
+      <input
+        id="min-age"
+        type="number"
+        min="0"
+        [ngModel]="minAgeFilter()"
+        (ngModelChange)="minAgeFilter.set($event)"
+      />
+    </div>
+    <div>
+      <label for="max-age">Maximum age</label>
+      <input
+        id="max-age"
+        type="number"
+        min="0"
+        [ngModel]="maxAgeFilter()"
+        (ngModelChange)="maxAgeFilter.set($event)"
+      />
+    </div>
+    <div>
+      <label for="energy-filter">Energy level</label>
+      <select id="energy-filter" [ngModel]="energyFilter()" (ngModelChange)="energyFilter.set($event)">
+        <option value="ALL">Any energy level</option>
+        <option value="LOW">Low</option>
+        <option value="MEDIUM">Medium</option>
+        <option value="HIGH">High</option>
+      </select>
+    </div>
+    <div>
+      <label for="yard-filter">Yard requirements</label>
+      <select id="yard-filter" [ngModel]="yardFilter()" (ngModelChange)="yardFilter.set($event)">
+        <option value="ALL">Any</option>
+        <option value="YES">Requires a yard</option>
+        <option value="NO">Does not require a yard</option>
+      </select>
+    </div>
+    <label class="kids-filter" for="kids-filter">
+      <input
+        id="kids-filter"
+        type="checkbox"
+        [ngModel]="kidsFilter()"
+        (ngModelChange)="kidsFilter.set($event)"
+      />
+      Good with children
+    </label>
+    <button type="button" class="btn-outline" (click)="resetFilters()">Clear filters</button>
+    <p class="filter-count" role="status">
+      Showing {{ filteredAnimals().length }} of {{ animals().length }} animals
+    </p>
+  </section>
+
    @if (auth.isStaff()) {
     <div class="staff-bar">
       <button type="button" class="btn-primary" (click)="showAddModal.set(!showAddModal())">

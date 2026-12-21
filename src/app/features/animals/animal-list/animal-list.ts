@@ -4,7 +4,12 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AnimalService } from '../../../core/services/animalService';
 import { AuthService } from '../../../core/services/authService';
-import { Animal, SPECIES_OPTIONS, Species } from '../../../core/models/pet-paradise.models';
+import {
+  Animal,
+  EnergyLevel,
+  SPECIES_OPTIONS,
+  Species
+} from '../../../core/models/pet-paradise.models';
 
 @Component({
   selector: 'app-animal-list',
@@ -20,6 +25,12 @@ export class AnimalListComponent implements OnInit {
   readonly speciesOptions = SPECIES_OPTIONS;
   readonly animals = signal<Animal[]>([]);
   readonly speciesFilter = signal<'ALL' | Species>('ALL');
+  readonly searchTerm = signal('');
+  readonly minAgeFilter = signal('');
+  readonly maxAgeFilter = signal('');
+  readonly energyFilter = signal<'ALL' | EnergyLevel>('ALL');
+  readonly kidsFilter = signal(false);
+  readonly yardFilter = signal<'ALL' | 'YES' | 'NO'>('ALL');
   readonly isLoading = signal<boolean>(false);
   readonly errorMessage = signal<string | null>(null);
   readonly actionBanner = signal<string | null>(null);
@@ -30,8 +41,27 @@ export class AnimalListComponent implements OnInit {
 
   readonly filteredAnimals = computed(() => {
     const filter = this.speciesFilter();
+    const query = this.searchTerm().trim().toLowerCase();
+    const minAgeText = this.minAgeFilter();
+    const maxAgeText = this.maxAgeFilter();
+    const minAge = minAgeText ? Number(minAgeText) : null;
+    const maxAge = maxAgeText ? Number(maxAgeText) : null;
+    const energy = this.energyFilter();
+    const goodWithKids = this.kidsFilter();
+    const yard = this.yardFilter();
+
     return this.animals().filter(
-      (a) => a.status !== 'DELETED' && (filter === 'ALL' || a.species === filter)
+      (animal) =>
+        animal.status !== 'DELETED' &&
+        (filter === 'ALL' || animal.species === filter) &&
+        (!query ||
+          animal.animalName.toLowerCase().includes(query) ||
+          animal.breed.toLowerCase().includes(query)) &&
+        (minAge === null || (Number.isFinite(minAge) && animal.age >= minAge)) &&
+        (maxAge === null || (Number.isFinite(maxAge) && animal.age <= maxAge)) &&
+        (energy === 'ALL' || animal.energyLevel === energy) &&
+        (!goodWithKids || animal.goodWithKids) &&
+        (yard === 'ALL' || animal.requiresYard === (yard === 'YES'))
     );
   });
 
@@ -43,9 +73,9 @@ export class AnimalListComponent implements OnInit {
     this.isLoading.set(true);
     this.errorMessage.set(null);
 
-    this.animalService.getAnimals(0, 50).subscribe({
-      next: (page) => {
-        this.animals.set(page.content);
+    this.animalService.getAllAnimals().subscribe({
+      next: (animals) => {
+        this.animals.set(animals);
         this.isLoading.set(false);
       },
       error: () => {
@@ -53,6 +83,16 @@ export class AnimalListComponent implements OnInit {
         this.isLoading.set(false);
       }
     });
+  }
+
+  resetFilters(): void {
+    this.speciesFilter.set('ALL');
+    this.searchTerm.set('');
+    this.minAgeFilter.set('');
+    this.maxAgeFilter.set('');
+    this.energyFilter.set('ALL');
+    this.kidsFilter.set(false);
+    this.yardFilter.set('ALL');
   }
 
   onAdopt(animal: Animal): void {

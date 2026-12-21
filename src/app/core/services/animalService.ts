@@ -1,8 +1,12 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { EMPTY, Observable, expand, map, reduce } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { Animal, CustomerProfile, SpringPage } from '../models/pet-paradise.models';
+import {
+  Animal,
+  CustomerProfile,
+  SpringPage
+} from '../models/pet-paradise.models';
 
 @Injectable({
   providedIn: 'root'
@@ -14,6 +18,18 @@ export class AnimalService {
   getAnimals(page = 0, size = 20): Observable<SpringPage<Animal>> {
     const params = new HttpParams().set('page', page).set('size', size);
     return this.http.get<SpringPage<Animal>>(`${this.baseUrl}/animals/animals`, { params });
+  }
+
+  getAllAnimals(size = 100): Observable<Animal[]> {
+    return this.getAnimals(0, size).pipe(
+      expand((page) =>
+        page.number + 1 < page.totalPages
+          ? this.getAnimals(page.number + 1, size)
+          : EMPTY
+      ),
+      map((page) => page.content),
+      reduce((animals, content) => animals.concat(content), [] as Animal[])
+    );
   }
 
   getAnimalById(id: number): Observable<Animal> {
