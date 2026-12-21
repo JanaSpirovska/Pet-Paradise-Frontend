@@ -140,3 +140,5 @@
   - `npm test -- --watch=false` passed (3 tests).
 - **Next steps:**
   - Test product creation and audit log display in the deployed app using a staff account.
+- **Dev Note**
+  - The commits didn't want to be committed so that is why there are 3 sudden commits. It had 3 local commits to push but it was 1 commit behind.  
