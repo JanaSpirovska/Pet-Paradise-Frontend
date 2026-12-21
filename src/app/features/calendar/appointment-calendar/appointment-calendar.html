@@ -116,7 +116,7 @@
                     <div
                       class="appt-card"
                       [attr.data-appt-id]="appt.id"
-                      [class.vet]="appt.appointmentType === 'VET'"
+                      [class.vet]="appt.appointmentType === 'VET' || appt.appointmentType === 'MEET_AND_GREET'"
                       [class.grooming]="appt.appointmentType === 'GROOMING'"
                       [class.locked]="!canEditAppointment(appt)"
                       [class.kbd-moving]="isMovingWithKeyboard(appt)"
@@ -133,6 +133,9 @@
                       <div class="appt-meta">
                         Client #{{ calendar.getOwnerId(appt) ?? 'N/A' }}
                       </div>
+                      @if (appt.animal?.animalName) {
+                        <div class="appt-meta">Meet: {{ appt.animal?.animalName }}</div>
+                      }
 
                       @if (isMovingWithKeyboard(appt)) {
                         <div class="kbd-moving-pill">

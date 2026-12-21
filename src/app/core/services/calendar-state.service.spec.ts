@@ -30,6 +30,39 @@ describe('CalendarStateService', () => {
     expect(service.hasOverlap('2026-12-15T11:30:00', 'VET')).toBe(false);
   });
 
+  it('uses a 30-minute duration for meet-and-greet appointments', () => {
+    service.appointments.set([
+      { id: 2, timeOfAppointment: '2026-12-15T10:00:00', appointmentType: 'MEET_AND_GREET' }
+    ]);
+
+    expect(service.hasOverlap('2026-12-15T10:29:00', 'VET')).toBe(true);
+    expect(service.hasOverlap('2026-12-15T10:30:00', 'VET')).toBe(false);
+  });
+
+  it('books a meet-and-greet for a selected animal', () => {
+    let createdAppointmentId: number | undefined;
+    service.bookMeetAndGreet(41, '2026-12-22T10:30:00').subscribe((appointment) => {
+      createdAppointmentId = appointment.id;
+    });
+
+    const request = httpMock.expectOne(`${environment.apiUrl}/appointments/appointments`);
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({
+      animalId: 41,
+      timeOfAppointment: '2026-12-22T10:30:00',
+      appointmentType: 'MEET_AND_GREET'
+    });
+    request.flush({
+      id: 8,
+      animal: { id: 41, animalName: 'Poppy' },
+      animalId: 41,
+      timeOfAppointment: '2026-12-22T10:30:00',
+      appointmentType: 'MEET_AND_GREET'
+    });
+
+    expect(createdAppointmentId).toBe(8);
+  });
+
   it('2. applies optimistic move and rolls back when server returns 409 Conflict', () => {
     service.appointments.set([
       { id: 10, timeOfAppointment: '2026-12-15T09:00:00', appointmentType: 'VET' }

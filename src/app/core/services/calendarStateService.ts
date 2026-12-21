@@ -1,8 +1,9 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 
-export type AppointmentType = 'VET' | 'GROOMING';
+export type AppointmentType = 'VET' | 'GROOMING' | 'MEET_AND_GREET';
 
 export interface CalendarAppointment {
   id: number;
@@ -10,6 +11,8 @@ export interface CalendarAppointment {
   appointmentType: AppointmentType;
   customer?: { id: number; name?: string };
   customerId?: number;
+  animal?: { id: number; animalName: string };
+  animalId?: number;
   deletedAt?: string | null;
 }
 
@@ -33,7 +36,9 @@ export class CalendarStateService {
   }
 
   getDurationMinutes(type: AppointmentType): number {
-    return type === 'GROOMING' ? 90 : 45;
+    if (type === 'GROOMING') return 90;
+    if (type === 'MEET_AND_GREET') return 30;
+    return 45;
   }
 
   loadAppointments(isStaff: boolean): void {
@@ -110,6 +115,14 @@ export class CalendarStateService {
           );
         }
       });
+  }
+
+  bookMeetAndGreet(animalId: number, timeOfAppointment: string): Observable<CalendarAppointment> {
+    return this.http.post<CalendarAppointment>(`${this.baseUrl}/appointments/appointments`, {
+      animalId,
+      timeOfAppointment,
+      appointmentType: 'MEET_AND_GREET'
+    });
   }
 
   moveAppointmentOptimistic(appointmentId: number, newStartIso: string, canEdit: boolean): void {

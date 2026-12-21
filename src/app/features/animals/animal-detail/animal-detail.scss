@@ -107,6 +107,116 @@
   }
 }
 
+.meet-and-greet {
+  margin: 0 0 1.25rem;
+  padding: 1.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
+
+  p {
+    color: var(--color-text-muted);
+  }
+
+  form {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    gap: 0.75rem;
+  }
+
+  input {
+    min-height: 2.7rem;
+    padding: 0.55rem 0.7rem;
+  }
+
+  @media (max-width: 560px) {
+    form {
+      grid-template-columns: 1fr;
+    }
+  }
+}
+
+.health-section {
+  margin-top: 1.5rem;
+  padding: 1.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+
+}
+
+.health-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.85rem;
+  margin: 1.25rem 0;
+  padding: 1rem;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
+
+  > div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  input,
+  select,
+  textarea {
+    width: 100%;
+    min-height: 2.5rem;
+    padding: 0.5rem 0.65rem;
+  }
+
+  textarea {
+    min-height: 5rem;
+    resize: vertical;
+  }
+
+  .health-description {
+    grid-column: 1 / -1;
+  }
+}
+
+.care-records {
+  display: grid;
+  gap: 0.75rem;
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+}
+
+.care-record {
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: #faf9f6;
+
+  p {
+    margin: 0.6rem 0 0;
+    white-space: pre-wrap;
+  }
+
+  .next-due {
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+
+    &.overdue {
+      color: var(--color-danger-text);
+    }
+  }
+}
+
+.care-record-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+
+}
+
 .btn-adopt {
   width: 100%;
   padding: 0.85rem 1.25rem;

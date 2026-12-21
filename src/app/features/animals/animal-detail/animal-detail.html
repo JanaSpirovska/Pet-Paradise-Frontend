@@ -39,10 +39,107 @@
       </section>
 
       @if (pet.status === 'AVAILABLE' && !auth.isStaff()) {
+        <section class="meet-and-greet" aria-labelledby="meet-heading">
+          <h2 id="meet-heading">Meet this pet</h2>
+          <p>Choose a time for a 30-minute meet-and-greet. Bookings are checked against the shelter calendar.</p>
+          <form (ngSubmit)="onBookMeetAndGreet(pet)">
+            <label for="meet-time">Date and time</label>
+            <input
+              id="meet-time"
+              name="meetTime"
+              type="datetime-local"
+              required
+              [(ngModel)]="meetAndGreetTime"
+            />
+            <button type="submit" class="btn-primary" [disabled]="isBookingMeetAndGreet()">
+              {{ isBookingMeetAndGreet() ? 'Booking...' : 'Book Meet-and-Greet' }}
+            </button>
+          </form>
+        </section>
         <button type="button" class="btn-adopt" (click)="onAdopt()">
           Adopt {{ pet.animalName }}
         </button>
       }
     </article>
+
+    <section class="health-section" aria-labelledby="care-heading">
+      <h2 id="care-heading">Care history</h2>
+      <p class="care-intro">Health records and upcoming care reminders for {{ pet.animalName }}.</p>
+
+      @if (auth.isStaff()) {
+        <form class="health-form" (ngSubmit)="onAddHealthRecord(pet)">
+          <div>
+            <label for="record-type">Record type</label>
+            <select id="record-type" name="recordType" [(ngModel)]="newHealthRecord.recordType">
+              @for (recordType of healthRecordTypes; track recordType) {
+                <option [value]="recordType">{{ recordType.replace('_', ' ') }}</option>
+              }
+            </select>
+          </div>
+          <div>
+            <label for="record-date">Date completed</label>
+            <input
+              id="record-date"
+              name="recordDate"
+              type="date"
+              [max]="today"
+              required
+              [(ngModel)]="newHealthRecord.recordDate"
+            />
+          </div>
+          <div>
+            <label for="next-due-date">Next due date (optional)</label>
+            <input
+              id="next-due-date"
+              name="nextDueDate"
+              type="date"
+              [min]="newHealthRecord.recordDate"
+              [(ngModel)]="newHealthRecord.nextDueDate"
+            />
+          </div>
+          <div class="health-description">
+            <label for="record-description">Notes</label>
+            <textarea
+              id="record-description"
+              name="description"
+              required
+              maxlength="2000"
+              [(ngModel)]="newHealthRecord.description"
+            ></textarea>
+          </div>
+          <button type="submit" class="btn-primary" [disabled]="isSavingHealthRecord()">
+            {{ isSavingHealthRecord() ? 'Saving...' : 'Add Care Record' }}
+          </button>
+        </form>
+      }
+
+      @if (healthRecordsError()) {
+        <p class="status-box error" role="alert">{{ healthRecordsError() }}</p>
+      } @else if (isLoadingHealthRecords()) {
+        <p class="status-box" role="status">Loading care records...</p>
+      } @else if (healthRecords().length === 0) {
+        <p class="empty-care">No care records have been added yet.</p>
+      } @else {
+        <ul class="care-records">
+          @for (record of healthRecords(); track record.id) {
+            <li class="care-record">
+              <div class="care-record-heading">
+                <strong>{{ record.recordType.replace('_', ' ') }}</strong>
+                <time [attr.datetime]="record.recordDate">{{ record.recordDate }}</time>
+              </div>
+              <p>{{ record.description }}</p>
+              @if (record.nextDueDate) {
+                <p class="next-due" [class.overdue]="isOverdue(record.nextDueDate)">
+                  Next due: {{ record.nextDueDate }}
+                  @if (isOverdue(record.nextDueDate)) {
+                    <strong>Overdue</strong>
+                  }
+                </p>
+              }
+            </li>
+          }
+        </ul>
+      }
+    </section>
   }
 </main>

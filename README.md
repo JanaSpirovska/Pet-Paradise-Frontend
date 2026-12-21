@@ -12,6 +12,8 @@ A full-stack pet shelter management, lifestyle adoption matching, supply store, 
 
 > **Note on Cloud Cold Starts:** The Spring Boot backend runs on Render's free tier and spins down after 15 minutes of inactivity. The initial login or API request may take **30–50 seconds** while the server wakes up; subsequent requests respond immediately.
 
+> **Backend database upgrade:** Before deploying the updated backend to PostgreSQL, run `PetParadise/PetParadise/src/main/resources/db/manual/expand_preferred_species.sql` and `PetParadise/PetParadise/src/main/resources/db/manual/expand_appointment_types.sql` against the database. These scripts remove the old enum check constraints so the new species and `MEET_AND_GREET` appointment type can be stored.
+
 ---
 
 ## Demo Accounts
@@ -39,8 +41,10 @@ Use the built-in quick-fill buttons on `/login` or sign in with either seeded ac
 - **Optimistic UI & `409 Conflict` Rollback:** Updates appointment slots immediately in Signals state, persists via `PUT /appointments/{id}`, rolls back automatically on `409 Conflict` or server errors, and tracks per-appointment move versions so rapid consecutive moves never overwrite newer state.
 
 ### 3. Shelter Directory, Pet Matcher & Supply Store
-- **Animal Directory & Parameterized Profile (`/animals`, `/animals/:id`):** Filterable catalog of dogs, cats, rabbits, hamsters, guinea pigs, chinchillas, parrots, ferrets, hedgehogs, rats, mice, turtles, lizards, snakes, and fish. Staff can register, edit, and remove animals (`POST /animals/animals`, `PUT /animals/{id}`, `DELETE /animals/{id}`). Adopted animals cannot be edited or removed.
-- **Lifestyle Pet Matcher (`/matcher`):** Matches adopters with compatible pets based on preferred species, activity level, yard availability, and household children (`POST /api/adoptions/matches`). Preferred-species selection currently supports dogs and cats, matching the backend API.
+- **Animal Directory & Parameterized Profile (`/animals`, `/animals/:id`):** Search and filter pets by name, breed, species, age, energy level, child suitability, and yard needs. Supports dogs, cats, rabbits, hamsters, guinea pigs, chinchillas, parrots, ferrets, hedgehogs, rats, mice, turtles, lizards, snakes, and fish. Staff can register, edit, and remove animals (`POST /animals/animals`, `PUT /animals/{id}`, `DELETE /animals/{id}`). Adopted animals cannot be edited or removed.
+- **Lifestyle Pet Matcher (`/matcher`):** Matches adopters with compatible pets based on preferred species, activity level, yard availability, and household children (`POST /api/adoptions/matches`). Preferred-species selection supports all species available in the shelter directory.
+- **Meet-and-Greet Bookings:** Adopters can book a 30-minute, animal-specific appointment from an available pet's profile. Bookings appear on the shared appointment calendar and are checked for time conflicts.
+- **Pet Care History:** Staff can record vaccinations, checkups, treatments, and medications with optional next-due dates. Care records appear on the pet profile, including overdue reminders.
 - **Supply Store & Order History (`/store`, `/orders`):** Signals-powered shopping cart with stock caps, checkout (`POST /orders?customerId=...`), customer order history (`GET /orders/customer/{id}`), Staff product creation (`POST /products/products`), and live stock adjustment (`PUT /products/{id}`). Product API payloads use `productStatus`; the frontend maps this to its local `status` field.
 - **Staff Analytics & Audit Log (`/analytics`):** Role-restricted operational report showing adoptions by breed (`GET /report/adoptions-by-breed`) and recent audit trail entries (`GET /api/audit`). Both endpoints return paginated responses; the frontend displays entries from the `content` array.
 
