@@ -33,8 +33,9 @@
       <div class="form-group">
         <label for="species">Preferred Species</label>
         <select id="species" name="preferredSpecies" [(ngModel)]="form.preferredSpecies">
-          <option value="DOG">Dog</option>
-          <option value="CAT">Cat</option>
+          @for (species of speciesOptions; track species.value) {
+            <option [value]="species.value">{{ species.label }}</option>
+          }
         </select>
       </div>
 

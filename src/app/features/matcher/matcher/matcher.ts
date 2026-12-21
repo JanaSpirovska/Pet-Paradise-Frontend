@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AnimalService } from '../../../core/services/animalService';
-import { Animal, CustomerProfile } from '../../../core/models/pet-paradise.models';
+import { Animal, CustomerProfile, SPECIES_OPTIONS } from '../../../core/models/pet-paradise.models';
 
 @Component({
   selector: 'app-matcher',
@@ -14,6 +14,8 @@ import { Animal, CustomerProfile } from '../../../core/models/pet-paradise.model
 })
 export class MatcherComponent {
   private animalService = inject(AnimalService);
+
+  readonly speciesOptions = SPECIES_OPTIONS;
 
   profile: CustomerProfile = {
     hasYard: false,

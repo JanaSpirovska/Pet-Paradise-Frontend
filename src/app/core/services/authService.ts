@@ -2,6 +2,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import { Species } from '../models/pet-paradise.models';
 
 export type UserRole = 'ADOPTER' | 'STAFF';
 
@@ -20,7 +21,7 @@ export interface RegisterRequest {
   hasYard: boolean;
   activityLevel: 'LOW' | 'MEDIUM' | 'HIGH';
   hasKids: boolean;
-  preferredSpecies: 'CAT' | 'DOG';
+  preferredSpecies: Species;
 }
 
 const STORAGE_KEY = 'pet_paradise_session';

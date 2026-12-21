@@ -9,8 +9,9 @@
       <label for="match-species">Preferred Species</label>
       <select id="match-species" name="preferredSpecies" [(ngModel)]="profile.preferredSpecies">
         <option [ngValue]="null">Any Species</option>
-        <option value="DOG">Dog</option>
-        <option value="CAT">Cat</option>
+        @for (species of speciesOptions; track species.value) {
+          <option [value]="species.value">{{ species.label }}</option>
+        }
       </select>
     </div>
 

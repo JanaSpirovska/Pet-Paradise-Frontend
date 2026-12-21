@@ -22,7 +22,7 @@ export type Species =
   | 'LIZARD'
   | 'SNAKE'
   | 'FISH';
-export type PreferredSpecies = 'DOG' | 'CAT';
+export type PreferredSpecies = Species;
 export type EnergyLevel = 'LOW' | 'MEDIUM' | 'HIGH';
 export type AnimalStatus = 'AVAILABLE' | 'ADOPTED' | 'DELETED';
 

@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService, RegisterRequest } from '../../../core/services/authService';
+import { SPECIES_OPTIONS } from '../../../core/models/pet-paradise.models';
 
 @Component({
   selector: 'app-register',
@@ -14,6 +15,8 @@ import { AuthService, RegisterRequest } from '../../../core/services/authService
 export class RegisterComponent {
   private auth = inject(AuthService);
   private router = inject(Router);
+
+  readonly speciesOptions = SPECIES_OPTIONS;
 
   form: RegisterRequest = {
     name: '',
