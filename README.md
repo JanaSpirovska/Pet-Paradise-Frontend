@@ -7,7 +7,7 @@ A full-stack pet shelter management, lifestyle adoption matching, supply store, 
 ## Live Deployment Links
 - **Frontend Web App (Vercel):** https://pet-paradise-frontend.vercel.app/
 - **Backend REST API (Render):** https://pet-paradise-api-x59z.onrender.com
-- **Interactive Swagger API Docs:** https://onrender.com
+- **Interactive Swagger API Docs:** https://pet-paradise-api-x59z.onrender.com/swagger-ui/index.html
 - **Backend Repository:** https://github.com/JanaSpirovska/Pet-Paradise.git
 
 > **Note on Cloud Cold Starts:** The Spring Boot backend runs on Render's free tier and spins down after 15 minutes of inactivity. The initial login or API request may take **30–50 seconds** while the server wakes up; subsequent requests respond immediately.
@@ -41,8 +41,8 @@ Use the built-in quick-fill buttons on `/login` or sign in with either seeded ac
 ### 3. Shelter Directory, Pet Matcher & Supply Store
 - **Animal Directory & Parameterized Profile (`/animals`, `/animals/:id`):** Filterable dog/cat catalog, detailed pet profile route, one-click adoption (`PUT /animals/{id}`), and Staff pet registration (`POST /animals/animals`).
 - **Lifestyle Pet Matcher (`/matcher`):** Matches adopters with compatible pets based on preferred species, activity level, yard availability, and household children (`POST /api/adoptions/matches`).
-- **Supply Store & Order History (`/store`, `/orders`):** Signals-powered shopping cart with stock caps, checkout (`POST /orders?customerId=...`), customer order history (`GET /orders/customer/{id}`), and Staff live stock adjustment (`PUT /products/{id}`).
-- **Staff Analytics & Audit Log (`/analytics`):** Role-restricted operational report showing adoptions by breed (`GET /report/adoptions-by-breed`) and recent audit trail entries (`GET /api/audit`).
+- **Supply Store & Order History (`/store`, `/orders`):** Signals-powered shopping cart with stock caps, checkout (`POST /orders?customerId=...`), customer order history (`GET /orders/customer/{id}`), Staff product creation (`POST /products/products`), and live stock adjustment (`PUT /products/{id}`). Product API payloads use `productStatus`; the frontend maps this to its local `status` field.
+- **Staff Analytics & Audit Log (`/analytics`):** Role-restricted operational report showing adoptions by breed (`GET /report/adoptions-by-breed`) and recent audit trail entries (`GET /api/audit`). Both endpoints return paginated responses; the frontend displays entries from the `content` array.
 
 ---
 
@@ -61,7 +61,7 @@ Use the built-in quick-fill buttons on `/login` or sign in with either seeded ac
    ```bash
    ng test --watch=false
    ```
-   Runs unit tests in `src/app/core/services/calendar-state.service.spec.ts` (overlap duration rules `45m` vs. `90m`, optimistic rollback on `409 Conflict`, and rapid consecutive move versioning) and `src/app/features/calendar/appointment-calendar/appointment-calendar.spec.ts` (keyboard rescheduling preview, confirm, cancel, conflict blocking, focus preservation, and role enforcement).
+   Runs the calendar state tests in `src/app/core/services/calendar-state.service.spec.ts` (overlap duration rules `45m` vs. `90m`, optimistic rollback on `409 Conflict`, and rapid consecutive move versioning).
 
 ---
 

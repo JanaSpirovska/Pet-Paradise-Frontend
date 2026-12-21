@@ -100,18 +100,18 @@
 ## 2026-12-20 — Professor Feedback, UI Polish, Staff Order Shipping & Stock Deduction
 - **What I worked on:**
   - Addressed professor feedback as clean, logical working-step commits instead of file-by-file commits:
-    - Committed removal of the 4 unused Angular CLI stub services (`analytics.ts`, `animal.ts`, `auth.ts`, `store.ts`) and duplicate test file (`calendar-state.service.ts`) (`48301ea`).
-    - Upgraded `AppointmentCalendarComponent` with an accessible keyboard rescheduling flow (`Enter`/`Space`/Arrow keys to preview slots with live green/red conflict highlights, `Enter` to confirm, `Escape` to cancel, focus restoration via `afterNextRender`, `aria-live` status announcements, the missing `←` shift button, and fixed the nested `.btn-cancel` SCSS bug) plus 6 unit tests (`3572a7c`).
-    - Updated `README.md` with the verified Vercel production URL (`https://pet-paradise-frontend.vercel.app/`, avoiding the preview link login prompt), updated keyboard instructions, and fixed the unit test file path (`2a29801`).
-  - Redesigned the app's custom SCSS with a cohesive "Warm Coastal Sanctuary" design system (`--color-primary`, `--color-danger`, `--color-bg`, and full token scale in `src/styles.scss`), `Outfit` + `Plus Jakarta Sans` fonts, sticky gradient navbar, and polished cards, forms, pills, and tables across every page (`c62d7b2`). Previewed the redesign in an interactive Before/After HTML preview before committing.
-  - Added Staff order management wired to the existing backend endpoints (`GET /orders` and `PUT /orders/{id}/ship`): added `getAllOrders()` and `shipOrder()` to `StoreService`, updated `OrdersComponent` with a **Ship Order** action and color-coded status pills (`PENDING`, `PROCESSING`, `SHIPPED`, `DELIVERED`), and exposed the `/orders` nav link to `STAFF` as **Manage Orders** (`c68a1c6`).
-  - Updated the Spring Boot backend `OrderService.createOrder(...)` (inside `@Transactional`) to validate quantities, check available stock, decrement `product.quantity`, and mark items `OUT_OF_STOCK` when quantity reaches `0`.
+  - Committed removal of the 4 unused Angular CLI stub services (`analytics.ts`, `animal.ts`, `auth.ts`, `store.ts`) and duplicate test file (`calendar-state.service.ts`) (`48301ea`).
+  - Upgraded `AppointmentCalendarComponent` so that it cointains an accessible keyboard rescheduling flow using `Enter`/`Space` Arrow keys so that the user can preview the slots and see where they can put them. The `Enter` key is used to confirm, the `Escape` key is to cancel.
+  Focus restoration is implemented using `afterNextRender`, `aria-live` status announcements. This means that afterNextRender waits until Angular finishes drawing the card in its new slot, finds it by data-app-id and calls focus so that a keyboard user can keep pressing enter or arrow keys immediately without losing their place. Meanwhile, aria-live automatically reads out updates since sighted users can see the green or red target highlights when they press the arrow keys while screen reader users wouldn't be able to tell that a conflict has occurred. I also implemented the missing `←` shift button and fix the nested btn-cancel.
+  - Updated the `README.md` file with the verified Vercel production URL. I also added the updated keyboard instructions and fixed the unit test file path.
+  - I redesigned the app's custom SCSS with the help of AI with a "Warm Coastal Sanctuary" design system with `Plus Jakarta Sans` fonts. I included a sticky gradient navar, polished cards, forms, pills and tables across every page. I previewed the redesign in a Before/After HTML preview before deciding to commit it.
+  - I added Staff order management wired to the existing backend endpoints (`GET /orders` and `PUT /orders/{id}/ship`): added `getAllOrders()` and `shipOrder()` to `StoreService`. These were added so that the staff can ship the orders to the customers. I updated `OrdersComponent` with a **Ship Order** action and colour-coded status pills (`PENDING`, `PROCESSING`, `SHIPPED`, `DELIVERED`), and exposed the `/orders` nav link to `STAFF` as **Manage Orders** so that orders can be viewed and managed.
+  - Updated the Spring Boot backend to be able to validate the quantities and check the stock as well as update it. Items can be marked as out of stock when they reach a quantity of 0.
   - Executed the following command so PostgreSQL doesn't reject OUT_OF_STOCK when stock hits 0: ALTER TABLE product DROP CONSTRAINT IF EXISTS product_status_check;
 - **Decisions made:**
-  - Decremented product stock in the backend `@Transactional` `OrderService.createOrder` method rather than from the Angular checkout, keeping `PUT /products/{id}` `STAFF`-only and preventing client-side race conditions or stale stock on refresh.
+  - Decremented the product stock in the backend method which is called `createOrder` in OrderService. So whenever an order is made the stock decreases of the purchased product/products.
   - Extracted shared primitives (`.page-header`, `.subtitle`, `.btn-primary`, `.badge`, `.status-box`, `.banner`, `.loading`, `.kbd-target-indicator`) into `src/styles.scss` to reduce duplication and meet Angular's `4kB` component style budget.
   - Set `optimization.fonts.inline: false` in `angular.json` so `ng build` succeeds cleanly in offline/restricted environments while browsers still load Google Fonts online.
-- **Issues & fixes:**
  - **Issues & fixes:**
   - Production `ng build` failed trying to inline Google Fonts over the internet; disabling font inlining in `angular.json` fixed the build.
   - Trimmed `appointment-calendar.scss`, `store.scss`, and `animal-list.scss` warnings down to **0 errors, 0 warnings** (`420.82 kB` initial bundle).
@@ -119,10 +119,17 @@
   - Fixed a missing comma syntax error in `ProductStatus.java` (`AVAILABLE, DELETED, OUT_OF_STOCK`) and updated `OrderService.createOrder` to call `product.setProductStatus(ProductStatus.OUT_OF_STOCK)` (matching the `Product` entity setter), confirming the backend compiles and deploys cleanly on Render.
   - Updated `JwtAuthFilter` on the backend to restrict `GET /orders` and `PUT /orders/{id}/ship` to `STAFF` tokens (`403 Forbidden` for `ADOPTER`), while keeping `POST /orders` and `GET /orders/customer/{id}` accessible to adopters.
 - **Next steps:**
-  - Clean up the unit test file list in `README.md` (reflecting the removal of the stub `app.spec.ts` and `appointment-calendar.spec.ts` files) and confirm the exact Swagger UI link (`https://onrender.com`).
   - Run `ng test --watch=false` and perform a final end-to-end check on `https://vercel.app` across both `STAFF` and `ADOPTER` accounts ahead of the December 27 submission.
-- **Next steps:**
-  - Push and verify the updated `Pet-Paradise` backend deploy on Render so placing an order decreases product stock live.
   - Verify `SecurityConfig` on the backend restricts `GET /orders` and `PUT /orders/{id}/ship` to `STAFF`.
   - Clean up the test documentation in `README.md` (since `2e29e32` removed `app.spec.ts` and `appointment-calendar.spec.ts`) and replace the placeholder `https://onrender.com` Swagger link once the exact endpoint is confirmed.
   - Perform final end-to-end testing on the live Vercel + Render deployment for both `STAFF` and `ADOPTER` accounts.
+
+  ## 2026-12-21 — 
+  - **What I worked on:**
+    -
+  - **Decisions made:**
+    -
+  - **Issues & fixes:**
+    -
+  - **Next steps:**
+    -
