@@ -135,6 +135,7 @@
 - **Issues & fixes:**
   - Product data used different status field names in the frontend and backend, so I aligned the service mapping with the API.
   - The audit and adoption report endpoints return paginated data, not plain arrays. The analytics page now reads their `content` arrays.
+  - Had a problem with deploying the backend due to markers, used AI to help me remove them, commit and push the backend files.
 - **Testing:**
   - `npm run build` passed.
   - `npm test -- --watch=false` passed (3 tests).
