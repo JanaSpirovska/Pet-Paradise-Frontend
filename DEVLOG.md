@@ -130,6 +130,8 @@
   - Updated the product service to send and read the backend’s `productStatus` field, while keeping the frontend’s `status` field consistent. The reason why products couldn't be added was because of this mismatch of names.
   - Updated analytics to read report and audit entries from the backend’s paginated `content` response. So it is now responsive and staff can look at the analytics.
   - Corrected the README’s Swagger link for the documentation and updated its notes about the product and analytics API responses.
+  - Added animal editing and animal deletion so staff can modify animals and their details.
+  - Added new species so there are more species in the pet store, adopters now have a wider variety of pets to choose from. I also added more species for the sake of realism.
 - **Issues & fixes:**
   - Product data used different status field names in the frontend and backend, so I aligned the service mapping with the API.
   - The audit and adoption report endpoints return paginated data, not plain arrays. The analytics page now reads their `content` arrays.
