@@ -23,6 +23,9 @@ export class AnimalListComponent implements OnInit {
   readonly errorMessage = signal<string | null>(null);
   readonly actionBanner = signal<string | null>(null);
   readonly showAddModal = signal<boolean>(false);
+  readonly editingAnimalId = signal<number | null>(null);
+  readonly savingAnimalId = signal<number | null>(null);
+  readonly deletingAnimalId = signal<number | null>(null);
 
   readonly filteredAnimals = computed(() => {
     const filter = this.speciesFilter();
@@ -97,4 +100,88 @@ export class AnimalListComponent implements OnInit {
       }
     });
   }
+
+  startEditing(animal: Animal): void {
+    if (animal.status !== 'AVAILABLE') return;
+    this.showAddModal.set(false);
+    this.actionBanner.set(null);
+    this.editingAnimalId.set(animal.id);
+    this.editPet = {
+      animalName: animal.animalName,
+      species: animal.species,
+      breed: animal.breed,
+      age: animal.age,
+      gender: animal.gender,
+      goodWithKids: animal.goodWithKids,
+      energyLevel: animal.energyLevel,
+      cuddly: animal.cuddly,
+      friendly: animal.friendly,
+      requiresYard: animal.requiresYard,
+    };
+  }
+
+  cancelEditing(): void {
+    this.editingAnimalId.set(null);
+  }
+
+  onUpdateAnimal(animal: Animal): void {
+    if (animal.status !== 'AVAILABLE') return;
+    this.savingAnimalId.set(animal.id);
+    this.actionBanner.set(null);
+
+    this.animalService.updateAnimal({ ...animal, ...this.editPet }).subscribe({
+      next: (updated) => {
+        this.animals.update((list) =>
+          list.map((current) => (current.id === updated.id ? updated : current))
+        );
+        this.editingAnimalId.set(null);
+        this.savingAnimalId.set(null);
+        this.actionBanner.set(`Updated ${updated.animalName}.`);
+      },
+      error: () => {
+        this.savingAnimalId.set(null);
+        this.actionBanner.set(`Could not update ${animal.animalName}. Please try again.`);
+      }
+    });
+  }
+
+  onDeleteAnimal(animal: Animal): void {
+    if (
+      animal.status !== 'AVAILABLE' ||
+      !confirm(`Remove ${animal.animalName} from the shelter directory? This will mark the animal as deleted.`)
+    ) {
+      return;
+    }
+
+    this.deletingAnimalId.set(animal.id);
+    this.actionBanner.set(null);
+    this.animalService.deleteAnimal(animal.id).subscribe({
+      next: () => {
+        this.animals.update((list) =>
+          list.map((current) =>
+            current.id === animal.id ? { ...current, status: 'DELETED' } : current
+          )
+        );
+        this.deletingAnimalId.set(null);
+        this.actionBanner.set(`${animal.animalName} was removed from the directory.`);
+      },
+      error: () => {
+        this.deletingAnimalId.set(null);
+        this.actionBanner.set(`Could not remove ${animal.animalName}. Please try again.`);
+      }
+    });
+  }
+
+  editPet: Omit<Animal, 'id' | 'status'> = {
+    animalName: '',
+    species: 'DOG',
+    breed: '',
+    age: 0,
+    gender: 'MALE',
+    goodWithKids: false,
+    energyLevel: 'MEDIUM',
+    cuddly: false,
+    friendly: false,
+    requiresYard: false
+  };
 }

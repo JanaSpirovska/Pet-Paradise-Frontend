@@ -70,6 +70,20 @@
   }
 }
 
+.animal-edit-form {
+  width: 100%;
+  margin-top: 0.25rem;
+
+  .edit-actions {
+    display: flex;
+    gap: 0.55rem;
+
+    button {
+      flex: 1;
+    }
+  }
+}
+
 .animal-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
@@ -152,6 +166,27 @@
     background: var(--color-surface-muted);
     border-color: var(--color-primary);
     color: var(--color-primary-hover);
+  }
+}
+
+.btn-delete {
+  padding: 0.55rem 0.95rem;
+  border: 1.5px solid var(--color-danger);
+  border-radius: var(--radius-sm);
+  color: var(--color-danger);
+  background: var(--color-surface);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    color: #fff;
+    background: var(--color-danger);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
   }
 }
 

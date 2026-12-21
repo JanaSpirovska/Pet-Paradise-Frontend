@@ -30,6 +30,14 @@ export class AnimalService {
     });
   }
 
+  updateAnimal(animal: Animal): Observable<Animal> {
+    return this.http.put<Animal>(`${this.baseUrl}/animals/${animal.id}`, animal);
+  }
+
+  deleteAnimal(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/animals/${id}`);
+  }
+
   adoptAnimal(animal: Animal): Observable<Animal> {
     return this.http.put<Animal>(`${this.baseUrl}/animals/${animal.id}`, {
       ...animal,
