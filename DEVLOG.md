@@ -143,3 +143,12 @@
   - Test product creation and audit log display in the deployed app using a staff account.
 - **Dev Note**
   - The commits didn't want to be committed so that is why there are 3 sudden commits. It had 3 local commits to push but it was 1 commit behind.  
+
+  ## 2026-12-22 — Reviewed Professor's slides from yesterday, changed the auth-interceptor.ts file
+- **What I worked on:**
+  - Imported environment, added import { environment } so the interceptor knows the exact backend API URL
+  - Checked isOwnApi before attaching the token.
+  - Scoped 401/403 handling to isOwnApi so it only logs the user out or sets a global permission error when the 401/403 actually comes from my backend API.
+  - Ran ng test --watch=False to see how many tests pass, all tests passed!
+- **Why this was done**
+  - It prevents any token leaks. This Angular interceptor sees every HTTP request that the app makes. Without isOwnApi, if data is fetched from a third party url then the secret bearer token header would be accidentally sent to that specific third party server. This is a security rule from lecture 12.
