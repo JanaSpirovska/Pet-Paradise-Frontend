@@ -161,6 +161,7 @@
   - Shifted the seeded PostgreSQL appointments forward into the current week via pgAdmin so that the demo appointments appear immediately when opening the calendar.
   - Shifted the seeded PostgreSQL appointments forward into the current week via pgAdmin so demo appointments appear immediately when opening `/calendar`.
   - When testing out the calendar, I realised that appointments could still be booked on weekends. I changed appointment-calendar.ts so that appointments can only be booked or moved on weekdays (Monday–Friday), displaying a banner message if a user selects or drags onto Saturday or Sunday.
+  - Added a new file to conduct tests `appointment-calendar.spec.ts`, it helps to track the keyboard movement and the buttons. 
 - **Things I got stuck on & how I got unstuck:**
   - Initial `authInterceptor` and `StoreService` unit tests failed because they seeded guessed `localStorage` keys instead of signing in through `AuthService.login(...)`, and `StoreService.placeOrder()` returns `Observable<void>` rather than emitting the created `Order`; updating the tests to authenticate via `AuthService.login(...)` and assert observable completion made all 17 tests pass.
   - Noticed that snapping `Today` to Monday of the current week set the Start Date input back to the 21st instead of today (the 23rd), and realised opening on a weekend would show Sat/Sun columns; switched to `nextWorkday(new Date())` so weekdays stay on the exact current day while weekends advance cleanly to Monday.

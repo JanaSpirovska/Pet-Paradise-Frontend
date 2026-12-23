@@ -62,12 +62,12 @@ Opens http://localhost:4200/ connected to the live Render backend (src/environme
 3. Run unit tests:bash
 ng test --watch=false
 Use code with caution.
-Runs 17 unit tests across 4 test suites:
+20 unit tests across 5 test suites
 • src/app/core/services/calendar-state.service.spec.ts (9 tests: VET 45m / GROOMING 90m / MEET_AND_GREET 30m overlap rules, meet-and-greet booking, 409 Conflict rollback, rapid consecutive move versioning, double-failure rollback to original slot, unauthorized move blocking, booking overlap blocking, and optimistic delete rollback)
+• src/app/features/calendar/appointment-calendar/appointment-calendar.spec.ts (3 tests: keyboard move mode activation on Enter, ArrowDown slot preview + Enter confirm, and Escape cancellation)
 • src/app/core/services/auth-interceptor.spec.ts (4 tests: Bearer header attachment on own API, external domain token isolation, 401 logout/redirect, and 403 error alert)
 • src/app/core/services/store-service.spec.ts (3 tests: cart stock cap enforcement, out-of-stock/deleted item filtering, and ?customerId= checkout with cart reset)
 • src/app/core/services/animalService.spec.ts (1 test: animal adoption payload mapping)
-
 
 **AI Tools & Engineering Process**
 
