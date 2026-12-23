@@ -32,7 +32,7 @@ export class AppointmentCalendarComponent implements OnInit {
   readonly calendar = inject(CalendarStateService);
 
   readonly viewMode = signal<'week' | 'day'>('week');
-  readonly anchorDate = signal<string>(this.formatDate(new Date()));
+    readonly anchorDate = signal<string>(this.getMondayOfWeek(new Date()));
   readonly draggedAppt = signal<CalendarAppointment | null>(null);
   readonly hoverSlotIso = signal<string | null>(null);
 
