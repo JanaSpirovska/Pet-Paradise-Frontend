@@ -152,3 +152,17 @@
   - Ran ng test --watch=False to see how many tests pass, all tests passed!
 - **Why this was done**
   - It prevents any token leaks. This Angular interceptor sees every HTTP request that the app makes. Without isOwnApi, if data is fetched from a third party url then the secret bearer token header would be accidentally sent to that specific third party server. This is a security rule from lecture 12.
+
+  ## 2026-12-23 — Double-Failure Rollback Fix, Workday Calendar Navigation & Expanded Unit Tests
+- **What I worked on:**
+  - Fixed the double-move rollback edge case in `CalendarStateService` by adding a `confirmedSlot` map so each appointment's last server-confirmed time is tracked. If an appointment is moved too quickly and both requests fail, it will revert back ot it's original confirmed slot.
+  - Updated `AppointmentCalendarComponent` with `nextWorkday(new Date())` so that the schedule and quick-booking form automatically open on today's date or skips from Saturday/Sunday to Monday so that the 5 day workweek stays on weekdays only. I also added new buttons such as  `Prev`, `Today` and `Next`.
+  - I upgraded to unit test suite from only 6 tests to 17 tests across 4  spec files. Thes 4 files cover double-failure rollback, the meet-and-greet 30 minute overlap rules, unauthorised move blocking and `authInterceptor` origin/401/403 behaviou, as well as `StoreService` stock caps and checkout.
+  - Shifted the seeded PostgreSQL appointments forward into the current week via pgAdmin so that the demo appointments appear immediately when opening the calendar.
+  - Shifted the seeded PostgreSQL appointments forward into the current week via pgAdmin so demo appointments appear immediately when opening `/calendar`.
+- **Things I got stuck on & how I got unstuck:**
+  - Initial `authInterceptor` and `StoreService` unit tests failed because they seeded guessed `localStorage` keys instead of signing in through `AuthService.login(...)`, and `StoreService.placeOrder()` returns `Observable<void>` rather than emitting the created `Order`; updating the tests to authenticate via `AuthService.login(...)` and assert observable completion made all 17 tests pass.
+  - Noticed that snapping `Today` to Monday of the current week set the Start Date input back to the 21st instead of today (the 23rd), and realised opening on a weekend would show Sat/Sun columns; switched to `nextWorkday(new Date())` so weekdays stay on the exact current day while weekends advance cleanly to Monday.
+- **Next steps:**
+  - Run a final Incognito check before the December 27 deadline.
+

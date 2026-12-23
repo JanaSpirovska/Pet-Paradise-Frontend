@@ -22,8 +22,8 @@ Use the built-in quick-fill buttons on `/login` or sign in with either seeded ac
 
 | Role | Email | Password | Capabilities |
 | :--- | :--- | :--- | :--- |
-| **Shelter Staff (`STAFF`)** | `staff@petparadise.com` | `staff123` | View, book, reschedule, and cancel **all** shelter appointments; register new pets; add products & adjust inventory stock; access `/analytics` & system audit logs |
-| **Adopter (`ADOPTER`)** | `marko@example.com` | `marko123` | View, book, reschedule, and cancel **own** appointments; browse & adopt available pets; run the Lifestyle Pet Matcher; shop the supply store & track orders |
+| **Shelter Staff (`STAFF`)** | `staff@petparadise.com` | `staff123` | View, book, reschedule, and cancel **all** shelter appointments; register, edit, and remove pets; record pet health care; add products, adjust stock & ship customer orders (`/orders`); access `/analytics` & system audit logs |
+| **Adopter (`ADOPTER`)** | `marko@example.com` | `marko123` | View, book, reschedule, and cancel **own** appointments; browse & adopt available pets; book animal meet-and-greets; run the Lifestyle Pet Matcher; shop the supply store & track orders |
 
 ---
 
@@ -31,21 +31,21 @@ Use the built-in quick-fill buttons on `/login` or sign in with either seeded ac
 
 ### 1. Authentication & Role-Based Access Control
 - **JWT Session Management (`AuthService`):** Reactive Angular Signals (`signal`, `computed`) backed by `localStorage` persistence across page refreshes.
-- **HTTP Interceptor (`authInterceptor`):** Automatically attaches `Authorization: Bearer <token>` to API calls and handles `401 Unauthorized` (session expiry redirect) and `403 Forbidden` alerts.
+- **HTTP Interceptor (`authInterceptor`):** Restricts `Authorization: Bearer <token>` attachment strictly to requests targeting the backend API origin (`environment.apiUrl`), and handles `401 Unauthorized` (session expiry redirect) and `403 Forbidden` alerts.
 - **Route Guards (`authGuard` & `staffGuard`):** Protects authenticated routes and blocks `ADOPTER` accounts from accessing `/analytics`.
 
 ### 2. Interactive Appointment Calendar (`/calendar`)
-- **Week & Day Views:** Toggle between a 5-day workweek grid and a focused single-day schedule.
+- **Workday Schedule & Range Navigation:** Automatically opens on the current workday (advancing Saturday/Sunday to Monday via `nextWorkday`), supports **Week view** (5-day grid) and **Day view**, and includes `‹ Prev`, `Today`, and `Next ›` navigation controls.
 - **Dual Rescheduling Modes:** Supports HTML5 **drag-and-drop** across time slots as well as full **keyboard navigation** (focus any appointment card and press **Enter** or **Arrow keys** to preview a slot with live conflict feedback, **Enter** to confirm, **Escape** to cancel, or use the accessible `←` `↑` `↓` `→` shift controls).
-- **Overlap Validation:** Enforces service durations (`VET` = 45 minutes, `GROOMING` = 90 minutes) with live visual conflict highlighting during drag-over.
-- **Optimistic UI & `409 Conflict` Rollback:** Updates appointment slots immediately in Signals state, persists via `PUT /appointments/{id}`, rolls back automatically on `409 Conflict` or server errors, and tracks per-appointment move versions so rapid consecutive moves never overwrite newer state.
+- **Overlap Validation:** Enforces service durations (`VET` = 45 minutes, `GROOMING` = 90 minutes, `MEET_AND_GREET` = 30 minutes) with live visual conflict highlighting during drag-over and keyboard preview.
+- **Optimistic UI & Double-Failure Rollback:** Updates appointment slots immediately in Signals state, persists via `PUT /appointments/{id}`, tracks per-appointment move versions + last server-confirmed slots (`confirmedSlot`) so rapid consecutive moves never overwrite newer state and revert all the way back to the original confirmed slot if multiple moves fail.
 
 ### 3. Shelter Directory, Pet Matcher & Supply Store
 - **Animal Directory & Parameterized Profile (`/animals`, `/animals/:id`):** Search and filter pets by name, breed, species, age, energy level, child suitability, and yard needs. Supports dogs, cats, rabbits, hamsters, guinea pigs, chinchillas, parrots, ferrets, hedgehogs, rats, mice, turtles, lizards, snakes, and fish. Staff can register, edit, and remove animals (`POST /animals/animals`, `PUT /animals/{id}`, `DELETE /animals/{id}`). Adopted animals cannot be edited or removed.
 - **Lifestyle Pet Matcher (`/matcher`):** Matches adopters with compatible pets based on preferred species, activity level, yard availability, and household children (`POST /api/adoptions/matches`). Preferred-species selection supports all species available in the shelter directory.
 - **Meet-and-Greet Bookings:** Adopters can book a 30-minute, animal-specific appointment from an available pet's profile. Bookings appear on the shared appointment calendar and are checked for time conflicts.
 - **Pet Care History:** Staff can record vaccinations, checkups, treatments, and medications with optional next-due dates. Care records appear on the pet profile, including overdue reminders.
-- **Supply Store & Order History (`/store`, `/orders`):** Signals-powered shopping cart with stock caps, checkout (`POST /orders?customerId=...`), customer order history (`GET /orders/customer/{id}`), Staff product creation (`POST /products/products`), and live stock adjustment (`PUT /products/{id}`). Product API payloads use `productStatus`; the frontend maps this to its local `status` field.
+- **Supply Store & Order Management (`/store`, `/orders`):** Signals-powered shopping cart with stock caps, transactional checkout (`POST /orders?customerId=...` with automatic stock deduction), customer order history (`GET /orders/customer/{id}`), Staff product creation (`POST /products/products`), live stock adjustment (`PUT /products/{id}`), and Staff order shipping (`PUT /orders/{id}/ship`). Product API payloads use `productStatus`; the frontend maps this to its local `status` field.
 - **Staff Analytics & Audit Log (`/analytics`):** Role-restricted operational report showing adoptions by breed (`GET /report/adoptions-by-breed`) and recent audit trail entries (`GET /api/audit`). Both endpoints return paginated responses; the frontend displays entries from the `content` array.
 
 ---
@@ -55,25 +55,24 @@ Use the built-in quick-fill buttons on `/login` or sign in with either seeded ac
 1. **Install dependencies:**
    ```bash
    npm install
-   ```
-2. **Start the local development server:**
-   ```bash
-   ng serve -o
-   ```
-   Opens `http://localhost:4200/` connected to the live Render backend (`src/environments/environment.development.ts`).
-3. **Run unit tests:**
-   ```bash
-   ng test --watch=false
-   ```
-   Runs the calendar state tests in `src/app/core/services/calendar-state.service.spec.ts` (overlap duration rules `45m` vs. `90m`, optimistic rollback on `409 Conflict`, and rapid consecutive move versioning).
+2. Start the local development server:bash
+ng serve -o
+Use code with caution.
+Opens http://localhost:4200/ connected to the live Render backend (src/environments/environment.development.ts).
+3. Run unit tests:bash
+ng test --watch=false
+Use code with caution.
+Runs 17 unit tests across 4 test suites:
+• src/app/core/services/calendar-state.service.spec.ts (9 tests: VET 45m / GROOMING 90m / MEET_AND_GREET 30m overlap rules, meet-and-greet booking, 409 Conflict rollback, rapid consecutive move versioning, double-failure rollback to original slot, unauthorized move blocking, booking overlap blocking, and optimistic delete rollback)
+• src/app/core/services/auth-interceptor.spec.ts (4 tests: Bearer header attachment on own API, external domain token isolation, 401 logout/redirect, and 403 error alert)
+• src/app/core/services/store-service.spec.ts (3 tests: cart stock cap enforcement, out-of-stock/deleted item filtering, and ?customerId= checkout with cart reset)
+• src/app/core/services/animalService.spec.ts (1 test: animal adoption payload mapping)
 
----
 
-## AI Tools & Engineering Process
+**AI Tools & Engineering Process**
 
-This project was built using an incremental, developer-directed workflow combining **Google Gemini** and **GitHub Copilot (VS Code)**, governed by project-specific rules committed in `AGENTS.md`:
-
-- **Google Gemini:** Used for initial Angular workspace architecture, scaffolding standalone components and Angular Signals services (`AuthService`, `CalendarStateService`, `AnimalService`, `StoreService`, `AnalyticsService`), debugging Spring Boot ↔ Angular REST API contract mismatches (`OrderController` query params and `PUT /animals/{id}` adoption updates), troubleshooting Angular bootstrap/Zone.js configuration (`NG0908`), and drafting unit test suites (`calendar-state.service.spec.ts`).
-- **GitHub Copilot (VS Code):** Used for inline TypeScript/SCSS completions, template refactoring, and repetitive form/table markup inside VS Code.
-- **Project Instruction File (`AGENTS.md`):** Committed at the repository root to enforce strict TypeScript, Angular Signals state management, role-based access rules (`ADOPTER` vs. `STAFF`), exact backend JSON/endpoint contracts, and small incremental commits.
-- **Development Log (`DEVLOG.md`):** Chronological log documenting architectural decisions, bugs encountered and resolved, and milestone progress.
+This project was built using an incremental, developer-directed workflow combining Google Gemini and GitHub Copilot (VS Code), governed by project-specific rules committed in AGENTS.md:
+• Google Gemini: Used for initial Angular workspace architecture, scaffolding standalone components and Angular Signals services (AuthService, CalendarStateService, AnimalService, StoreService, AnalyticsService), debugging Spring Boot ↔ Angular REST API contract mismatches (OrderController query params, PUT /animals/{id} adoption updates, and PUT /orders/{id}/ship), troubleshooting Angular bootstrap/Zone.js configuration (NG0908), and drafting unit test suites (calendar-state.service.spec.ts, auth-interceptor.spec.ts, store-service.spec.ts).
+• GitHub Copilot (VS Code): Used for inline TypeScript/SCSS completions, template refactoring, and repetitive form/table markup inside VS Code.
+• Project Instruction File (AGENTS.md): Committed at the repository root to enforce strict TypeScript, Angular Signals state management, role-based access rules (ADOPTER vs. STAFF), exact backend JSON/endpoint contracts, and small incremental commits.
+• Development Log (DEVLOG.md): Chronological log documenting architectural decisions, bugs encountered and resolved, and milestone progress.
