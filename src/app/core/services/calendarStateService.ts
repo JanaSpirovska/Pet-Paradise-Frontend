@@ -28,8 +28,9 @@ export class CalendarStateService {
   readonly errorMessage = signal<string | null>(null);
   readonly bannerMessage = signal<string | null>(null);
 
-  // Per-appointment move counter to safely handle two rapid moves in a row
+  // Per-appointment move counter + last server-confirmed slot for safe rollback across rapid moves
   private moveVersion = new Map<number, number>();
+  private confirmedSlot = new Map<number, string>();
 
   getOwnerId(appt: CalendarAppointment): number | undefined {
     return appt.customer?.id ?? appt.customerId;
@@ -50,6 +51,7 @@ export class CalendarStateService {
         .get<{ content: CalendarAppointment[] }>(`${this.baseUrl}/appointments/appointments?size=100`)
         .subscribe({
           next: (page) => {
+            this.confirmedSlot.clear();
             this.appointments.set(page.content);
             this.isLoading.set(false);
           },
@@ -63,6 +65,7 @@ export class CalendarStateService {
         .get<CalendarAppointment[]>(`${this.baseUrl}/appointments/my`)
         .subscribe({
           next: (list) => {
+            this.confirmedSlot.clear();
             this.appointments.set(list);
             this.isLoading.set(false);
           },
@@ -141,16 +144,20 @@ export class CalendarStateService {
       return;
     }
 
+    // Preserve the true server-confirmed slot if a prior move is still in flight
+    if (!this.confirmedSlot.has(appointmentId)) {
+      this.confirmedSlot.set(appointmentId, target.timeOfAppointment);
+    }
+
     const nextVersion = (this.moveVersion.get(appointmentId) ?? 0) + 1;
     this.moveVersion.set(appointmentId, nextVersion);
-    const previousTime = target.timeOfAppointment;
 
     // 1. Optimistic update: move immediately in Signals
     this.appointments.update((list) =>
       list.map((a) => (a.id === appointmentId ? { ...a, timeOfAppointment: newStartIso } : a))
     );
 
-    // 2. Persist to backend and roll back if rejected (409 or error)
+    // 2. Persist to backend and roll back to the true confirmed slot if rejected
     this.http
       .put<CalendarAppointment>(`${this.baseUrl}/appointments/${appointmentId}`, {
         timeOfAppointment: newStartIso,
@@ -159,16 +166,18 @@ export class CalendarStateService {
       .subscribe({
         next: (saved) => {
           if (this.moveVersion.get(appointmentId) === nextVersion) {
+            const finalSlot =
+              typeof saved?.timeOfAppointment === 'string'
+                ? saved.timeOfAppointment
+                : newStartIso;
+            this.confirmedSlot.delete(appointmentId);
             this.appointments.update((list) =>
               list.map((a) =>
                 a.id === appointmentId
                   ? {
                       ...a,
                       ...saved,
-                      timeOfAppointment:
-                        typeof saved?.timeOfAppointment === 'string'
-                          ? saved.timeOfAppointment
-                          : newStartIso
+                      timeOfAppointment: finalSlot
                     }
                   : a
               )
@@ -178,8 +187,12 @@ export class CalendarStateService {
         },
         error: (err: HttpErrorResponse) => {
           if (this.moveVersion.get(appointmentId) === nextVersion) {
+            const originalSlot = this.confirmedSlot.get(appointmentId) ?? target.timeOfAppointment;
+            this.confirmedSlot.delete(appointmentId);
             this.appointments.update((list) =>
-              list.map((a) => (a.id === appointmentId ? { ...a, timeOfAppointment: previousTime } : a))
+              list.map((a) =>
+                a.id === appointmentId ? { ...a, timeOfAppointment: originalSlot } : a
+              )
             );
             this.bannerMessage.set(
               err.status === 409
