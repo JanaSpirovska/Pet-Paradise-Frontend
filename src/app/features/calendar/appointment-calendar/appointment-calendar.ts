@@ -64,6 +64,26 @@ export class AppointmentCalendarComponent implements OnInit {
     this.calendar.loadAppointments(this.auth.isStaff());
   }
 
+  jumpToToday(): void {
+    const today = new Date();
+    this.anchorDate.set(this.viewMode() === 'week' ? this.getMondayOfWeek(today) : this.formatDate(today));
+    this.newDate = this.formatDate(today);
+  }
+
+  shiftRange(days: number): void {
+    const current = new Date(this.anchorDate() + 'T00:00:00');
+    current.setDate(current.getDate() + days);
+    this.anchorDate.set(this.formatDate(current));
+  }
+
+  private getMondayOfWeek(d: Date): string {
+    const copy = new Date(d);
+    const day = copy.getDay(); // 0 = Sun, 1 = Mon, ..., 6 = Sat
+    const diff = day === 0 ? -6 : 1 - day;
+    copy.setDate(copy.getDate() + diff);
+    return this.formatDate(copy);
+  }
+
   canEditAppointment(appt: CalendarAppointment): boolean {
     if (this.auth.isStaff()) return true;
     return this.calendar.getOwnerId(appt) === this.auth.customerId();

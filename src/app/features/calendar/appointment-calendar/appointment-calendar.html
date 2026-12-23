@@ -17,6 +17,16 @@
         [ngModel]="anchorDate()"
         (ngModelChange)="anchorDate.set($event)"
       />
+        <button type="button" class="btn-outline" (click)="shiftRange(viewMode() === 'week' ? -7 : -1)">
+        ‹ Prev
+      </button>
+      <button type="button" class="btn-outline" (click)="jumpToToday()">
+        Today
+      </button>
+      <button type="button" class="btn-outline" (click)="shiftRange(viewMode() === 'week' ? 7 : 1)">
+        Next ›
+      </button>
+
 
       <div class="view-toggle" role="group" aria-label="Calendar View Mode">
         <button
