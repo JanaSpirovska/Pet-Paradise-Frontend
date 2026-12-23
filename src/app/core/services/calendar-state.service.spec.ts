@@ -88,11 +88,9 @@ describe('CalendarStateService', () => {
     const reqs = httpMock.match(`${environment.apiUrl}/appointments/20`);
     expect(reqs.length).toBe(2);
 
-    // First (stale) request fails -> must NOT overwrite the second move
     reqs[0].flush({}, { status: 500, statusText: 'Server Error' });
     expect(service.appointments()[0].timeOfAppointment).toBe('2026-12-15T12:00:00');
 
-    // Second (latest) request succeeds
     reqs[1].flush({ id: 20, timeOfAppointment: '2026-12-15T12:00:00', appointmentType: 'VET' });
     expect(service.appointments()[0].timeOfAppointment).toBe('2026-12-15T12:00:00');
   });
@@ -102,14 +100,12 @@ describe('CalendarStateService', () => {
       { id: 30, timeOfAppointment: '2026-12-15T09:00:00', appointmentType: 'VET' }
     ]);
 
-    // Move 1: 09:00 -> 10:00, then Move 2: 10:00 -> 11:00
     service.moveAppointmentOptimistic(30, '2026-12-15T10:00:00', true);
     service.moveAppointmentOptimistic(30, '2026-12-15T11:00:00', true);
 
     const reqs = httpMock.match(`${environment.apiUrl}/appointments/30`);
     expect(reqs.length).toBe(2);
 
-    // Both requests fail -> must revert all the way back to 09:00, NOT the 10:00 middle slot
     reqs[0].flush({ message: 'Conflict' }, { status: 409, statusText: 'Conflict' });
     reqs[1].flush({ message: 'Conflict' }, { status: 409, statusText: 'Conflict' });
 

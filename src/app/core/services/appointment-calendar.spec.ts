@@ -1,0 +1,120 @@
+import { TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { AppointmentCalendarComponent } from '../../features/calendar/appointment-calendar/appointment-calendar';
+import { AuthService } from './authService';
+import { environment } from '../../../environments/environment';
+
+describe('AppointmentCalendarComponent', () => {
+  let httpMock: HttpTestingController;
+  let authService: AuthService;
+
+  beforeEach(async () => {
+    localStorage.clear();
+    await TestBed.configureTestingModule({
+      imports: [AppointmentCalendarComponent],
+      providers: [provideHttpClient(), provideHttpClientTesting()]
+    }).compileComponents();
+
+    httpMock = TestBed.inject(HttpTestingController);
+    authService = TestBed.inject(AuthService);
+
+    authService.login('marko@example.com', 'marko123').subscribe();
+    httpMock.expectOne(`${environment.apiUrl}/api/auth/login`).flush({
+      token: 'jwt-token',
+      role: 'ADOPTER',
+      customerId: 2,
+      name: 'Marko'
+    });
+  });
+
+  afterEach(() => {
+    httpMock.verify();
+    localStorage.clear();
+  });
+
+  it('1. loads adopter appointments and enters keyboard move mode on Enter', () => {
+    const fixture = TestBed.createComponent(AppointmentCalendarComponent);
+    const component = fixture.componentInstance;
+    component.anchorDate.set('2026-12-23');
+    fixture.detectChanges();
+
+    const loadReq = httpMock.expectOne(`${environment.apiUrl}/appointments/my`);
+    loadReq.flush([
+      {
+        id: 101,
+        timeOfAppointment: '2026-12-23T10:00:00',
+        appointmentType: 'VET',
+        customerId: 2
+      }
+    ]);
+    fixture.detectChanges();
+
+    const card = fixture.nativeElement.querySelector('[data-appt-id="101"]') as HTMLElement;
+    expect(card).toBeTruthy();
+
+    card.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    fixture.detectChanges();
+
+    expect(component.keyboardAppt()?.id).toBe(101);
+    expect(component.keyboardTargetSlotIso()).toBe('2026-12-23T10:00:00');
+  });
+
+  it('2. previews next hour with ArrowDown and confirms move on Enter', () => {
+    const fixture = TestBed.createComponent(AppointmentCalendarComponent);
+    const component = fixture.componentInstance;
+    component.anchorDate.set('2026-12-23');
+    fixture.detectChanges();
+
+    httpMock.expectOne(`${environment.apiUrl}/appointments/my`).flush([
+      {
+        id: 102,
+        timeOfAppointment: '2026-12-23T10:00:00',
+        appointmentType: 'VET',
+        customerId: 2
+      }
+    ]);
+    fixture.detectChanges();
+
+    const card = fixture.nativeElement.querySelector('[data-appt-id="102"]') as HTMLElement;
+    card.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    expect(component.keyboardTargetSlotIso()).toBe('2026-12-23T11:00:00');
+
+    card.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+
+    const putReq = httpMock.expectOne(`${environment.apiUrl}/appointments/102`);
+    expect(putReq.request.method).toBe('PUT');
+    expect(putReq.request.body.timeOfAppointment).toBe('2026-12-23T11:00:00');
+    putReq.flush({
+      id: 102,
+      timeOfAppointment: '2026-12-23T11:00:00',
+      appointmentType: 'VET',
+      customerId: 2
+    });
+  });
+
+  it('3. cancels keyboard move mode without calling the backend when Escape is pressed', () => {
+    const fixture = TestBed.createComponent(AppointmentCalendarComponent);
+    const component = fixture.componentInstance;
+    component.anchorDate.set('2026-12-23');
+    fixture.detectChanges();
+
+    httpMock.expectOne(`${environment.apiUrl}/appointments/my`).flush([
+      {
+        id: 103,
+        timeOfAppointment: '2026-12-23T10:00:00',
+        appointmentType: 'VET',
+        customerId: 2
+      }
+    ]);
+    fixture.detectChanges();
+
+    const card = fixture.nativeElement.querySelector('[data-appt-id="103"]') as HTMLElement;
+    card.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    card.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+
+    httpMock.expectNone(`${environment.apiUrl}/appointments/103`);
+    expect(component.keyboardAppt()).toBeNull();
+    expect(component.calendar.appointments()[0].timeOfAppointment).toBe('2026-12-23T10:00:00');
+  });
+});
