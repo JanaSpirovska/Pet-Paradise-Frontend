@@ -84,6 +84,11 @@ export class AppointmentCalendarComponent implements OnInit {
   return this.formatDate(copy);
   }
 
+  private isWeekend(dateStr: string): boolean {
+    const day = new Date(dateStr.slice(0, 10) + 'T00:00:00').getDay();
+    return day === 0 || day === 6; // 0 = Sunday, 6 = Saturday
+  }
+
   canEditAppointment(appt: CalendarAppointment): boolean {
     if (this.auth.isStaff()) return true;
     return this.calendar.getOwnerId(appt) === this.auth.customerId();
@@ -121,14 +126,18 @@ export class AppointmentCalendarComponent implements OnInit {
   }
 
   onDrop(event: DragEvent, targetSlotIso: string): void {
-    event.preventDefault();
-    this.hoverSlotIso.set(null);
-    const appt = this.draggedAppt();
-    this.draggedAppt.set(null);
-    if (!appt) return;
-
-    this.calendar.moveAppointmentOptimistic(appt.id, targetSlotIso, this.canEditAppointment(appt));
+  event.preventDefault();
+  this.hoverSlotIso.set(null);
+  const appt = this.draggedAppt();
+  this.draggedAppt.set(null);
+  if (!appt) return;
+  if (this.isWeekend(targetSlotIso)) {
+    this.calendar.bannerMessage.set('Shelter is closed on weekends. Please choose Monday–Friday.');
+    return;
   }
+
+  this.calendar.moveAppointmentOptimistic(appt.id, targetSlotIso, this.canEditAppointment(appt));
+}
 
   isMovingWithKeyboard(appt: CalendarAppointment): boolean {
     return this.keyboardAppt()?.id === appt.id;
@@ -242,6 +251,11 @@ export class AppointmentCalendarComponent implements OnInit {
       return;
     }
 
+    if (this.isWeekend(targetIso)) {
+      this.keyboardStatusMessage.set('Shelter is closed on weekends. Choose Monday–Friday or press Escape.');
+      return;
+    }
+
     if (this.calendar.hasOverlap(targetIso, appt.appointmentType, appt.id)) {
       this.keyboardStatusMessage.set(
         `Conflict at ${this.formatSlotLabel(targetIso)}. Choose another slot with Arrow keys or press Escape to cancel.`
@@ -259,7 +273,7 @@ export class AppointmentCalendarComponent implements OnInit {
     this.focusAppointmentCard(appt.id);
   }
 
-  shiftAppointment(appt: CalendarAppointment, dayDelta: number, hourDelta: number): void {
+   shiftAppointment(appt: CalendarAppointment, dayDelta: number, hourDelta: number): void {
     if (!this.canEditAppointment(appt)) return;
     if (this.keyboardAppt()?.id === appt.id) {
       this.keyboardAppt.set(null);
@@ -267,8 +281,8 @@ export class AppointmentCalendarComponent implements OnInit {
     }
 
     const nextIso = this.computeShiftedSlotIso(appt.timeOfAppointment, dayDelta, hourDelta);
-    if (!nextIso) {
-      this.keyboardStatusMessage.set('Appointments must stay between 9:00 and 16:00.');
+    if (!nextIso || this.isWeekend(nextIso)) {
+      this.keyboardStatusMessage.set('Appointments must be on weekdays (Mon–Fri) between 9:00 and 16:00.');
       return;
     }
 
@@ -288,11 +302,15 @@ export class AppointmentCalendarComponent implements OnInit {
   }
 
   onBookAppointment(): void {
-    const customerId = this.auth.customerId();
-    if (!customerId) return;
-    const slotIso = this.buildSlotIso(this.newDate, Number(this.newHour));
-    this.calendar.createAppointment(slotIso, this.newType, customerId);
+  const customerId = this.auth.customerId();
+  if (!customerId) return;
+  if (this.isWeekend(this.newDate)) {
+    this.calendar.bannerMessage.set('Shelter is closed on weekends. Please choose Monday–Friday.');
+    return;
   }
+  const slotIso = this.buildSlotIso(this.newDate, Number(this.newHour));
+  this.calendar.createAppointment(slotIso, this.newType, customerId);
+}
 
   formatSlotLabel(slotIso: string): string {
     const [date, time] = slotIso.split('T');
