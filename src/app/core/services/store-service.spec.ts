@@ -2,11 +2,13 @@ import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { StoreService } from './storeService';
+import { AuthService } from './authService';
 import { Product } from '../models/pet-paradise.models';
 import { environment } from '../../../environments/environment';
 
 describe('StoreService', () => {
   let service: StoreService;
+  let authService: AuthService;
   let httpMock: HttpTestingController;
 
   const sampleProduct: Product = {
@@ -21,11 +23,11 @@ describe('StoreService', () => {
 
   beforeEach(() => {
     localStorage.clear();
-    localStorage.setItem('pp_customer_id', '2');
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting()]
     });
     service = TestBed.inject(StoreService);
+    authService = TestBed.inject(AuthService);
     httpMock = TestBed.inject(HttpTestingController);
   });
 
@@ -51,19 +53,23 @@ describe('StoreService', () => {
   });
 
   it('sends customerId query param on placeOrder and clears cart on success', () => {
+    authService.login('marko@example.com', 'marko123').subscribe();
+    const loginReq = httpMock.expectOne(`${environment.apiUrl}/api/auth/login`);
+    loginReq.flush({ token: 'jwt-token', role: 'ADOPTER', customerId: 2, name: 'Marko' });
+
     service.addToCart(sampleProduct);
 
-    let placed = false;
+    let completed = false;
     service.placeOrder().subscribe(() => {
-      placed = true;
+      completed = true;
     });
 
     const req = httpMock.expectOne(`${environment.apiUrl}/orders?customerId=2`);
     expect(req.request.method).toBe('POST');
     expect(req.request.body).toEqual({ 5: 1 });
-    req.flush('');
+    req.flush({ id: 99, status: 'PENDING', orderDate: '2026-12-23T10:00:00' });
 
-    expect(placed).toBe(true);
+    expect(completed).toBe(true);
     expect(service.cart().length).toBe(0);
   });
 });

@@ -3,7 +3,7 @@ import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter, Router } from '@angular/router';
 import { authInterceptor } from '../interceptors/auth-interceptor';
-import { AuthService } from '../services/authService';
+import { AuthService } from './authService';
 import { environment } from '../../../environments/environment';
 
 describe('authInterceptor', () => {
@@ -32,18 +32,14 @@ describe('authInterceptor', () => {
     localStorage.clear();
   });
 
+  function signInMock(token: string, role: 'ADOPTER' | 'STAFF' = 'ADOPTER'): void {
+    authService.login('marko@example.com', 'marko123').subscribe();
+    const loginReq = httpMock.expectOne(`${environment.apiUrl}/api/auth/login`);
+    loginReq.flush({ token, role, customerId: 2, name: 'Marko' });
+  }
+
   it('attaches Bearer token to requests targeting own API', () => {
-    localStorage.setItem('pp_token', 'test-jwt-123');
-    TestBed.resetTestingModule();
-    TestBed.configureTestingModule({
-      providers: [
-        provideRouter([]),
-        provideHttpClient(withInterceptors([authInterceptor])),
-        provideHttpClientTesting()
-      ]
-    });
-    http = TestBed.inject(HttpClient);
-    httpMock = TestBed.inject(HttpTestingController);
+    signInMock('test-jwt-123');
 
     http.get(`${environment.apiUrl}/animals/animals`).subscribe();
     const req = httpMock.expectOne(`${environment.apiUrl}/animals/animals`);
@@ -52,17 +48,7 @@ describe('authInterceptor', () => {
   });
 
   it('never sends the Bearer token to third-party domains', () => {
-    localStorage.setItem('pp_token', 'secret-token');
-    TestBed.resetTestingModule();
-    TestBed.configureTestingModule({
-      providers: [
-        provideRouter([]),
-        provideHttpClient(withInterceptors([authInterceptor])),
-        provideHttpClientTesting()
-      ]
-    });
-    http = TestBed.inject(HttpClient);
-    httpMock = TestBed.inject(HttpTestingController);
+    signInMock('secret-token');
 
     http.get('https://example.com').subscribe();
     const req = httpMock.expectOne('https://example.com');
@@ -71,19 +57,7 @@ describe('authInterceptor', () => {
   });
 
   it('logs out and redirects to /login on 401 from own API', () => {
-    localStorage.setItem('pp_token', 'expired-token');
-    TestBed.resetTestingModule();
-    TestBed.configureTestingModule({
-      providers: [
-        provideRouter([]),
-        provideHttpClient(withInterceptors([authInterceptor])),
-        provideHttpClientTesting()
-      ]
-    });
-    http = TestBed.inject(HttpClient);
-    httpMock = TestBed.inject(HttpTestingController);
-    authService = TestBed.inject(AuthService);
-    router = TestBed.inject(Router);
+    signInMock('expired-token');
 
     let navTarget: unknown;
     router.navigate = ((commands: unknown[]) => {
@@ -100,18 +74,7 @@ describe('authInterceptor', () => {
   });
 
   it('sets global error without logging out on 403 Forbidden', () => {
-    localStorage.setItem('pp_token', 'adopter-token');
-    TestBed.resetTestingModule();
-    TestBed.configureTestingModule({
-      providers: [
-        provideRouter([]),
-        provideHttpClient(withInterceptors([authInterceptor])),
-        provideHttpClientTesting()
-      ]
-    });
-    http = TestBed.inject(HttpClient);
-    httpMock = TestBed.inject(HttpTestingController);
-    authService = TestBed.inject(AuthService);
+    signInMock('adopter-token', 'ADOPTER');
 
     http.get(`${environment.apiUrl}/report/adoptions-by-breed`).subscribe({ error: () => {} });
     const req = httpMock.expectOne(`${environment.apiUrl}/report/adoptions-by-breed`);
