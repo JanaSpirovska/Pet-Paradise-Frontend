@@ -32,7 +32,7 @@ export class AppointmentCalendarComponent implements OnInit {
   readonly calendar = inject(CalendarStateService);
 
   readonly viewMode = signal<'week' | 'day'>('week');
-  readonly anchorDate = signal<string>(this.formatDate(new Date()));
+  readonly anchorDate = signal<string>(this.nextWorkday(new Date()));
   readonly draggedAppt = signal<CalendarAppointment | null>(null);
   readonly hoverSlotIso = signal<string | null>(null);
 
@@ -64,16 +64,24 @@ export class AppointmentCalendarComponent implements OnInit {
     this.calendar.loadAppointments(this.auth.isStaff());
   }
 
-   jumpToToday(): void {
-    const today = this.formatDate(new Date());
-    this.anchorDate.set(today);
-    this.newDate = today;
+  jumpToToday(): void {
+  const nextBizDay = this.nextWorkday(new Date());
+  this.anchorDate.set(nextBizDay);
+  this.newDate = nextBizDay;
   }
 
   shiftRange(days: number): void {
-    const current = new Date(this.anchorDate() + 'T00:00:00');
-    current.setDate(current.getDate() + days);
-    this.anchorDate.set(this.formatDate(current));
+  const current = new Date(this.anchorDate() + 'T00:00:00');
+  current.setDate(current.getDate() + days);
+  this.anchorDate.set(this.formatDate(current));
+  }
+
+  private nextWorkday(d: Date): string {
+  const copy = new Date(d);
+  const day = copy.getDay(); // 0 = Sunday, 6 = Saturday
+  if (day === 6) copy.setDate(copy.getDate() + 2);
+  if (day === 0) copy.setDate(copy.getDate() + 1);
+  return this.formatDate(copy);
   }
 
   canEditAppointment(appt: CalendarAppointment): boolean {
