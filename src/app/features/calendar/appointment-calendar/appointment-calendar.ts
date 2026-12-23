@@ -32,20 +32,19 @@ export class AppointmentCalendarComponent implements OnInit {
   readonly calendar = inject(CalendarStateService);
 
   readonly viewMode = signal<'week' | 'day'>('week');
-  readonly anchorDate = signal<string>('2026-12-15'); // Matches seed data date
+  readonly anchorDate = signal<string>(this.formatDate(new Date()));
   readonly draggedAppt = signal<CalendarAppointment | null>(null);
   readonly hoverSlotIso = signal<string | null>(null);
 
-  // Keyboard reschedule state (Arrow keys to preview, Enter to confirm, Escape to cancel)
+  // Keyboard reschedule state (Enter/Space to enter move mode, Arrow keys to preview, Enter to confirm, Escape to cancel)
   readonly keyboardAppt = signal<CalendarAppointment | null>(null);
   readonly keyboardTargetSlotIso = signal<string | null>(null);
   readonly keyboardStatusMessage = signal<string | null>(null);
 
   // Quick booking form state
-  newDate = '2026-12-15';
+  newDate = this.formatDate(new Date());
   newHour = 11;
   newType: AppointmentType = 'VET';
-
   readonly hours = Array.from({ length: 8 }, (_, index) => index + 9);
 
   readonly visibleDays = computed<string[]>(() => {
