@@ -144,7 +144,7 @@ export class CalendarStateService {
       return;
     }
 
-    // Preserve the true server-confirmed slot if a prior move is still in flight
+    // Preserve the true server-confirmed slot if no prior move is currently in flight
     if (!this.confirmedSlot.has(appointmentId)) {
       this.confirmedSlot.set(appointmentId, target.timeOfAppointment);
     }
@@ -157,7 +157,7 @@ export class CalendarStateService {
       list.map((a) => (a.id === appointmentId ? { ...a, timeOfAppointment: newStartIso } : a))
     );
 
-    // 2. Persist to backend and roll back to the true confirmed slot if rejected
+    // 2. Persist to backend and roll back to the latest server-confirmed slot if rejected
     this.http
       .put<CalendarAppointment>(`${this.baseUrl}/appointments/${appointmentId}`, {
         timeOfAppointment: newStartIso,
@@ -165,11 +165,15 @@ export class CalendarStateService {
       })
       .subscribe({
         next: (saved) => {
+          const confirmedTime =
+            typeof saved?.timeOfAppointment === 'string'
+              ? saved.timeOfAppointment
+              : newStartIso;
+
+          // Always record the latest slot confirmed by the server
+          this.confirmedSlot.set(appointmentId, confirmedTime);
+
           if (this.moveVersion.get(appointmentId) === nextVersion) {
-            const finalSlot =
-              typeof saved?.timeOfAppointment === 'string'
-                ? saved.timeOfAppointment
-                : newStartIso;
             this.confirmedSlot.delete(appointmentId);
             this.appointments.update((list) =>
               list.map((a) =>
@@ -177,7 +181,7 @@ export class CalendarStateService {
                   ? {
                       ...a,
                       ...saved,
-                      timeOfAppointment: finalSlot
+                      timeOfAppointment: confirmedTime
                     }
                   : a
               )
@@ -187,11 +191,14 @@ export class CalendarStateService {
         },
         error: (err: HttpErrorResponse) => {
           if (this.moveVersion.get(appointmentId) === nextVersion) {
-            const originalSlot = this.confirmedSlot.get(appointmentId) ?? target.timeOfAppointment;
+            const latestConfirmedSlot =
+              this.confirmedSlot.get(appointmentId) ?? target.timeOfAppointment;
             this.confirmedSlot.delete(appointmentId);
             this.appointments.update((list) =>
               list.map((a) =>
-                a.id === appointmentId ? { ...a, timeOfAppointment: originalSlot } : a
+                a.id === appointmentId
+                  ? { ...a, timeOfAppointment: latestConfirmedSlot }
+                  : a
               )
             );
             this.bannerMessage.set(

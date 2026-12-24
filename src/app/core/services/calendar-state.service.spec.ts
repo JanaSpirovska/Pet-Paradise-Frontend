@@ -112,6 +112,29 @@ describe('CalendarStateService', () => {
     expect(service.appointments()[0].timeOfAppointment).toBe('2026-12-15T09:00:00');
     expect(service.bannerMessage()).toContain('409');
   });
+  
+    it('6b. rolls back to the first move slot when the first move succeeds and the second fails', () => {
+    service.appointments.set([
+      { id: 35, timeOfAppointment: '2026-12-15T09:00:00', appointmentType: 'VET' }
+    ]);
+
+    // Move 1: 09:00 -> 10:00, then Move 2: 10:00 -> 11:00
+    service.moveAppointmentOptimistic(35, '2026-12-15T10:00:00', true);
+    service.moveAppointmentOptimistic(35, '2026-12-15T11:00:00', true);
+
+    const reqs = httpMock.match(`${environment.apiUrl}/appointments/35`);
+    expect(reqs.length).toBe(2);
+
+    // First move succeeds on server (server now has 10:00)
+    reqs[0].flush({ id: 35, timeOfAppointment: '2026-12-15T10:00:00', appointmentType: 'VET' });
+    // UI stays on optimistic 11:00 while second move is in flight
+    expect(service.appointments()[0].timeOfAppointment).toBe('2026-12-15T11:00:00');
+
+    // Second move fails -> must roll back to 10:00 (what the server saved), NOT 09:00
+    reqs[1].flush({ message: 'Conflict' }, { status: 409, statusText: 'Conflict' });
+    expect(service.appointments()[0].timeOfAppointment).toBe('2026-12-15T10:00:00');
+    expect(service.bannerMessage()).toContain('409');
+  });
 
   it('7. blocks unauthorized users from moving another user appointment', () => {
     service.appointments.set([
