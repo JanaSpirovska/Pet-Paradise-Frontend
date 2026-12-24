@@ -168,3 +168,7 @@
 - **Next steps:**
   - Run a final Incognito check before the December 27 deadline.
 
+  ## 2026-12-24 — Confirmed-Slot Rollback When First Rapid Move Succeeds
+- **What I worked on:**
+  - Updated `CalendarStateService.moveAppointmentOptimistic` so any successful `PUT` response updates `confirmedSlot` immediately even while a newer move is still in flight; if the first of two rapid moves succeeds and the second fails, the calendar now rolls back to the first move's confirmed slot rather than the pre-move slot.
+  - Added regression test `6b` in `calendar-state.service.spec.ts` verifying this exact sequence (bringing the suite to **21 passing unit tests** across 5 test files).

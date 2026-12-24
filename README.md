@@ -38,7 +38,7 @@ Use the built-in quick-fill buttons on `/login` or sign in with either seeded ac
 - **Workday Schedule & Range Navigation:** Automatically opens on the current workday (advancing Saturday/Sunday to Monday via `nextWorkday`), supports **Week view** (5-day grid) and **Day view**, and includes `‹ Prev`, `Today`, and `Next ›` navigation controls.
 - **Dual Rescheduling Modes:** Supports HTML5 **drag-and-drop** across time slots as well as full **keyboard navigation** (focus any appointment card and press **Enter** or **Arrow keys** to preview a slot with live conflict feedback, **Enter** to confirm, **Escape** to cancel, or use the accessible `←` `↑` `↓` `→` shift controls).
 - **Overlap Validation:** Enforces service durations (`VET` = 45 minutes, `GROOMING` = 90 minutes, `MEET_AND_GREET` = 30 minutes) with live visual conflict highlighting during drag-over and keyboard preview.
-- **Optimistic UI & Double-Failure Rollback:** Updates appointment slots immediately in Signals state, persists via `PUT /appointments/{id}`, tracks per-appointment move versions + last server-confirmed slots (`confirmedSlot`) so rapid consecutive moves never overwrite newer state and revert all the way back to the original confirmed slot if multiple moves fail.
+- **Optimistic UI & `409 Conflict` Rollback:** Updates appointment slots immediately in Signals state, persists via `PUT /appointments/{id}`, tracks per-appointment move versions + latest server-confirmed slots (`confirmedSlot`) so rapid consecutive moves never overwrite newer state and roll back cleanly to the true server-confirmed slot whether one or multiple moves fail.
 
 ### 3. Shelter Directory, Pet Matcher & Supply Store
 - **Animal Directory & Parameterized Profile (`/animals`, `/animals/:id`):** Search and filter pets by name, breed, species, age, energy level, child suitability, and yard needs. Supports dogs, cats, rabbits, hamsters, guinea pigs, chinchillas, parrots, ferrets, hedgehogs, rats, mice, turtles, lizards, snakes, and fish. Staff can register, edit, and remove animals (`POST /animals/animals`, `PUT /animals/{id}`, `DELETE /animals/{id}`). Adopted animals cannot be edited or removed.
@@ -59,11 +59,11 @@ Use the built-in quick-fill buttons on `/login` or sign in with either seeded ac
 ng serve -o
 Use code with caution.
 Opens http://localhost:4200/ connected to the live Render backend (src/environments/environment.development.ts).
-3. Run unit tests:bash
+3. **Run unit tests:bash**
 ng test --watch=false
 Use code with caution.
-20 unit tests across 5 test suites
-• src/app/core/services/calendar-state.service.spec.ts (9 tests: VET 45m / GROOMING 90m / MEET_AND_GREET 30m overlap rules, meet-and-greet booking, 409 Conflict rollback, rapid consecutive move versioning, double-failure rollback to original slot, unauthorized move blocking, booking overlap blocking, and optimistic delete rollback)
+Runs 21 unit tests across 5 test suites:
+• src/app/core/services/calendar-state.service.spec.ts (10 tests: VET 45m / GROOMING 90m / MEET_AND_GREET 30m overlap rules, meet-and-greet booking, 409 Conflict rollback, rapid consecutive move versioning, double-failure rollback, first-move-succeeds/second-fails rollback, unauthorized move blocking, booking overlap blocking, and optimistic delete rollback)
 • src/app/features/calendar/appointment-calendar/appointment-calendar.spec.ts (3 tests: keyboard move mode activation on Enter, ArrowDown slot preview + Enter confirm, and Escape cancellation)
 • src/app/core/services/auth-interceptor.spec.ts (4 tests: Bearer header attachment on own API, external domain token isolation, 401 logout/redirect, and 403 error alert)
 • src/app/core/services/store-service.spec.ts (3 tests: cart stock cap enforcement, out-of-stock/deleted item filtering, and ?customerId= checkout with cart reset)
