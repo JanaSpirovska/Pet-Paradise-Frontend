@@ -13,11 +13,13 @@ import {
   AnimalHealthRecordType,
   NewAnimalHealthRecord
 } from '../../../core/models/animal-health-record.model';
+import { PetAvatarComponent } from '../../../shared/pet-avatar/pet-avatar';
+import { PawLoaderComponent } from '../../../shared/paw-loader/paw-loader';
 
 @Component({
   selector: 'app-animal-detail',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, PetAvatarComponent, PawLoaderComponent],
   templateUrl: './animal-detail.html',
   styleUrl: './animal-detail.scss'
 })

@@ -142,7 +142,10 @@
   }
 
   @if (isLoading()) {
-    <p class="status-box" role="status">Loading animals (waking Render server if idle)...</p>
+    <app-paw-loader
+      message="Waking up the shelter pups & kitties…"
+      hint="Render free tier cold start can take 30–50 seconds."
+    />
   } @else if (errorMessage()) {
     <div class="status-box error" role="alert">
       <span>{{ errorMessage() }}</span>
@@ -153,12 +156,24 @@
   } @else {
     <section class="animal-grid" aria-label="Animal Directory">
       @for (animal of filteredAnimals(); track animal.id) {
-        <article class="animal-card">
+        <article class="animal-card" [class.has-ribbon]="animal.status === 'ADOPTED'">
+          @if (animal.status === 'ADOPTED') {
+            <span class="adopted-ribbon" aria-hidden="true">Home ♥</span>
+          }
           <div class="card-top">
-            <h2>{{ animal.animalName }}</h2>
-            <span class="badge" [class.adopted]="animal.status === 'ADOPTED'">
-              {{ animal.status }}
-            </span>
+            <div class="pet-identity">
+              <app-pet-avatar
+                [species]="animal.species"
+                [energy]="animal.energyLevel"
+                [adopted]="animal.status === 'ADOPTED'"
+              />
+              <div>
+                <h2>{{ animal.animalName }}</h2>
+                <span class="badge" [class.adopted]="animal.status === 'ADOPTED'">
+                  {{ animal.status }}
+                </span>
+              </div>
+            </div>
           </div>
 
           @if (editingAnimalId() === animal.id) {
@@ -249,7 +264,7 @@
                 </button>
               } @else if (animal.status === 'AVAILABLE' && !auth.isStaff()) {
                 <button type="button" class="btn-adopt" (click)="onAdopt(animal)">
-                  Adopt {{ animal.animalName }}
+                  ♥ Adopt {{ animal.animalName }}
                 </button>
               }
             </div>

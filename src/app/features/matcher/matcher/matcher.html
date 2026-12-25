@@ -55,8 +55,17 @@
         <div class="match-grid">
           @for (pet of matches(); track pet.id) {
             <article class="match-card">
-              <h3>{{ pet.animalName }}</h3>
-              <p>{{ pet.breed }} · {{ pet.species }} · {{ pet.age }} yr(s)</p>
+              <div class="pet-identity">
+                <app-pet-avatar
+                  [species]="pet.species"
+                  [energy]="pet.energyLevel"
+                  [adopted]="pet.status === 'ADOPTED'"
+                />
+                <div>
+                  <h3>{{ pet.animalName }}</h3>
+                  <p>{{ pet.breed }} · {{ pet.species }} · {{ pet.age }} yr(s)</p>
+                </div>
+              </div>
               <p>Energy: <strong>{{ pet.energyLevel }}</strong></p>
               <a [routerLink]="['/animals', pet.id]">View Full Profile →</a>
             </article>

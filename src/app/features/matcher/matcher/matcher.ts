@@ -4,11 +4,12 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AnimalService } from '../../../core/services/animalService';
 import { Animal, CustomerProfile, SPECIES_OPTIONS } from '../../../core/models/pet-paradise.models';
+import { PetAvatarComponent } from '../../../shared/pet-avatar/pet-avatar';
 
 @Component({
   selector: 'app-matcher',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, PetAvatarComponent],
   templateUrl: './matcher.html',
   styleUrl: './matcher.scss'
 })

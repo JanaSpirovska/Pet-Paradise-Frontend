@@ -2,7 +2,7 @@
   <a routerLink="/animals" class="back-link">← Back to All Animals</a>
 
   @if (isLoading()) {
-    <p class="status-box" role="status">Loading pet profile...</p>
+    <app-paw-loader message="Loading pet profile…" />
   } @else if (errorMessage()) {
     <div class="status-box error" role="alert">{{ errorMessage() }}</div>
   } @else if (animal(); as pet) {
@@ -10,11 +10,22 @@
       <div class="status-box" role="alert">{{ bannerMessage() }}</div>
     }
 
-    <article class="detail-card">
+    <article class="detail-card" [class.has-ribbon]="pet.status === 'ADOPTED'">
+      @if (pet.status === 'ADOPTED') {
+        <span class="adopted-ribbon" aria-hidden="true">Home ♥</span>
+      }
       <header class="detail-header">
-        <div>
-          <h1>{{ pet.animalName }}</h1>
-          <p class="subtitle">{{ pet.breed }} · {{ pet.species }} · {{ pet.gender }} · {{ pet.age }} yr(s)</p>
+        <div class="pet-identity">
+          <app-pet-avatar
+            [species]="pet.species"
+            [energy]="pet.energyLevel"
+            [adopted]="pet.status === 'ADOPTED'"
+            size="lg"
+          />
+          <div>
+            <h1>{{ pet.animalName }}</h1>
+            <p class="subtitle">{{ pet.breed }} · {{ pet.species }} · {{ pet.gender }} · {{ pet.age }} yr(s)</p>
+          </div>
         </div>
         <span class="badge" [class.adopted]="pet.status === 'ADOPTED'">{{ pet.status }}</span>
       </header>
@@ -57,7 +68,7 @@
           </form>
         </section>
         <button type="button" class="btn-adopt" (click)="onAdopt()">
-          Adopt {{ pet.animalName }}
+          ♥ Adopt {{ pet.animalName }}
         </button>
       }
     </article>

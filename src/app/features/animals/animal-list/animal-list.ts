@@ -10,11 +10,13 @@ import {
   SPECIES_OPTIONS,
   Species
 } from '../../../core/models/pet-paradise.models';
+import { PetAvatarComponent } from '../../../shared/pet-avatar/pet-avatar';
+import { PawLoaderComponent } from '../../../shared/paw-loader/paw-loader';
 
 @Component({
   selector: 'app-animal-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, PetAvatarComponent, PawLoaderComponent],
   templateUrl: './animal-list.html',
   styleUrl: './animal-list.scss'
 })
