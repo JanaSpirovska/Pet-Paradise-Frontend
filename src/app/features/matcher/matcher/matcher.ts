@@ -5,11 +5,12 @@ import { RouterLink } from '@angular/router';
 import { AnimalService } from '../../../core/services/animalService';
 import { Animal, CustomerProfile, SPECIES_OPTIONS } from '../../../core/models/pet-paradise.models';
 import { PetAvatarComponent } from '../../../shared/pet-avatar/pet-avatar';
+import { PawLoaderComponent } from '../../../shared/paw-loader/paw-loader';
 
 @Component({
   selector: 'app-matcher',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, PetAvatarComponent],
+  imports: [CommonModule, FormsModule, RouterLink, PetAvatarComponent, PawLoaderComponent],
   templateUrl: './matcher.html',
   styleUrl: './matcher.scss'
 })

@@ -45,12 +45,34 @@
     <div class="status-box error" role="alert">{{ errorMessage() }}</div>
   }
 
+  @if (isLoading()) {
+    <app-paw-loader message="Sniffing out your best pet matches…" />
+  }
+
   @if (hasSearched() && !isLoading()) {
     <section aria-label="Matched Pets">
       <h2>Recommended Pets ({{ matches().length }})</h2>
 
       @if (matches().length === 0) {
-        <p class="status-box">No exact matches found—try relaxing one of your filters.</p>
+        <div class="empty-state-box">
+          <svg width="86" height="72" viewBox="0 0 86 72" aria-hidden="true">
+            <g transform="rotate(-10 43 38)">
+              <ellipse cx="22" cy="36" rx="9" ry="15" transform="rotate(14 22 36)" fill="#b45309" />
+              <ellipse cx="64" cy="36" rx="9" ry="15" transform="rotate(-14 64 36)" fill="#b45309" />
+              <circle cx="43" cy="38" r="20" fill="#f59e0b" />
+              <ellipse cx="43" cy="46" rx="11.5" ry="8" fill="#fef3c7" />
+              <circle cx="35" cy="34" r="3" fill="#18222a" />
+              <circle cx="51" cy="34" r="3" fill="#18222a" />
+              <circle cx="36" cy="33" r="1" fill="#fff" />
+              <circle cx="52" cy="33" r="1" fill="#fff" />
+              <ellipse cx="43" cy="41" rx="3.4" ry="2.4" fill="#18222a" />
+              <path d="M40 46 Q43 44 46 46" fill="none" stroke="#18222a" stroke-width="1.8" stroke-linecap="round" />
+            </g>
+            <text x="68" y="20" font-size="18" font-weight="800" fill="#0f766e">?</text>
+          </svg>
+          <strong>No exact matches yet!</strong>
+          <p>Try loosening one of your filters or switching to Any Species.</p>
+        </div>
       } @else {
         <div class="match-grid">
           @for (pet of matches(); track pet.id) {
