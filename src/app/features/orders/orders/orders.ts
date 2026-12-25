@@ -23,6 +23,11 @@ export class OrdersComponent implements OnInit {
   readonly errorMessage = signal<string | null>(null);
   readonly bannerMessage = signal<string | null>(null);
   readonly shippingOrderId = signal<number | null>(null);
+  readonly expandedOrderId = signal<number | null>(null);
+
+  toggleOrderDetails(orderId: number): void {
+    this.expandedOrderId.update((current) => (current === orderId ? null : orderId));
+  }
 
   ngOnInit(): void {
     this.loadOrders();

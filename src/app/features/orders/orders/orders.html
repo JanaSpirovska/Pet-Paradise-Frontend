@@ -59,6 +59,7 @@
               <th>Date</th>
               <th>Status</th>
               <th>Total</th>
+              <th>Items</th>
               @if (auth.isStaff()) {
                 <th>Action</th>
               }
@@ -81,6 +82,17 @@
                   </span>
                 </td>
                 <td>${{ orderTotal(order).toFixed(2) }}</td>
+                <td>
+                  <button
+                    type="button"
+                    class="btn-details"
+                    [attr.aria-expanded]="expandedOrderId() === order.id"
+                    (click)="toggleOrderDetails(order.id)"
+                  >
+                    {{ expandedOrderId() === order.id ? 'Hide' : 'Details' }}
+                    ({{ order.orderItems?.length ?? 0 }})
+                  </button>
+                </td>
                 @if (auth.isStaff()) {
                   <td>
                     @if (canShip(order)) {
@@ -98,6 +110,24 @@
                   </td>
                 }
               </tr>
+              @if (expandedOrderId() === order.id) {
+                <tr class="order-items-row">
+                  <td [attr.colspan]="auth.isStaff() ? 6 : 5">
+                    @if ((order.orderItems?.length ?? 0) === 0) {
+                      <span class="shipped-note">No item breakdown available for this order.</span>
+                    } @else {
+                      <ul class="order-items-list">
+                        @for (item of order.orderItems ?? []; track item.id) {
+                          <li>
+                            <span><strong>{{ item.quantity }}×</strong> {{ item.product.name }}</span>
+                            <span>${{ (item.quantity * item.product.price).toFixed(2) }}</span>
+                          </li>
+                        }
+                      </ul>
+                    }
+                  </td>
+                </tr>
+              }
             }
           </tbody>
         </table>
