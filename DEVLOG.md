@@ -172,3 +172,28 @@
 - **What I worked on:**
   - Updated `CalendarStateService.moveAppointmentOptimistic` so any successful `PUT` response updates `confirmedSlot` immediately even while a newer move is still in flight; if the first of two rapid moves succeeds and the second fails, the calendar now rolls back to the first move's confirmed slot rather than the pre-move slot.
   - Added regression test `6b` in `calendar-state.service.spec.ts` verifying this exact sequence (bringing the suite to **21 passing unit tests** across 5 test files).
+
+  ## 2026-12-25 — Expanding Unit Test Coverage Across Route Guards, Analytics & Animal Matcher
+- **What I worked on:**
+  - Added unit tests for `authGuard` and `staffGuard` (`src/app/core/guards/auth-guard.spec.ts`, 4 tests) verifying unauthenticated redirects to `/login`, `ADOPTER` blocking from staff-only routes with a `403` error alert, and `STAFF` access.
+  - Added unit tests for `AnalyticsService` (`src/app/core/services/analytics.service.spec.ts`, 2 tests) verifying `GET /report/adoptions-by-breed` and `GET /api/audit`.
+  - Expanded `src/app/core/services/animalService.spec.ts` (from 1 to 5 tests) to test lifestyle matching (`POST /api/adoptions/matches`), multi-page pagination aggregation in `getAllAnimals`, default payload values in `createAnimal`, and `deleteAnimal`.
+  - Verified all **31 unit tests across 7 test suites** pass cleanly via `ng test --watch=false` and updated `README.md`.
+  - Trimmed `appointment-calendar.scss` slightly below Angular's 4 kB component style budget so `ng build` completes with zero warnings.
+  - Added cohesive animal-themed UI polish matching the Warm Coastal Sanctuary palette across the app, committed and pushed in 3 build-safe working steps:
+  - Added a subtle repeating SVG paw-print background pattern, reduced-motion-safe animation keyframes, navbar brand paw wiggle on hover, and peeking flat-vector Dog (Login) and Cat (Register) illustrations.
+  - Added a reusable standalone `PawLoaderComponent` (3 staggered bouncing paw prints for cold-start/loading states across `/calendar`, `/animals`, `/animals/:id`, and `/orders`), service badge icons on calendar cards (`VET` cross, `GROOMING` sparkles, `MEET_AND_GREET` heart), and an empty-orders cat-in-a-box illustration.
+  - Added a reusable standalone `PetAvatarComponent` with unique custom flat-vector SVG illustrations for **all 15 supported species** (`DOG`, `CAT`, `RABBIT`, `HAMSTER`, `GUINEA_PIG`, `CHINCHILLA`, `PARROT`, `FERRET`, `HEDGEHOG`, `RAT`, `MOUSE`, `TURTLE`, `LIZARD`, `SNAKE`, `FISH`) — energy-tinted circular backgrounds, happy closed-eye smiles when adopted, **`Home ♥`** corner ribbons, and **`♥ Adopt`** buttons across `/animals`, `/animals/:id`, and `/matcher`.
+- **Decisions made:**
+  - Used custom inline SVGs (zero external image URLs) inside shared standalone components (`PetAvatarComponent` and `PawLoaderComponent`) and placed shared decorative CSS in `src/styles.scss` so every species looks consistent across OS/browsers while keeping component stylesheets lean and avoiding `any`.
+  - Previewed both the cute design ideas and an all-15-species contact sheet as interactive HTML previews before committing.
+  - Upgraded the Supply Store (`/store`), Cart, Orders (`/orders`), Analytics (`/analytics`), Matcher (`/matcher`), and global shell:
+  - Added Signal-based category filter pills (`All`, `Food`, `Toys`, `Accessories`, `Clothing`, `Furniture`, `Habitats`), live product search, inline category SVG icons, and warm amber `Only X left!` low-stock badges (`0 < quantity <= 3`).
+  - Added `−` / `+` cart quantity steppers (`updateCartQuantity`, capped at available stock) and a live navbar cart count badge on the `Store` link.
+  - Added expandable order line-item details (`Details` / `Hide`) on `/orders` so adopters and staff can inspect purchased quantities and subtotals per order.
+  - Added 3 KPI summary cards (`Total Adoptions`, `Most Adopted Breed`, `Audit Events Loaded`) and a pure-CSS horizontal bar chart for adoptions by breed on `/analytics`.
+  - Added `<app-paw-loader>` across `/store`, `/analytics`, and `/matcher`, a curious head-tilted dog SVG empty state on `/matcher`, and a grounded site `<footer>` with a Render cold-start note.
+- **Issues & fixes:**
+  - Cleared the remaining `appointment-calendar.scss` and `store.scss` style budget warnings by removing duplicate `.loading` and unused `.cat-tag` rules and moving `.sr-only` into `src/styles.scss`, bringing `ng build` to **0 errors, 0 warnings** (`499.46 kB`) with all **31 unit tests** passing across 7 suites.
+- **Next steps:**
+  - Run a final Incognito end-to-end check on the live Vercel + Render deployment across both `ADOPTER` and `STAFF` accounts on December 26–27 before submitting.
