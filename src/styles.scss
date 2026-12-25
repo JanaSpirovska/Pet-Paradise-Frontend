@@ -86,6 +86,7 @@ body {
   color: var(--color-text);
   background-color: var(--color-bg);
   background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='%23132a2e' fill-opacity='0.04' transform='rotate(-18 28 28)'%3E%3Cellipse cx='28' cy='34' rx='8' ry='6.5'/%3E%3Ccircle cx='19' cy='24' r='3.6'/%3E%3Ccircle cx='25' cy='19' r='3.8'/%3E%3Ccircle cx='32' cy='19' r='3.8'/%3E%3Ccircle cx='37' cy='24' r='3.6'/%3E%3C/g%3E%3Cg fill='%230f766e' fill-opacity='0.038' transform='rotate(16 74 74)'%3E%3Cellipse cx='74' cy='76' rx='7.5' ry='6'/%3E%3Ccircle cx='65.5' cy='66.5' r='3.3'/%3E%3Ccircle cx='71' cy='62' r='3.5'/%3E%3Ccircle cx='77.5' cy='62' r='3.5'/%3E%3Ccircle cx='82.5' cy='66.5' r='3.3'/%3E%3C/g%3E%3C/svg%3E"),
     radial-gradient(ellipse 80% 45% at 15% -5%, rgba(15, 118, 110, 0.08), transparent 60%),
     radial-gradient(ellipse 70% 40% at 88% 0%, rgba(217, 119, 6, 0.07), transparent 55%);
   background-attachment: fixed;
@@ -358,5 +359,239 @@ main {
     color: var(--color-danger-text);
     background: rgba(190, 18, 60, 0.12);
     border-color: var(--color-danger);
+  }
+}
+
+/* ============================================================
+   Cute Animal Touches (shared to keep component budgets tiny)
+   ============================================================ */
+
+@keyframes pawBounce {
+  0%, 80%, 100% {
+    transform: translateY(0) scale(0.92);
+    opacity: 0.38;
+  }
+  40% {
+    transform: translateY(-9px) scale(1.08);
+    opacity: 1;
+  }
+}
+
+@keyframes gentleFloat {
+  0%, 100% {
+    transform: translateX(-50%) translateY(0);
+  }
+  50% {
+    transform: translateX(-50%) translateY(-3px);
+  }
+}
+
+@keyframes pawWiggle {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-10deg);
+  }
+  75% {
+    transform: rotate(10deg);
+  }
+}
+
+/* Idea 1: Peeking pet above Login / Register card */
+.auth-card-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  margin-top: 3.1rem;
+
+  &.wide {
+    max-width: 470px;
+  }
+
+  .auth-card {
+    max-width: 100%;
+  }
+}
+
+.peeking-pet {
+  position: absolute;
+  left: 50%;
+  top: -58px;
+  transform: translateX(-50%);
+  z-index: 2;
+  pointer-events: none;
+  animation: gentleFloat 3.4s ease-in-out infinite;
+
+  svg {
+    display: block;
+    filter: drop-shadow(0 4px 6px rgba(24, 34, 42, 0.12));
+  }
+}
+
+/* Idea 2: Illustrated pet avatar circle + Adopted corner ribbon */
+.pet-identity {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+.pet-avatar {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 2px solid var(--color-primary-soft);
+  background: var(--color-surface-tint);
+  font-size: 1.7rem;
+  box-shadow: var(--shadow-xs);
+
+  &.energy-high {
+    background: var(--color-accent-soft);
+    border-color: #fcd34d;
+  }
+
+  &.energy-medium {
+    background: var(--color-primary-soft);
+    border-color: #5eead4;
+  }
+
+  &.energy-low {
+    background: var(--color-secondary-soft);
+    border-color: #c4b5fd;
+  }
+
+  &.lg {
+    width: 78px;
+    height: 78px;
+    font-size: 2.2rem;
+  }
+
+  svg {
+    width: 46px;
+    height: 46px;
+    display: block;
+  }
+
+  &.lg svg {
+    width: 62px;
+    height: 62px;
+  }
+}
+
+.has-ribbon {
+  position: relative;
+  overflow: hidden;
+}
+
+.adopted-ribbon {
+  position: absolute;
+  top: 12px;
+  right: -30px;
+  transform: rotate(45deg);
+  background: var(--color-secondary);
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  padding: 0.18rem 2.1rem;
+  box-shadow: 0 2px 6px rgba(109, 40, 217, 0.3);
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Idea 3: Animated bouncing paw-print cold-start loader */
+.paw-loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  padding: 2rem 1.5rem;
+  text-align: center;
+  background: var(--color-surface);
+  border: 1.5px dashed var(--color-border-strong);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  font-weight: 600;
+  margin-bottom: 1.25rem;
+
+  .paw-loader-track {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .paw-dot {
+    display: inline-flex;
+    animation: pawBounce 1.35s infinite ease-in-out;
+
+    &:nth-child(2) {
+      animation-delay: 0.18s;
+    }
+
+    &:nth-child(3) {
+      animation-delay: 0.36s;
+    }
+  }
+
+  small {
+    font-weight: 500;
+    color: var(--color-text-soft);
+    font-size: 0.85rem;
+  }
+}
+
+/* Idea 4: Calendar service badge icon + empty-state cat box */
+.appt-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.22);
+  flex-shrink: 0;
+
+  svg {
+    width: 12px;
+    height: 12px;
+    display: block;
+  }
+}
+
+.empty-state-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 2.25rem 1.5rem;
+  text-align: center;
+  background: var(--color-surface);
+  border: 1.5px dashed var(--color-border-strong);
+  border-radius: var(--radius-md);
+  color: var(--color-text-muted);
+
+  strong {
+    color: var(--color-text);
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+  }
+
+  svg {
+    display: block;
+    margin-bottom: 0.2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .peeking-pet,
+  .paw-loader .paw-dot {
+    animation: none;
   }
 }

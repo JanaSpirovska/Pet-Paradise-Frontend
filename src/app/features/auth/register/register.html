@@ -1,5 +1,28 @@
 <main class="auth-container">
-  <section class="auth-card" aria-labelledby="register-heading">
+  <div class="auth-card-wrap wide">
+    <div class="peeking-pet" aria-hidden="true">
+      <svg width="150" height="74" viewBox="0 0 150 74">
+        <polygon points="44,36 39,8 65,24" fill="#334155" />
+        <polygon points="48,32 45,15 61,25" fill="#fda4af" opacity="0.7" />
+        <polygon points="106,36 111,8 85,24" fill="#334155" />
+        <polygon points="102,32 105,15 89,25" fill="#fda4af" opacity="0.7" />
+        <ellipse cx="75" cy="46" rx="34" ry="27" fill="#475569" />
+        <path d="M68 23 L70 31 M75 21 L75 30 M82 23 L80 31" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round" />
+        <ellipse cx="75" cy="56" rx="16" ry="10" fill="#f6f4ef" />
+        <ellipse cx="52" cy="50" rx="5" ry="3" fill="#fb7185" opacity="0.5" />
+        <ellipse cx="98" cy="50" rx="5" ry="3" fill="#fb7185" opacity="0.5" />
+        <circle cx="62" cy="42" r="4.5" fill="#18222a" />
+        <circle cx="88" cy="42" r="4.5" fill="#18222a" />
+        <circle cx="63.4" cy="40.5" r="1.5" fill="#fff" />
+        <circle cx="89.4" cy="40.5" r="1.5" fill="#fff" />
+        <path d="M48 48 L32 46 M48 52 L32 54 M102 48 L118 46 M102 52 L118 54" stroke="#1e293b" stroke-width="1.5" stroke-linecap="round" />
+        <polygon points="75,51 71.5,47.5 78.5,47.5" fill="#fb7185" />
+        <path d="M71 53.5 Q73 56.5 75 54 Q77 56.5 79 53.5" fill="none" stroke="#18222a" stroke-width="1.6" stroke-linecap="round" />
+        <ellipse cx="46" cy="66" rx="10" ry="6.8" fill="#f6f4ef" stroke="#334155" stroke-width="1.5" />
+        <ellipse cx="104" cy="66" rx="10" ry="6.8" fill="#f6f4ef" stroke="#334155" stroke-width="1.5" />
+      </svg>
+    </div>
+    <section class="auth-card" aria-labelledby="register-heading">
     <h1 id="register-heading">Create PetParadise Account</h1>
 
     @if (errorMessage()) {
@@ -67,5 +90,6 @@
     <p class="switch-link">
       Already have an account? <a routerLink="/login">Sign in</a>
     </p>
-  </section>
+    </section>
+  </div>
 </main>

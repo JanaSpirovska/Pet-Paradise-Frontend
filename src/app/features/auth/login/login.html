@@ -1,5 +1,26 @@
 <main class="auth-container">
-  <section class="auth-card" aria-labelledby="login-heading">
+  <div class="auth-card-wrap">
+    <div class="peeking-pet" aria-hidden="true">
+      <svg width="150" height="72" viewBox="0 0 150 72">
+        <ellipse cx="44" cy="40" rx="14" ry="20" transform="rotate(18 44 40)" fill="#b45309" />
+        <ellipse cx="106" cy="40" rx="14" ry="20" transform="rotate(-18 106 40)" fill="#b45309" />
+        <ellipse cx="75" cy="44" rx="34" ry="28" fill="#f59e0b" />
+        <ellipse cx="75" cy="54" rx="20" ry="13" fill="#fef3c7" />
+        <ellipse cx="53" cy="50" rx="5.5" ry="3.2" fill="#fb7185" opacity="0.45" />
+        <ellipse cx="97" cy="50" rx="5.5" ry="3.2" fill="#fb7185" opacity="0.45" />
+        <circle cx="63" cy="40" r="4.2" fill="#18222a" />
+        <circle cx="87" cy="40" r="4.2" fill="#18222a" />
+        <circle cx="64.3" cy="38.5" r="1.4" fill="#fff" />
+        <circle cx="88.3" cy="38.5" r="1.4" fill="#fff" />
+        <ellipse cx="75" cy="48.5" rx="5" ry="3.6" fill="#18222a" />
+        <path d="M70 53.5 Q75 58 80 53.5" fill="none" stroke="#18222a" stroke-width="2" stroke-linecap="round" />
+        <path d="M72.5 55.5 Q75 61 77.5 55.5" fill="#fb7185" />
+        <ellipse cx="44" cy="64" rx="11" ry="7" fill="#fef3c7" stroke="#d97706" stroke-width="1.5" />
+        <ellipse cx="106" cy="64" rx="11" ry="7" fill="#fef3c7" stroke="#d97706" stroke-width="1.5" />
+        <path d="M40 62 v5 M44 61.5 v5.5 M48 62 v5 M102 62 v5 M106 61.5 v5.5 M110 62 v5" stroke="#d97706" stroke-width="1.2" stroke-linecap="round" />
+      </svg>
+    </div>
+    <section class="auth-card" aria-labelledby="login-heading">
     <h1 id="login-heading">Sign in to PetParadise</h1>
 
     @if (auth.globalError()) {
@@ -57,5 +78,6 @@
     <p class="switch-link">
       New to PetParadise? <a routerLink="/register">Create an account</a>
     </p>
-  </section>
+    </section>
+  </div>
 </main>

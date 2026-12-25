@@ -40,6 +40,10 @@
 
   &:hover {
     color: #99f6e4;
+
+    &::before {
+      animation: pawWiggle 0.45s ease-in-out;
+    }
   }
 }
 
