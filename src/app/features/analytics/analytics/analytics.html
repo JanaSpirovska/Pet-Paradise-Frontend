@@ -1,20 +1,38 @@
 <main class="analytics-page">
   <header class="page-header">
     <div>
-      <h1>Shelter Analytics & Audit Trail</h1>
+      <h1>Shelter Analytics &amp; Audit Trail</h1>
       <p class="subtitle">Staff-only operational summary of adoptions and system actions.</p>
     </div>
     <button type="button" (click)="loadAnalytics()">Refresh Data</button>
   </header>
 
   @if (isLoading()) {
-    <p class="status-box" role="status">Loading analytics (waking Render server if idle)...</p>
+    <app-paw-loader
+      message="Gathering shelter stats & audit trail…"
+      hint="Render free tier cold start can take 30–50 seconds."
+    />
   } @else if (errorMessage()) {
     <div class="status-box error" role="alert">
       <span>{{ errorMessage() }}</span>
       <button type="button" (click)="loadAnalytics()">Retry</button>
     </div>
   } @else {
+    <section class="kpi-grid" aria-label="Shelter Summary Metrics">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Adoptions</div>
+        <div class="kpi-value">{{ totalAdoptions() }}</div>
+      </div>
+      <div class="kpi-card amber">
+        <div class="kpi-label">Most Adopted Breed</div>
+        <div class="kpi-value">{{ topBreed() }}</div>
+      </div>
+      <div class="kpi-card violet">
+        <div class="kpi-label">Audit Events Loaded</div>
+        <div class="kpi-value">{{ auditLogs().length }}</div>
+      </div>
+    </section>
+
     <div class="panels">
       <section class="panel" aria-labelledby="breed-heading">
         <h2 id="breed-heading">Adoptions by Breed</h2>
@@ -22,22 +40,19 @@
         @if (breedReports().length === 0) {
           <p class="empty-note">No completed adoptions recorded yet.</p>
         } @else {
-          <table>
-            <thead>
-              <tr>
-                <th>Breed</th>
-                <th>Adopted Count</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (item of breedReports(); track item.breed) {
-                <tr>
-                  <td>{{ item.breed }}</td>
-                  <td><strong>{{ item.count }}</strong></td>
-                </tr>
-              }
-            </tbody>
-          </table>
+          <div class="breed-bars" aria-label="Adoptions by Breed Bar Chart">
+            @for (item of breedReports(); track item.breed) {
+              <div class="breed-bar-row">
+                <div class="breed-bar-label">
+                  <span>{{ item.breed }}</span>
+                  <strong>{{ item.count }}</strong>
+                </div>
+                <div class="breed-bar-track">
+                  <div class="breed-bar-fill" [style.width.%]="barWidthPercent(item.count)"></div>
+                </div>
+              </div>
+            }
+          </div>
         }
       </section>
 

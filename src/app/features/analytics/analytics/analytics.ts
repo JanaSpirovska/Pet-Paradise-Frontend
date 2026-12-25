@@ -1,13 +1,14 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { forkJoin, map } from 'rxjs';
 import { AnalyticsService } from '../../../core/services/analyticsService';
 import { AuditEntry, BreedReport } from '../../../core/models/pet-paradise.models';
+import { PawLoaderComponent } from '../../../shared/paw-loader/paw-loader';
 
 @Component({
   selector: 'app-analytics',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, PawLoaderComponent],
   templateUrl: './analytics.html',
   styleUrl: './analytics.scss'
 })
@@ -18,6 +19,22 @@ export class AnalyticsComponent implements OnInit {
   readonly auditLogs = signal<AuditEntry[]>([]);
   readonly isLoading = signal<boolean>(false);
   readonly errorMessage = signal<string | null>(null);
+
+  readonly totalAdoptions = computed(() =>
+    this.breedReports().reduce((sum, row) => sum + row.count, 0)
+  );
+  readonly maxBreedCount = computed(() =>
+    Math.max(1, ...this.breedReports().map((row) => row.count))
+  );
+  readonly topBreed = computed(() => {
+    const list = this.breedReports();
+    if (list.length === 0) return '—';
+    return [...list].sort((a, b) => b.count - a.count)[0].breed;
+  });
+
+  barWidthPercent(count: number): number {
+    return Math.round((count / this.maxBreedCount()) * 100);
+  }
 
   ngOnInit(): void {
     this.loadAnalytics();
