@@ -16,11 +16,12 @@ import {
   CalendarAppointment,
   CalendarStateService
 } from '../../../core/services/calendarStateService';
+import { PawLoaderComponent } from '../../../shared/paw-loader/paw-loader';
 
 @Component({
   selector: 'app-appointment-calendar',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, PawLoaderComponent],
   templateUrl: './appointment-calendar.html',
   styleUrl: './appointment-calendar.scss'
 })

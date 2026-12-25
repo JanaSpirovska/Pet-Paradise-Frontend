@@ -87,7 +87,10 @@
   </section>
 
   @if (calendar.isLoading()) {
-    <p class="loading" role="status">Loading schedule (waking Render server if idle)...</p>
+    <app-paw-loader
+      message="Waking up the shelter schedule…"
+      hint="Render free tier cold start can take 30–50 seconds."
+    />
   } @else {
     <section class="grid-wrapper" aria-label="Appointment Calendar Grid">
       <table class="calendar-grid">
@@ -137,7 +140,25 @@
                       (keydown)="onCardKeydown($event, appt)"
                     >
                       <div class="appt-title">
-                        <strong>{{ appt.appointmentType }}</strong>
+                        <span style="display:inline-flex;align-items:center;gap:0.3rem;opacity:1;">
+                          <span class="appt-icon" aria-hidden="true">
+                            @if (appt.appointmentType === 'GROOMING') {
+                              <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6L12 3z" />
+                                <path d="M19 15l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7.7-2z" />
+                              </svg>
+                            } @else if (appt.appointmentType === 'MEET_AND_GREET') {
+                              <svg viewBox="0 0 24 24" fill="#fff">
+                                <path d="M12 21s-7-4.5-9.2-8.7C1.1 9 3 5.5 6.8 5.5c2 0 3.7 1 5.2 2.9 1.5-1.9 3.2-2.9 5.2-2.9 3.8 0 5.7 3.5 4 6.8C19 16.5 12 21 12 21z" />
+                              </svg>
+                            } @else {
+                              <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round">
+                                <path d="M12 5v14M5 12h14" />
+                              </svg>
+                            }
+                          </span>
+                          <strong>{{ appt.appointmentType }}</strong>
+                        </span>
                         <span>({{ calendar.getDurationMinutes(appt.appointmentType) }}m)</span>
                       </div>
                       <div class="appt-meta">

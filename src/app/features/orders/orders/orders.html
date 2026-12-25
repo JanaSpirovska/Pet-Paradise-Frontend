@@ -18,7 +18,7 @@
   }
 
   @if (isLoading()) {
-    <p class="status-box" role="status">Loading orders...</p>
+    <app-paw-loader message="Fetching orders from the shelter…" />
   } @else if (errorMessage() && orders().length === 0) {
     <div class="status-box error" role="alert">
       <span>{{ errorMessage() }}</span>
@@ -32,9 +32,24 @@
     }
 
     @if (orders().length === 0) {
-      <p class="status-box">
-        {{ auth.isStaff() ? 'No orders have been placed yet.' : "You haven't placed any orders yet." }}
-      </p>
+      <div class="empty-state-box">
+        <svg width="92" height="72" viewBox="0 0 88 68" aria-hidden="true">
+          <polygon points="30,28 27,10 42,22" fill="#f59e0b" />
+          <polygon points="58,28 61,10 46,22" fill="#f59e0b" />
+          <ellipse cx="44" cy="30" rx="16" ry="13" fill="#fbbf24" />
+          <circle cx="38" cy="28" r="2.2" fill="#18222a" />
+          <circle cx="50" cy="28" r="2.2" fill="#18222a" />
+          <polygon points="44,33 41.5,30.5 46.5,30.5" fill="#fb7185" />
+          <polygon points="14,34 22,26 44,26 36,34" fill="#d6b892" />
+          <polygon points="74,34 66,26 44,26 52,34" fill="#c9a77c" />
+          <rect x="18" y="34" width="52" height="30" rx="3" fill="#e5caa5" stroke="#b0895c" stroke-width="1.5" />
+          <path d="M18 34 L12 42 L18 44" fill="#d6b892" stroke="#b0895c" stroke-width="1.2" />
+          <path d="M70 34 L76 42 L70 44" fill="#c9a77c" stroke="#b0895c" stroke-width="1.2" />
+          <rect x="37" y="45" width="14" height="5" rx="2" fill="#0f766e" opacity="0.25" />
+        </svg>
+        <strong>No orders yet!</strong>
+        <p>{{ auth.isStaff() ? 'Customer purchases will appear here once placed.' : 'Time to treat your pet to something nice.' }}</p>
+      </div>
     } @else {
       <section class="orders-table-wrap" aria-label="Order History">
         <table>

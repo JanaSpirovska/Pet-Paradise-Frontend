@@ -5,11 +5,12 @@ import { RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/authService';
 import { StoreService } from '../../../core/services/storeService';
 import { Order } from '../../../core/models/pet-paradise.models';
+import { PawLoaderComponent } from '../../../shared/paw-loader/paw-loader';
 
 @Component({
   selector: 'app-orders',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, PawLoaderComponent],
   templateUrl: './orders.html',
   styleUrl: './orders.scss'
 })
