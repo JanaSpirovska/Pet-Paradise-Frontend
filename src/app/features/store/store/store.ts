@@ -1,16 +1,17 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { StoreService } from '../../../core/services/storeService';
 import { AuthService } from '../../../core/services/authService';
-import { Product } from '../../../core/models/pet-paradise.models';
+import { Product, ProductCategory } from '../../../core/models/pet-paradise.models';
+import { PawLoaderComponent } from '../../../shared/paw-loader/paw-loader';
 
 @Component({
   selector: 'app-store',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, PawLoaderComponent],
   templateUrl: './store.html',
   styleUrl: './store.scss'
 })
@@ -19,11 +20,37 @@ export class StoreComponent implements OnInit {
   readonly auth = inject(AuthService);
   private router = inject(Router);
 
+  readonly categoryOptions: ReadonlyArray<{ value: 'ALL' | ProductCategory; label: string }> = [
+    { value: 'ALL', label: 'All' },
+    { value: 'FOOD', label: 'Food' },
+    { value: 'TOY', label: 'Toys' },
+    { value: 'ACCESSORY', label: 'Accessories' },
+    { value: 'CLOTHING_ITEM', label: 'Clothing' },
+    { value: 'PET_FURNITURE', label: 'Furniture' },
+    { value: 'PET_HABITAT', label: 'Habitats' }
+  ];
+
   readonly products = signal<Product[]>([]);
+  readonly selectedCategory = signal<'ALL' | ProductCategory>('ALL');
+  readonly searchTerm = signal<string>('');
+  readonly filteredProducts = computed(() => {
+    const cat = this.selectedCategory();
+    const q = this.searchTerm().trim().toLowerCase();
+    return this.products().filter((p) => {
+      if (cat !== 'ALL' && p.category !== cat) return false;
+      if (!q) return true;
+      return p.name.toLowerCase().includes(q) || p.description.toLowerCase().includes(q);
+    });
+  });
+
   readonly isLoading = signal<boolean>(false);
   readonly isCheckingOut = signal<boolean>(false);
   readonly errorMessage = signal<string | null>(null);
   readonly bannerMessage = signal<string | null>(null);
+
+  formatCategory(cat: ProductCategory): string {
+    return cat.replace('_', ' ');
+  }
 
   ngOnInit(): void {
     this.loadProducts();

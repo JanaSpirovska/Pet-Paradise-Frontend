@@ -4,6 +4,51 @@
   padding: 2rem 1.25rem 3rem;
 }
 
+.add-product-panel {
+  position: static;
+  margin-bottom: 1.5rem;
+}
+
+.add-product-form {
+  display: grid;
+  gap: 0.8rem;
+  max-width: 480px;
+
+  > div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  input,
+  select {
+    width: 100%;
+    padding: 0.5rem 0.65rem;
+  }
+}
+
+.store-search input {
+  padding: 0.45rem 0.8rem;
+  min-width: 220px;
+}
+
+.cart-item-name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 500;
+}
+
+.cart-item-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-shrink: 0;
+}
+
+.cart-list li .btn-remove {
+  padding: 0.22rem 0.48rem;
+}
+
 .store-layout {
   display: grid;
   grid-template-columns: 1fr 320px;
@@ -55,17 +100,6 @@
     color: var(--color-primary-hover);
     font-variant-numeric: tabular-nums;
   }
-}
-
-.cat-tag {
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  padding: 0.2rem 0.55rem;
-  border-radius: var(--radius-pill);
-  background: var(--color-surface-muted);
-  color: var(--color-text-muted);
 }
 
 .desc {
