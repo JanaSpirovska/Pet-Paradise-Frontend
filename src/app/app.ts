@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from './core/services/authService';
+import { StoreService } from './core/services/storeService';
 
 @Component({
   selector: 'app-root',
@@ -12,6 +13,7 @@ import { AuthService } from './core/services/authService';
 })
 export class App {
   readonly auth = inject(AuthService);
+  readonly store = inject(StoreService);
   private router = inject(Router);
 
   onLogout(): void {

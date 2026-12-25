@@ -8,7 +8,14 @@
       <a routerLink="/calendar" routerLinkActive="active">Calendar</a>
       <a routerLink="/animals" routerLinkActive="active">Animals</a>
       <a routerLink="/matcher" routerLinkActive="active">Pet Matcher</a>
-      <a routerLink="/store" routerLinkActive="active">Store</a>
+      <a routerLink="/store" routerLinkActive="active">
+        Store
+        @if (!auth.isStaff() && store.totalItems() > 0) {
+          <span class="nav-cart-badge" [attr.aria-label]="store.totalItems() + ' items in cart'">
+            {{ store.totalItems() }}
+          </span>
+        }
+      </a>
       <a routerLink="/orders" routerLinkActive="active">
         {{ auth.isStaff() ? 'Manage Orders' : 'My Orders' }}
       </a>
@@ -24,4 +31,13 @@
   }
 </header>
 
-<router-outlet />
+<div class="app-shell-content">
+  <router-outlet />
+</div>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <span class="footer-brand">PetParadise — Adoption, Care &amp; Supply Studio</span>
+    <span class="footer-note">Powered by Angular &amp; Spring Boot · First request after idle may take 30–50s (Render cold start).</span>
+  </div>
+</footer>

@@ -82,6 +82,18 @@ export class StoreService {
     this.cartState.update((items) => items.filter((i) => i.product.id !== productId));
   }
 
+  updateCartQuantity(productId: number, delta: number): void {
+    this.cartState.update((items) =>
+      items
+        .map((item) => {
+          if (item.product.id !== productId) return item;
+          const nextQty = Math.min(item.product.quantity, item.quantity + delta);
+          return { ...item, quantity: nextQty };
+        })
+        .filter((item) => item.quantity > 0)
+    );
+  }
+
   clearCart(): void {
     this.cartState.set([]);
   }

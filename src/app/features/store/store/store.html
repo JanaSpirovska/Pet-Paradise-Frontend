@@ -181,8 +181,35 @@
             <ul class="cart-list">
               @for (entry of store.cart(); track entry.product.id) {
                 <li>
-                  <span>{{ entry.product.name }} × {{ entry.quantity }}</span>
-                  <button type="button" (click)="store.removeFromCart(entry.product.id)">Remove</button>
+                  <span class="cart-item-name">{{ entry.product.name }}</span>
+                  <div class="cart-item-actions">
+                    <div class="qty-stepper" role="group" [attr.aria-label]="'Quantity for ' + entry.product.name">
+                      <button
+                        type="button"
+                        [attr.aria-label]="'Decrease quantity for ' + entry.product.name"
+                        (click)="store.updateCartQuantity(entry.product.id, -1)"
+                      >
+                        −
+                      </button>
+                      <span>{{ entry.quantity }}</span>
+                      <button
+                        type="button"
+                        [attr.aria-label]="'Increase quantity for ' + entry.product.name"
+                        [disabled]="entry.quantity >= entry.product.quantity"
+                        (click)="store.updateCartQuantity(entry.product.id, 1)"
+                      >
+                        +
+                      </button>
+                    </div>
+                    <button
+                      type="button"
+                      class="btn-remove"
+                      [attr.aria-label]="'Remove ' + entry.product.name + ' from cart'"
+                      (click)="store.removeFromCart(entry.product.id)"
+                    >
+                      ✕
+                    </button>
+                  </div>
                 </li>
               }
             </ul>
