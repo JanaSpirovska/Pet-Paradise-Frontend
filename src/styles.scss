@@ -509,6 +509,11 @@ main {
   &.lg {
     width: 128px;
     height: 128px;
+
+    @media (max-width: 560px) {
+      width: 96px;
+      height: 96px;
+    }
   }
 
   img {
