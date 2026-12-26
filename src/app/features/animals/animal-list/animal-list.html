@@ -114,6 +114,13 @@
             <input id="pet-age" name="age" type="number" min="0" [(ngModel)]="newPet.age" />
           </div>
           <div>
+            <label for="pet-gender">Gender</label>
+            <select id="pet-gender" name="gender" [(ngModel)]="newPet.gender">
+              <option value="MALE">Male</option>
+              <option value="FEMALE">Female</option>
+            </select>
+          </div>
+          <div>
             <label for="pet-energy">Energy Level</label>
             <select id="pet-energy" name="energyLevel" [(ngModel)]="newPet.energyLevel">
               <option value="LOW">Low</option>
