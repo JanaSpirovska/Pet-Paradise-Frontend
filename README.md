@@ -35,10 +35,10 @@ Use the built-in quick-fill buttons on `/login` or sign in with either seeded ac
 - **Route Guards (`authGuard` & `staffGuard`):** Protects authenticated routes and blocks `ADOPTER` accounts from accessing `/analytics`.
 
 ### 2. Interactive Appointment Calendar (`/calendar`)
-- **Workday Schedule & Range Navigation:** Automatically opens on the current workday (advancing Saturday/Sunday to Monday via `nextWorkday`), supports **Week view** (5-day grid) and **Day view**, and includes `‹ Prev`, `Today`, and `Next ›` navigation controls.
+- **Workday Schedule & Range Navigation:** Automatically opens on the current workday (advancing Saturday/Sunday to Monday via `nextWorkday`), supports **Week view** (five workdays, skipping weekends) and **Day view**, and includes `‹ Prev`, `Today`, and `Next ›` navigation controls.
 - **Dual Rescheduling Modes:** Supports HTML5 **drag-and-drop** across time slots as well as full **keyboard navigation** (focus any appointment card and press **Enter** or **Arrow keys** to preview a slot with live conflict feedback, **Enter** to confirm, **Escape** to cancel, or use the accessible `←` `↑` `↓` `→` shift controls).
-- **Overlap Validation:** Enforces service durations (`VET` = 45 minutes, `GROOMING` = 90 minutes, `MEET_AND_GREET` = 30 minutes) with live visual conflict highlighting during drag-over and keyboard preview.
-- **Optimistic UI & `409 Conflict` Rollback:** Updates appointment slots immediately in Signals state, persists via `PUT /appointments/{id}`, tracks per-appointment move versions + latest server-confirmed slots (`confirmedSlot`) so rapid consecutive moves never overwrite newer state and roll back cleanly to the true server-confirmed slot whether one or multiple moves fail.
+- **Overlap Validation:** Enforces service durations (`VET` = 45 minutes, `GROOMING` = 90 minutes, `MEET_AND_GREET` = 30 minutes) with live visual conflict highlighting during drag-over and keyboard preview. Slots covered by a longer appointment show "Busy until …", and times that have already passed cannot be booked or used as a move target.
+- **Optimistic UI & `409 Conflict` Rollback:** Updates appointment slots immediately in Signals state, then persists via `PUT /appointments/{id}`. Each appointment has only one move request in flight; if it is moved again, only the latest move is queued and sent next. A rejected move returns to the last slot the server confirmed, and a failed cancellation restores only that appointment.
 
 ### 3. Shelter Directory, Pet Matcher & Supply Store
 - **Animal Directory & Parameterized Profile (`/animals`, `/animals/:id`):** Search and filter pets by name, breed, species, age, energy level, child suitability, and yard needs. Supports dogs, cats, rabbits, hamsters, guinea pigs, chinchillas, parrots, ferrets, hedgehogs, rats, mice, turtles, lizards, snakes, and fish. Staff can register, edit, and remove animals (`POST /animals/animals`, `PUT /animals/{id}`, `DELETE /animals/{id}`). Adopted animals cannot be edited or removed.
@@ -67,14 +67,14 @@ Use the built-in quick-fill buttons on `/login` or sign in with either seeded ac
    ```bash
    ng test --watch=false
    ```
-   Runs 36 unit tests across 10 test suites:
+   Runs 51 unit tests across 10 test suites (GitHub Actions also runs them, plus the production build, on every push to `main`):
    - `src/app/app.spec.ts` (1 test: displays and dismisses global access messages outside the login page)
-   - `src/app/core/services/calendar-state.service.spec.ts` (10 tests: VET 45m / GROOMING 90m / MEET_AND_GREET 30m overlap rules, meet-and-greet booking, 409 Conflict rollback, rapid consecutive move versioning, double-failure rollback, first-move-succeeds/second-fails rollback, unauthorized move blocking, booking overlap blocking, and optimistic delete rollback)
-   - `src/app/core/services/appointment-calendar.spec.ts` (3 tests: keyboard move mode activation on Enter, ArrowDown slot preview + Enter confirm, and Escape cancellation)
+   - `src/app/core/services/calendar-state.service.spec.ts` (17 tests: VET 45m / GROOMING 90m / MEET_AND_GREET 30m overlap rules, meet-and-greet booking, 409 Conflict rollback, queued rapid moves, double-failure rollback, first-move-succeeds/second-fails rollback, unauthorized move blocking, booking overlap blocking, and failed cancellations)
+   - `src/app/features/calendar/appointment-calendar/appointment-calendar.spec.ts` (10 tests: keyboard move mode activation on Enter, ArrowDown slot preview + Enter confirm, Escape cancellation, weekend skipping, booking date default, busy slots, and past-time blocking)
    - `src/app/core/guards/auth-guard.spec.ts` (4 tests: authGuard unauthenticated redirect to /login, authenticated pass-through, staffGuard 403 block for ADOPTER, and STAFF pass-through)
    - `src/app/core/services/auth-interceptor.spec.ts` (4 tests: Bearer header attachment on own API, external domain token isolation, 401 logout/redirect, and 403 error alert)
    - `src/app/core/services/animalService.spec.ts` (5 tests: adoption status update, lifestyle matcher request, multi-page getAllAnimals aggregation, createAnimal defaults, and deleteAnimal)
-   - `src/app/core/services/store-service.spec.ts` (3 tests: cart stock cap enforcement, out-of-stock/deleted item filtering, and ?customerId= checkout with cart reset)
+   - `src/app/core/services/store-service.spec.ts` (4 tests: cart stock cap enforcement, out-of-stock/deleted item filtering, cart reset on logout, and ?customerId= checkout with cart reset)
    - `src/app/core/services/analytics.service.spec.ts` (2 tests: GET /report/adoptions-by-breed and GET /api/audit)
    - `src/app/features/auth/register/register.spec.ts` (1 test: public registration always submits the ADOPTER role)
    - `src/app/features/animals/animal-detail/animal-detail.spec.ts` (3 tests: rejects Saturday and Sunday meet-and-greet bookings and allows a future weekday booking)
@@ -86,8 +86,9 @@ Use the built-in quick-fill buttons on `/login` or sign in with either seeded ac
 
 **AI Tools & Engineering Process**
 
-This project was built using an incremental, developer-directed workflow combining Google Gemini and GitHub Copilot (VS Code), governed by project-specific rules committed in AGENTS.md:
+This project was built using an incremental, developer-directed workflow combining Google Gemini, GitHub Copilot (VS Code), and Claude Code, governed by project-specific rules committed in AGENTS.md:
 • Google Gemini: Used for initial Angular workspace architecture, scaffolding standalone components and Angular Signals services (AuthService, CalendarStateService, AnimalService, StoreService, AnalyticsService), debugging Spring Boot ↔ Angular REST API contract mismatches (OrderController query params, PUT /animals/{id} adoption updates, and PUT /orders/{id}/ship), troubleshooting Angular bootstrap/Zone.js configuration (NG0908), and drafting unit test suites (calendar-state.service.spec.ts, auth-interceptor.spec.ts, store-service.spec.ts).
 • GitHub Copilot (VS Code): Used for inline TypeScript/SCSS completions, template refactoring, and repetitive form/table markup inside VS Code.
+• Claude Code: Used on 26 December to review the project, find calendar and cart bugs, and write the fixes, their regression tests, and the lazy-loaded routes.
 • Project Instruction File (AGENTS.md): Committed at the repository root to enforce strict TypeScript, Angular Signals state management, role-based access rules (ADOPTER vs. STAFF), exact backend JSON/endpoint contracts, and small incremental commits.
 • Development Log (DEVLOG.md): Chronological log documenting architectural decisions, bugs encountered and resolved, and milestone progress.
