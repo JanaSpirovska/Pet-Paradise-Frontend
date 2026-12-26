@@ -252,6 +252,18 @@
   - Backend: 8 tests passed, run against an in-memory database. To run them on JDK 25, newer Lombok and Mockito versions were used for the test run only.
 - **Known limitation:** the backend still stores passwords as plain text.
 - **Next steps:**
-  - Check on Render that the latest backend version is deployed and that `JWT_SECRET` is set.
-  - On the live site, adopt a pet, place an order, then move and cancel an appointment as an adopter. Then check the analytics as staff.
+  - Check on Render that `JWT_SECRET` is set.
   - The Render database expires on 12 January 2027. Keep it available until grades are published.
+
+### 26 December: visual fixes and live check
+- **What changed:**
+  - Appointment cards now show the client's name and a readable service name instead of "Client #2" and "MEET_AND_GREET".
+  - The calendar's Prev, Today and Next buttons match the rest of the app, and each booking label stays next to its field on phones.
+  - The pet page gives the name and details more room on phones.
+  - Removed an unused animation.
+- **Where AI helped:**
+  - Claude Code checked the live pages as both accounts at desktop and phone size, made these fixes and drafted this entry.
+- **Testing:**
+  - `ng test --watch=false`: **54 tests passed across 11 test files**. `ng build`: passed with no warnings.
+  - Against the live server, as an adopter: booked, moved and cancelled a test appointment, and placed order #7. Key presses were simulated.
+  - The live server now returns 403 when an adopter requests the customer list, and the analytics count a new adoption.
