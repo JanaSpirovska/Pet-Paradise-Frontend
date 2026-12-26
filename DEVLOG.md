@@ -253,7 +253,7 @@
   - I now checked the analytics page and it shows the latest adoption entry so it works!
 - **Known limitation:** the backend still stores passwords as plain text.
 - **Next steps:**
-  - Check on Render that `JWT_SECRET` is set.
+  - Check on Render that `JWT_SECRET` is set. UPDATE - The live backend was using the key from my public code, so someone could have faked a staff login. I set a new private JWT_SECRET on Render. Claude Code checked that the old key no longer works, and both demo accounts still sign in.
   - The Render database expires on 12 January 2027, please keep that in mind!
 
 ### 26 December: visual fixes and live check
