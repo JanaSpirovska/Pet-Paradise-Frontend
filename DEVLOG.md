@@ -241,12 +241,12 @@
   - `ng build`: passed with no warnings.
 
 ### 26 December: analytics and access rules
-- **Problem:** I adopted a pet and the analytics did not change. The app only changed the animal's status, while the report counts adoption records that the backend never created.
-- **Fix:** the backend now saves an adoption record. The app now asks for the newest audit log entries first and for up to 100 breeds in the report.
-- **Problem:** the app hid staff buttons, but the backend still accepted most of those requests from any signed-in user.
-- **Fix:** the backend now checks the role and the account owner, and returns 403 otherwise.
+- **Problem:** I adopted an animal and then opened the analytics page to see what data would be shown on the screen. I expected to see the total number of adoptions rise by 1 but it stayed at 0. I got confused and checked again and it still said the same thing. The reason was that when I adopted a pet, only the pet's status is changed when adoption takes place, but the report counts adoption records which were never created in the first place.
+- **Fix:** the backend now saves an adoption record successfully. The app asks for the newest audit log entries first and for up to 100 different breeds in the adoptions report.
+- **Problem:** the app hid the staff buttons but the backend would still accept most of those requests from any user that was signed in.
+- **Fix:** the backend now checks the role as well as the account owner and returns 403 when someone isn't allowed to do something.
 - **Where AI helped:**
-  - Claude Code found the causes, wrote both fixes and their tests, and drafted this entry and I edited it.
+  - Claude Code found the causes, wrote both fixes and their tests. I rewrote the analytics part in my own words.
 - **Testing:**
   - Frontend: `ng test --watch=false`: **53 tests passed across 11 test files**.
   - Backend: 8 tests passed, run against an in-memory database. To run them on JDK 25, newer Lombok and Mockito versions were used for the test run only.
