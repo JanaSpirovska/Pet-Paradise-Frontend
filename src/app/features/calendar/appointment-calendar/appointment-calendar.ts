@@ -46,6 +46,11 @@ export class AppointmentCalendarComponent implements OnInit {
   newDate = this.nextWorkday(new Date());
   newHour = 11;
   newType: AppointmentType = 'VET';
+  readonly typeLabels: Record<AppointmentType, string> = {
+    VET: 'Vet Checkup',
+    GROOMING: 'Grooming',
+    MEET_AND_GREET: 'Meet & Greet'
+  };
   readonly hours = Array.from({ length: 8 }, (_, index) => index + 9);
 
   readonly visibleDays = computed<string[]>(() => {
@@ -111,6 +116,14 @@ export class AppointmentCalendarComponent implements OnInit {
   canEditAppointment(appt: CalendarAppointment): boolean {
     if (this.auth.isStaff()) return true;
     return this.calendar.getOwnerId(appt) === this.auth.customerId();
+  }
+
+  clientName(appt: CalendarAppointment): string {
+    if (appt.customer?.name) return appt.customer.name;
+    const ownerId = this.calendar.getOwnerId(appt);
+    // A newly booked appointment comes back without the customer's name
+    if (ownerId !== undefined && ownerId === this.auth.customerId()) return this.auth.userName() ?? 'You';
+    return `Client #${ownerId ?? 'N/A'}`;
   }
 
   buildSlotIso(day: string, hour: number): string {
@@ -211,7 +224,7 @@ export class AppointmentCalendarComponent implements OnInit {
   }
 
   getCardAriaLabel(appt: CalendarAppointment): string {
-    const base = `${appt.appointmentType} appointment at ${appt.timeOfAppointment}`;
+    const base = `${this.typeLabels[appt.appointmentType]} appointment at ${appt.timeOfAppointment}`;
     if (!this.canEditAppointment(appt)) {
       return `${base}. Read-only.`;
     }
@@ -270,7 +283,7 @@ export class AppointmentCalendarComponent implements OnInit {
     this.keyboardAppt.set(appt);
     this.keyboardTargetSlotIso.set(normalizedIso);
     this.keyboardStatusMessage.set(
-      `Moving ${appt.appointmentType} appointment from ${this.formatSlotLabel(normalizedIso)}. Use Arrow keys to select a slot, Enter to confirm, or Escape to cancel.`
+      `Moving ${this.typeLabels[appt.appointmentType]} appointment from ${this.formatSlotLabel(normalizedIso)}. Use Arrow keys to select a slot, Enter to confirm, or Escape to cancel.`
     );
   }
 
@@ -279,7 +292,7 @@ export class AppointmentCalendarComponent implements OnInit {
     if (!appt) return;
     this.keyboardAppt.set(null);
     this.keyboardTargetSlotIso.set(null);
-    this.keyboardStatusMessage.set(`Cancelled moving ${appt.appointmentType} appointment.`);
+    this.keyboardStatusMessage.set(`Cancelled moving ${this.typeLabels[appt.appointmentType]} appointment.`);
     this.focusAppointmentCard(appt.id);
   }
 
@@ -292,7 +305,7 @@ export class AppointmentCalendarComponent implements OnInit {
     if (targetIso === currentIso) {
       this.keyboardAppt.set(null);
       this.keyboardTargetSlotIso.set(null);
-      this.keyboardStatusMessage.set(`Kept ${appt.appointmentType} appointment at ${this.formatSlotLabel(currentIso)}.`);
+      this.keyboardStatusMessage.set(`Kept ${this.typeLabels[appt.appointmentType]} appointment at ${this.formatSlotLabel(currentIso)}.`);
       this.focusAppointmentCard(appt.id);
       return;
     }
@@ -315,7 +328,7 @@ export class AppointmentCalendarComponent implements OnInit {
     this.ensureDayVisible(targetIso.slice(0, 10));
     this.calendar.moveAppointmentOptimistic(appt.id, targetIso, this.canEditAppointment(appt));
     this.keyboardStatusMessage.set(
-      `Moved ${appt.appointmentType} appointment to ${this.formatSlotLabel(targetIso)}.`
+      `Moved ${this.typeLabels[appt.appointmentType]} appointment to ${this.formatSlotLabel(targetIso)}.`
     );
     this.focusAppointmentCard(appt.id);
   }
@@ -344,7 +357,7 @@ export class AppointmentCalendarComponent implements OnInit {
   }
 
   onCancelAppointment(appt: CalendarAppointment): void {
-    if (confirm(`Cancel this ${appt.appointmentType} appointment?`)) {
+    if (confirm(`Cancel this ${this.typeLabels[appt.appointmentType]} appointment?`)) {
       if (this.keyboardAppt()?.id === appt.id) {
         this.keyboardAppt.set(null);
         this.keyboardTargetSlotIso.set(null);

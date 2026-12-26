@@ -245,4 +245,27 @@ describe('AppointmentCalendarComponent', () => {
     httpMock.expectNone(`${environment.apiUrl}/appointments/106`);
     expect(component.calendar.appointments()[0].timeOfAppointment).toBe('2026-12-28T13:00:00');
   });
+
+  it('11. shows the client name and a readable service name on the card', () => {
+    const fixture = TestBed.createComponent(AppointmentCalendarComponent);
+    fixture.componentInstance.anchorDate.set('2026-12-28');
+    fixture.detectChanges();
+    httpMock.expectOne(`${environment.apiUrl}/appointments/my`).flush([
+      {
+        id: 107,
+        timeOfAppointment: '2026-12-28T10:00:00',
+        appointmentType: 'MEET_AND_GREET',
+        customer: { id: 2, name: 'Marko Adopter' }
+      },
+      { id: 108, timeOfAppointment: '2026-12-29T10:00:00', appointmentType: 'VET', customer: { id: 2 } }
+    ]);
+    fixture.detectChanges();
+
+    const cardText = (id: number): string =>
+      (fixture.nativeElement as HTMLElement).querySelector(`[data-appt-id="${id}"]`)!.textContent!;
+    expect(cardText(107)).toContain('Meet & Greet');
+    expect(cardText(107)).toContain('Marko Adopter');
+    expect(cardText(108)).toContain('Vet Checkup');
+    expect(cardText(108)).toContain('Marko');
+  });
 });

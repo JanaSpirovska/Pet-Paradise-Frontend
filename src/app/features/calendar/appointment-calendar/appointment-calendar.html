@@ -64,21 +64,27 @@
   </div>
 
   <section class="book-bar" aria-label="Book New Appointment">
-    <label for="book-date">Date</label>
-    <input id="book-date" type="date" [(ngModel)]="newDate" />
+    <div class="field">
+      <label for="book-date">Date</label>
+      <input id="book-date" type="date" [(ngModel)]="newDate" />
+    </div>
 
-    <label for="book-hour">Time</label>
-    <select id="book-hour" [(ngModel)]="newHour">
-      @for (h of hours; track h) {
-        <option [value]="h">{{ h }}:00</option>
-      }
-    </select>
+    <div class="field">
+      <label for="book-hour">Time</label>
+      <select id="book-hour" [(ngModel)]="newHour">
+        @for (h of hours; track h) {
+          <option [value]="h">{{ h }}:00</option>
+        }
+      </select>
+    </div>
 
-    <label for="book-type">Service</label>
-    <select id="book-type" [(ngModel)]="newType">
-      <option value="VET">Vet Checkup (45 min)</option>
-      <option value="GROOMING">Grooming (90 min)</option>
-    </select>
+    <div class="field">
+      <label for="book-type">Service</label>
+      <select id="book-type" [(ngModel)]="newType">
+        <option value="VET">Vet Checkup (45 min)</option>
+        <option value="GROOMING">Grooming (90 min)</option>
+      </select>
+    </div>
 
     <button type="button" class="btn-primary" (click)="onBookAppointment()">
       Book Appointment
@@ -161,12 +167,12 @@
                               </svg>
                             }
                           </span>
-                          <strong>{{ appt.appointmentType }}</strong>
+                          <strong>{{ typeLabels[appt.appointmentType] }}</strong>
                         </span>
                         <span>({{ calendar.getDurationMinutes(appt.appointmentType) }}m)</span>
                       </div>
                       <div class="appt-meta">
-                        Client #{{ calendar.getOwnerId(appt) ?? 'N/A' }}
+                        {{ clientName(appt) }}
                       </div>
                       @if (appt.animal?.animalName) {
                         <div class="appt-meta">Meet: {{ appt.animal?.animalName }}</div>
