@@ -67,6 +67,15 @@ export class AppointmentCalendarComponent implements OnInit {
     });
   });
 
+  // Not shown after a failed load, or while a keyboard move previews another week
+  readonly showEmptyMessage = computed<boolean>(() => {
+    if (this.calendar.errorMessage() || this.keyboardAppt()) return false;
+    const days = this.visibleDays();
+    return !this.calendar
+      .appointments()
+      .some((appt) => !appt.deletedAt && days.includes(appt.timeOfAppointment.slice(0, 10)));
+  });
+
   ngOnInit(): void {
     this.calendar.loadAppointments(this.auth.isStaff());
   }

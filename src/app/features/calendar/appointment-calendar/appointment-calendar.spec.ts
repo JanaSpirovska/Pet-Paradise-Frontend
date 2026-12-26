@@ -268,4 +268,28 @@ describe('AppointmentCalendarComponent', () => {
     expect(cardText(108)).toContain('Vet Checkup');
     expect(cardText(108)).toContain('Marko');
   });
+
+  it('12. shows an empty message only when the visible days have no appointments', () => {
+    const fixture = TestBed.createComponent(AppointmentCalendarComponent);
+    const component = fixture.componentInstance;
+    const text = (): string => {
+      fixture.detectChanges();
+      return (fixture.nativeElement as HTMLElement).textContent!.replace(/\s+/g, ' ');
+    };
+    component.anchorDate.set('2027-01-04');
+    fixture.detectChanges();
+    httpMock.expectOne(`${environment.apiUrl}/appointments/my`).flush([
+      { id: 109, timeOfAppointment: '2027-01-12T10:00:00', appointmentType: 'VET', customerId: 2 }
+    ]);
+    expect(text()).toContain('You have no appointments from 4 January to 8 January.');
+
+    component.anchorDate.set('2027-01-11');
+    expect(text()).not.toContain('You have no appointments');
+
+    component.viewMode.set('day');
+    expect(text()).toContain('You have no appointments on 11 January.');
+
+    component.calendar.errorMessage.set('Could not load');
+    expect(text()).not.toContain('You have no appointments');
+  });
 });

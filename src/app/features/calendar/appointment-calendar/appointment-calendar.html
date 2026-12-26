@@ -97,6 +97,17 @@
       hint="Render free tier cold start can take 30–50 seconds."
     />
   } @else {
+    @if (showEmptyMessage()) {
+      <p class="status-box" role="status">
+        {{ auth.isStaff() ? 'No appointments' : 'You have no appointments' }}
+        @if (viewMode() === 'week') {
+          from {{ visibleDays()[0] | date: 'd MMMM' }} to {{ visibleDays()[4] | date: 'd MMMM' }}.
+        } @else {
+          on {{ visibleDays()[0] | date: 'd MMMM' }}.
+        }
+        Pick a date and time above to book one.
+      </p>
+    }
     <section class="grid-wrapper" aria-label="Appointment Calendar Grid">
       <table class="calendar-grid">
         <thead>
