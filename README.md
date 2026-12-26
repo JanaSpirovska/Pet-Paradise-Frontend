@@ -70,11 +70,11 @@ Use the built-in quick-fill buttons on `/login` or sign in with either seeded ac
    ```bash
    ng test --watch=false
    ```
-   Runs 54 unit tests across 11 test suites (GitHub Actions also runs them, plus the production build, on every push to `main`):
+   Runs 55 unit tests across 11 test suites (GitHub Actions also runs them, plus the production build, on every push to `main`):
    - `src/app/shared/pet-avatar/pet-avatar.spec.ts` (2 tests: picture per species and the adopted badge)
    - `src/app/app.spec.ts` (1 test: displays and dismisses global access messages outside the login page)
    - `src/app/core/services/calendar-state.service.spec.ts` (17 tests: VET 45m / GROOMING 90m / MEET_AND_GREET 30m overlap rules, meet-and-greet booking, 409 Conflict rollback, queued rapid moves, double-failure rollback, first-move-succeeds/second-fails rollback, unauthorized move blocking, booking overlap blocking, and failed cancellations)
-   - `src/app/features/calendar/appointment-calendar/appointment-calendar.spec.ts` (11 tests: client and service names on cards, keyboard move mode activation on Enter, ArrowDown slot preview + Enter confirm, Escape cancellation, weekend skipping, booking date default, busy slots, and past-time blocking)
+   - `src/app/features/calendar/appointment-calendar/appointment-calendar.spec.ts` (12 tests: client and service names on cards, empty message, keyboard move mode activation on Enter, ArrowDown slot preview + Enter confirm, Escape cancellation, weekend skipping, booking date default, busy slots, and past-time blocking)
    - `src/app/core/guards/auth-guard.spec.ts` (4 tests: authGuard unauthenticated redirect to /login, authenticated pass-through, staffGuard 403 block for ADOPTER, and STAFF pass-through)
    - `src/app/core/services/auth-interceptor.spec.ts` (4 tests: Bearer header attachment on own API, external domain token isolation, 401 logout/redirect, and 403 error alert)
    - `src/app/core/services/animalService.spec.ts` (5 tests: adoption status update, lifestyle matcher request, multi-page getAllAnimals aggregation, createAnimal defaults, and deleteAnimal)
