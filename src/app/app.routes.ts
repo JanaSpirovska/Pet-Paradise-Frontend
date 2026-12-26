@@ -1,25 +1,59 @@
 import { Routes } from '@angular/router';
 import { authGuard, staffGuard } from './core/guards/auth-guard';
-import { LoginComponent } from './features/auth/login/login';
-import { RegisterComponent } from './features/auth/register/register';
-import { AppointmentCalendarComponent } from './features/calendar/appointment-calendar/appointment-calendar';
-import { AnimalListComponent } from './features/animals/animal-list/animal-list';
-import { AnimalDetailComponent } from './features/animals/animal-detail/animal-detail';
-import { MatcherComponent } from './features/matcher/matcher/matcher';
-import { StoreComponent } from './features/store/store/store';
-import { OrdersComponent } from './features/orders/orders/orders';
-import { AnalyticsComponent } from './features/analytics/analytics/analytics';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'calendar', pathMatch: 'full' },
-  { path: 'login', component: LoginComponent },
-  { path: 'register', component: RegisterComponent },
-  { path: 'calendar', component: AppointmentCalendarComponent, canActivate: [authGuard] },
-  { path: 'animals', component: AnimalListComponent, canActivate: [authGuard] },
-  { path: 'animals/:id', component: AnimalDetailComponent, canActivate: [authGuard] },
-  { path: 'matcher', component: MatcherComponent, canActivate: [authGuard] },
-  { path: 'store', component: StoreComponent, canActivate: [authGuard] },
-  { path: 'orders', component: OrdersComponent, canActivate: [authGuard] },
-  { path: 'analytics', component: AnalyticsComponent, canActivate: [authGuard, staffGuard] },
+  {
+    path: 'login',
+    loadComponent: () =>
+      import('./features/auth/login/login').then((m) => m.LoginComponent)
+  },
+  {
+    path: 'register',
+    loadComponent: () =>
+      import('./features/auth/register/register').then((m) => m.RegisterComponent)
+  },
+  {
+    path: 'calendar',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/calendar/appointment-calendar/appointment-calendar').then((m) => m.AppointmentCalendarComponent)
+  },
+  {
+    path: 'animals',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/animals/animal-list/animal-list').then((m) => m.AnimalListComponent)
+  },
+  {
+    path: 'animals/:id',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/animals/animal-detail/animal-detail').then((m) => m.AnimalDetailComponent)
+  },
+  {
+    path: 'matcher',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/matcher/matcher/matcher').then((m) => m.MatcherComponent)
+  },
+  {
+    path: 'store',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/store/store/store').then((m) => m.StoreComponent)
+  },
+  {
+    path: 'orders',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/orders/orders/orders').then((m) => m.OrdersComponent)
+  },
+  {
+    path: 'analytics',
+    canActivate: [authGuard, staffGuard],
+    loadComponent: () =>
+      import('./features/analytics/analytics/analytics').then((m) => m.AnalyticsComponent)
+  },
   { path: '**', redirectTo: 'calendar' }
 ];
