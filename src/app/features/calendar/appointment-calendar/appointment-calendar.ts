@@ -43,7 +43,7 @@ export class AppointmentCalendarComponent implements OnInit {
   readonly keyboardStatusMessage = signal<string | null>(null);
 
   // Quick booking form state
-  newDate = this.formatDate(new Date());
+  newDate = this.nextWorkday(new Date());
   newHour = 11;
   newType: AppointmentType = 'VET';
   readonly hours = Array.from({ length: 8 }, (_, index) => index + 9);
@@ -53,11 +53,12 @@ export class AppointmentCalendarComponent implements OnInit {
     if (this.viewMode() === 'day') {
       return [this.formatDate(base)];
     }
-    // 5-day workweek starting at anchorDate
-    return Array.from({ length: 5 }, (_, idx) => {
-      const d = new Date(base);
-      d.setDate(base.getDate() + idx);
-      return this.formatDate(d);
+    // Five workdays starting at anchorDate, skipping the weekend
+    return Array.from({ length: 5 }, () => {
+      this.skipWeekend(base, 1);
+      const day = this.formatDate(base);
+      base.setDate(base.getDate() + 1);
+      return day;
     });
   });
 
@@ -66,23 +67,29 @@ export class AppointmentCalendarComponent implements OnInit {
   }
 
   jumpToToday(): void {
-  const nextBizDay = this.nextWorkday(new Date());
-  this.anchorDate.set(nextBizDay);
-  this.newDate = nextBizDay;
+    const nextBizDay = this.nextWorkday(new Date());
+    this.anchorDate.set(nextBizDay);
+    this.newDate = nextBizDay;
   }
 
   shiftRange(days: number): void {
-  const current = new Date(this.anchorDate() + 'T00:00:00');
-  current.setDate(current.getDate() + days);
-  this.anchorDate.set(this.formatDate(current));
+    const current = new Date(this.visibleDays()[0] + 'T00:00:00');
+    current.setDate(current.getDate() + days);
+    this.skipWeekend(current, days < 0 ? -1 : 1);
+    this.anchorDate.set(this.formatDate(current));
   }
 
   private nextWorkday(d: Date): string {
-  const copy = new Date(d);
-  const day = copy.getDay(); // 0 = Sunday, 6 = Saturday
-  if (day === 6) copy.setDate(copy.getDate() + 2);
-  if (day === 0) copy.setDate(copy.getDate() + 1);
-  return this.formatDate(copy);
+    const copy = new Date(d);
+    this.skipWeekend(copy, 1);
+    return this.formatDate(copy);
+  }
+
+  // Moves a weekend date to the nearest workday in the given direction
+  private skipWeekend(date: Date, step: 1 | -1): void {
+    while (date.getDay() === 0 || date.getDay() === 6) {
+      date.setDate(date.getDate() + step);
+    }
   }
 
   private isWeekend(dateStr: string): boolean {
@@ -343,7 +350,10 @@ export class AppointmentCalendarComponent implements OnInit {
 
   private computeShiftedSlotIso(baseIso: string, dayDelta: number, hourDelta: number): string | null {
     const current = new Date(baseIso);
-    current.setDate(current.getDate() + dayDelta);
+    if (dayDelta !== 0) {
+      current.setDate(current.getDate() + dayDelta);
+      this.skipWeekend(current, dayDelta < 0 ? -1 : 1);
+    }
     current.setHours(current.getHours() + hourDelta);
 
     const nextHour = current.getHours();
@@ -369,9 +379,13 @@ export class AppointmentCalendarComponent implements OnInit {
     if (targetDay < visible[0]) {
       this.anchorDate.set(targetDay);
     } else if (targetDay > visible[visible.length - 1]) {
-      const target = new Date(targetDay + 'T00:00:00');
-      target.setDate(target.getDate() - 4);
-      this.anchorDate.set(this.formatDate(target));
+      // Start four workdays earlier so the target becomes the last visible day
+      const start = new Date(targetDay + 'T00:00:00');
+      for (let i = 0; i < 4; i++) {
+        start.setDate(start.getDate() - 1);
+        this.skipWeekend(start, -1);
+      }
+      this.anchorDate.set(this.formatDate(start));
     }
   }
 

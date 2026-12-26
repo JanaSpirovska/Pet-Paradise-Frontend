@@ -31,7 +31,14 @@ describe('AppointmentCalendarComponent', () => {
   afterEach(() => {
     httpMock.verify();
     localStorage.clear();
+    vi.useRealTimers();
   });
+
+  const createOn = (date: Date): AppointmentCalendarComponent => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(date);
+    return TestBed.createComponent(AppointmentCalendarComponent).componentInstance;
+  };
 
   it('1. loads adopter appointments and enters keyboard move mode on Enter', () => {
     const fixture = TestBed.createComponent(AppointmentCalendarComponent);
@@ -116,5 +123,63 @@ describe('AppointmentCalendarComponent', () => {
     httpMock.expectNone(`${environment.apiUrl}/appointments/103`);
     expect(component.keyboardAppt()).toBeNull();
     expect(component.calendar.appointments()[0].timeOfAppointment).toBe('2026-12-23T10:00:00');
+  });
+
+  it('4. shows five weekdays in week view when it opens midweek', () => {
+    const component = createOn(new Date(2026, 11, 23, 10)); // Wednesday
+
+    expect(component.visibleDays()).toEqual([
+      '2026-12-23',
+      '2026-12-24',
+      '2026-12-25',
+      '2026-12-28',
+      '2026-12-29'
+    ]);
+  });
+
+  it('5. defaults the booking date to Monday when opened on a weekend', () => {
+    const component = createOn(new Date(2026, 11, 27, 10)); // Sunday
+
+    expect(component.newDate).toBe('2026-12-28');
+  });
+
+  it('6. skips the weekend with Prev and Next in day view', () => {
+    const component = createOn(new Date(2026, 11, 25, 10)); // Friday
+    component.viewMode.set('day');
+
+    component.shiftRange(1);
+    expect(component.visibleDays()).toEqual(['2026-12-28']);
+
+    component.shiftRange(-1);
+    expect(component.visibleDays()).toEqual(['2026-12-25']);
+  });
+
+  it('7. moves a Friday appointment to Monday with ArrowRight and keeps the target visible', () => {
+    const fixture = TestBed.createComponent(AppointmentCalendarComponent);
+    const component = fixture.componentInstance;
+    component.anchorDate.set('2026-12-21');
+    fixture.detectChanges();
+
+    httpMock.expectOne(`${environment.apiUrl}/appointments/my`).flush([
+      {
+        id: 104,
+        timeOfAppointment: '2026-12-25T10:00:00',
+        appointmentType: 'VET',
+        customerId: 2
+      }
+    ]);
+    fixture.detectChanges();
+
+    const card = fixture.nativeElement.querySelector('[data-appt-id="104"]') as HTMLElement;
+    card.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+
+    expect(component.keyboardTargetSlotIso()).toBe('2026-12-28T10:00:00');
+    expect(component.visibleDays()).toEqual([
+      '2026-12-22',
+      '2026-12-23',
+      '2026-12-24',
+      '2026-12-25',
+      '2026-12-28'
+    ]);
   });
 });
