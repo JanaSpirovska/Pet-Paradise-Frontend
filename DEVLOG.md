@@ -200,11 +200,11 @@
 
 ## 2026-12-26 — Final Access, Booking and Documentation Checks
 - **What I worked on:**
-  - Removed public STAFF role selection from registration and made the frontend submit new accounts as `ADOPTER`. The backend now independently forces public registrations to `ADOPTER`.
-  - Blocked Saturday and Sunday meet-and-greet bookings with a clear message, matching the calendar's weekday-only policy.
-  - Added a dismissible app-shell alert for global access-denied messages, so staff-only route denials are visible after redirecting away from login.
-  - Fixed the README setup command formatting and updated its test suite paths and counts.
-  - Verified the deployed STAFF and ADOPTER demo accounts sign in and receive their role-appropriate navigation.
+  - Removed public STAFF role selection from registration and made the frontend submit new accounts as `ADOPTER`. The backend now independently forces public registrations to `ADOPTER`. This is so it is stricter when it comes to creating a staff account. Only adoption accounts can be created.
+  - Blocked Saturday and Sunday meet-and-greet bookings with a clear message, matching the calendar's weekday-only policy. This was enforced since it previously wasn't available.
+  - Added an alert for a global access denied messages so staff-only route denials are visible after redirecting away from login.
+  - Fixed the README setup command formatting and updated its test suite paths and counts so it is accurate.
+  - Verified the deployed STAFF and ADOPTER demo accounts sign in and receive their role-appropriate navigation. This was done so it is more precise and sticks to the main focus of the project.
 - **Testing:**
   - `npm test -- --watch=false`: **36 tests passed across 10 test files**.
   - `npm run build`: passed with no warnings.
@@ -212,7 +212,7 @@
   - The backend registration regression test could not be run locally because the installed JDK 25 is incompatible with this backend's current Lombok/compiler setup. The backend fix was pushed and the deployed API was reachable; repeat role-enforcement verification after deployment.
   - Completed that check later the same day in Swagger: a register request with `"role": "STAFF"` returned `200` and created the account as `ADOPTER`, so the deployed server enforces the rule and not just the form. This is so that only new adopter accounts can be created.
 - **Later the same day: calendar and cart fixes:**
-  - Quick moves: moving an appointment twice quickly sent two requests at once, so late replies could leave the calendar showing a different slot from the server. Each appointment now sends one move at a time, and only the latest waiting move is kept.
+  - Quick moves: moving an appointment twice quickly sent two requests at once, so late replies could leave the calendar showing a different slot from the server. Each appointment now sends one move at a time, and only the latest waiting move is kept. This is done so that there are no errors and so that the calendar feature works smoothly and accurately.
   - Failed cancellation: restoring the whole old list also undid moves made to other appointments. Now only the cancelled appointment comes back, in the last slot the server confirmed.
   - Weekends: week view, day navigation, the arrow controls and the default booking date now skip Saturday and Sunday.
   - Cart: it stayed filled after logout, so the next user could inherit it. It now empties whenever the session changes. This matters on a shared computer, because the next person could have ordered someone else's items.
@@ -246,21 +246,21 @@
 - **Problem:** the app hid staff buttons, but the backend still accepted most of those requests from any signed-in user.
 - **Fix:** the backend now checks the role and the account owner, and returns 403 otherwise.
 - **Where AI helped:**
-  - Claude Code found the causes, wrote both fixes and their tests, and drafted this entry.
+  - Claude Code found the causes, wrote both fixes and their tests, and drafted this entry and I edited it.
 - **Testing:**
   - Frontend: `ng test --watch=false`: **53 tests passed across 11 test files**.
   - Backend: 8 tests passed, run against an in-memory database. To run them on JDK 25, newer Lombok and Mockito versions were used for the test run only.
 - **Known limitation:** the backend still stores passwords as plain text.
+  - I now checked and it shows the latest adoption entry so it works!
 - **Next steps:**
   - Check on Render that `JWT_SECRET` is set.
-  - The Render database expires on 12 January 2027. Keep it available until grades are published.
-
+  - The Render database expires on 12 January 2027, please keep that in mind!
 ### 26 December: visual fixes and live check
 - **What changed:**
-  - Appointment cards now show the client's name and a readable service name instead of "Client #2" and "MEET_AND_GREET".
+  - Appointment cards now show the client's name and a readable service name instead of "Client #2" and "MEET_AND_GREET". This is done so it is more neat and precise.
   - The calendar's Prev, Today and Next buttons match the rest of the app, and each booking label stays next to its field on phones.
   - The pet page gives the name and details more room on phones.
-  - Removed an unused animation.
+  - Removed an unused animation so it doesn't take up space.
 - **Where AI helped:**
   - Claude Code checked the live pages as both accounts at desktop and phone size, made these fixes and drafted this entry.
 - **Testing:**
