@@ -75,7 +75,7 @@
   - Deploy to Vercel
   - Fix the Order problem, it still says items are out of stock
 
-  ## 2026-12-12 — Bug Fixing, Vercel Deployment
+## 2026-12-12 — Bug Fixing, Vercel Deployment
 - **What I worked on:**
   - Tried to fix the problem with the "out of stock message when placing an order". When I tried again it said this: "Checkout failed: Unexpected token ']', ..."derItems":]}}]}}]}}]"... is not valid JSON (HTTP 201)". Fixed the import on the storeService file. 
   - Deployed frontend to vercel
@@ -86,7 +86,7 @@
   - Display order history so that the customers can see their orders
   - Display the appointments on the calendar which have been booked by other customers
 
-  ## 2026-12-13 — Updated README, Bug Fixing
+## 2026-12-13 — Updated README, Bug Fixing
 - **What I worked on:**
   - Updated README to include the AI tools used for this engineering process
   - Worked on fixing the orders page so orders can be seen. Tested it out on the browser and it didn't work. Afterwards I tried again and it gave me HTTP 500. I realised that the problem was probably with the backend.
@@ -124,7 +124,7 @@
   - Clean up the test documentation in `README.md` (since `2e29e32` removed `app.spec.ts` and `appointment-calendar.spec.ts`) and replace the placeholder `https://onrender.com` Swagger link once the exact endpoint is confirmed.
   - Perform final end-to-end testing on the live Vercel + Render deployment for both `STAFF` and `ADOPTER` accounts.
 
-  ## 2026-12-21 — Product Creation and Staff Audit Log Fixes
+## 2026-12-21 — Product Creation and Staff Audit Log Fixes
 - **What I worked on:**
   - Investigated why staff couldn’t add new products and why the audit log wasn’t showing.
   - Updated the product service to send and read the backend’s `productStatus` field, while keeping the frontend’s `status` field consistent. The reason why products couldn't be added was because of this mismatch of names.
@@ -144,7 +144,7 @@
 - **Dev Note**
   - The commits didn't want to be committed so that is why there are 3 sudden commits. It had 3 local commits to push but it was 1 commit behind.  
 
-  ## 2026-12-22 — Reviewed Professor's slides from yesterday, changed the auth-interceptor.ts file
+## 2026-12-22 — Reviewed Professor's slides from yesterday, changed the auth-interceptor.ts file
 - **What I worked on:**
   - Imported environment, added import { environment } so the interceptor knows the exact backend API URL
   - Checked isOwnApi before attaching the token.
@@ -153,7 +153,7 @@
 - **Why this was done**
   - It prevents any token leaks. This Angular interceptor sees every HTTP request that the app makes. Without isOwnApi, if data is fetched from a third party url then the secret bearer token header would be accidentally sent to that specific third party server. This is a security rule from lecture 12.
 
-  ## 2026-12-23 — Double-Failure Rollback Fix, Workday Calendar Navigation & Expanded Unit Tests
+## 2026-12-23 — Double-Failure Rollback Fix, Workday Calendar Navigation & Expanded Unit Tests
 - **What I worked on:**
   - Fixed the double-move rollback edge case in `CalendarStateService` by adding a `confirmedSlot` map so each appointment's last server-confirmed time is tracked. If an appointment is moved too quickly and both requests fail, it will revert back ot it's original confirmed slot.
   - Updated `AppointmentCalendarComponent` with `nextWorkday(new Date())` so that the schedule and quick-booking form automatically open on today's date or skips from Saturday/Sunday to Monday so that the 5 day workweek stays on weekdays only. I also added new buttons such as  `Prev`, `Today` and `Next`.
@@ -168,12 +168,12 @@
 - **Next steps:**
   - Run a final Incognito check before the December 27 deadline.
 
-  ## 2026-12-24 — Confirmed-Slot Rollback When First Rapid Move Succeeds
+## 2026-12-24 — Confirmed-Slot Rollback When First Rapid Move Succeeds
 - **What I worked on:**
   - Updated `CalendarStateService.moveAppointmentOptimistic` so any successful `PUT` response updates `confirmedSlot` immediately even while a newer move is still in flight; if the first of two rapid moves succeeds and the second fails, the calendar now rolls back to the first move's confirmed slot rather than the pre-move slot.
   - Added regression test `6b` in `calendar-state.service.spec.ts` verifying this exact sequence (bringing the suite to **21 passing unit tests** across 5 test files).
 
-  ## 2026-12-25 — Expanding Unit Test Coverage Across Route Guards, Analytics & Animal Matcher
+## 2026-12-25 — Expanding Unit Test Coverage Across Route Guards, Analytics & Animal Matcher
 - **What I worked on:**
   - Added unit tests for `authGuard` and `staffGuard` (`src/app/core/guards/auth-guard.spec.ts`, 4 tests) verifying unauthenticated redirects to `/login`, `ADOPTER` blocking from staff-only routes with a `403` error alert, and `STAFF` access.
   - Added unit tests for `AnalyticsService` (`src/app/core/services/analytics.service.spec.ts`, 2 tests) verifying `GET /report/adoptions-by-breed` and `GET /api/audit`.
