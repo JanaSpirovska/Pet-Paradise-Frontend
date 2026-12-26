@@ -70,7 +70,7 @@ Use the built-in quick-fill buttons on `/login` or sign in with either seeded ac
    ```bash
    ng test --watch=false
    ```
-   Runs 55 unit tests across 11 test suites (GitHub Actions also runs them, plus the production build, on every push to `main`):
+   Runs 56 unit tests across 12 test suites (GitHub Actions also runs them, plus the production build, on every push to `main`):
    - `src/app/shared/pet-avatar/pet-avatar.spec.ts` (2 tests: picture per species and the adopted badge)
    - `src/app/app.spec.ts` (1 test: displays and dismisses global access messages outside the login page)
    - `src/app/core/services/calendar-state.service.spec.ts` (17 tests: VET 45m / GROOMING 90m / MEET_AND_GREET 30m overlap rules, meet-and-greet booking, 409 Conflict rollback, queued rapid moves, double-failure rollback, first-move-succeeds/second-fails rollback, unauthorized move blocking, booking overlap blocking, and failed cancellations)
@@ -81,6 +81,7 @@ Use the built-in quick-fill buttons on `/login` or sign in with either seeded ac
    - `src/app/core/services/store-service.spec.ts` (4 tests: cart stock cap enforcement, out-of-stock/deleted item filtering, cart reset on logout, and ?customerId= checkout with cart reset)
    - `src/app/core/services/analytics.service.spec.ts` (2 tests: GET /report/adoptions-by-breed and GET /api/audit)
    - `src/app/features/auth/register/register.spec.ts` (1 test: public registration always submits the ADOPTER role)
+   - `src/app/features/animals/animal-list/animal-list.spec.ts` (1 test: the gender staff choose is saved for a new animal)
    - `src/app/features/animals/animal-detail/animal-detail.spec.ts` (3 tests: rejects Saturday and Sunday meet-and-greet bookings and allows a future weekday booking)
 
 4. **Build for production:**
