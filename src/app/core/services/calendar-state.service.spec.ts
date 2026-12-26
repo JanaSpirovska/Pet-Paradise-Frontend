@@ -222,4 +222,57 @@ describe('CalendarStateService', () => {
     expect(service.appointments().length).toBe(1);
     expect(service.appointments()[0].id).toBe(70);
   });
+
+  describe('failed cancellation', () => {
+    const NINE = '2026-12-15T09:00:00';
+    const TEN = '2026-12-15T10:00:00';
+    const ELEVEN = '2026-12-15T11:00:00';
+    const url = (id: number) => `${environment.apiUrl}/appointments/${id}`;
+    const serverError = { status: 500, statusText: 'Server Error' };
+    const slotOf = (id: number) =>
+      service.appointments().find((a) => a.id === id)?.timeOfAppointment;
+
+    beforeEach(() => {
+      service.appointments.set([
+        { id: 1, timeOfAppointment: NINE, appointmentType: 'VET' },
+        { id: 2, timeOfAppointment: '2026-12-15T13:00:00', appointmentType: 'VET' }
+      ]);
+    });
+
+    it('9b. keeps moves made to other appointments in the meantime', () => {
+      service.deleteAppointmentOptimistic(1, true);
+      service.moveAppointmentOptimistic(2, '2026-12-15T15:00:00', true);
+      httpMock
+        .expectOne(url(2))
+        .flush({ id: 2, timeOfAppointment: '2026-12-15T15:00:00', appointmentType: 'VET' });
+      httpMock.expectOne(url(1)).flush({}, serverError);
+
+      expect(slotOf(1)).toBe(NINE);
+      expect(slotOf(2)).toBe('2026-12-15T15:00:00');
+    });
+
+    it('9c. restores the slot the server confirmed when a move finished during the cancellation', () => {
+      service.moveAppointmentOptimistic(1, TEN, true);
+      const firstMove = httpMock.expectOne(url(1));
+      service.moveAppointmentOptimistic(1, ELEVEN, true);
+      service.deleteAppointmentOptimistic(1, true);
+      const cancellation = httpMock.expectOne({ method: 'DELETE', url: url(1) });
+
+      firstMove.flush({ id: 1, timeOfAppointment: TEN, appointmentType: 'VET' });
+      cancellation.flush({}, serverError);
+
+      expect(slotOf(1)).toBe(TEN);
+    });
+
+    it('9d. does not duplicate the appointment if the list was reloaded in the meantime', () => {
+      service.deleteAppointmentOptimistic(1, true);
+      service.loadAppointments(false);
+      httpMock
+        .expectOne(`${environment.apiUrl}/appointments/my`)
+        .flush([{ id: 1, timeOfAppointment: NINE, appointmentType: 'VET' }]);
+      httpMock.expectOne(url(1)).flush({}, serverError);
+
+      expect(service.appointments().map((a) => a.id)).toEqual([1]);
+    });
+  });
 });

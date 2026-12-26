@@ -36,6 +36,8 @@ export class CalendarStateService {
 
   // One entry per appointment with a PUT in flight, so its moves reach the server one at a time
   private readonly pendingMoves = new Map<number, PendingMove>();
+  // Appointments hidden while their DELETE is in flight, kept so a failed one can be restored
+  private readonly cancelling = new Map<number, CalendarAppointment>();
 
   getOwnerId(appt: CalendarAppointment): number | undefined {
     return appt.customer?.id ?? appt.customerId;
@@ -202,7 +204,13 @@ export class CalendarStateService {
     }
 
     this.pendingMoves.delete(appointmentId);
-    if (isCancelled) return;
+    if (isCancelled) {
+      const hidden = this.cancelling.get(appointmentId);
+      if (hidden) {
+        this.cancelling.set(appointmentId, { ...hidden, timeOfAppointment: pending.confirmedSlot });
+      }
+      return;
+    }
 
     this.setSlot(appointmentId, pending.confirmedSlot);
     // A queued move back to the confirmed slot already has the result the user asked for
@@ -223,9 +231,9 @@ export class CalendarStateService {
       return;
     }
 
-    const previousList = this.appointments();
-    const target = previousList.find((a) => a.id === appointmentId);
+    const target = this.appointments().find((a) => a.id === appointmentId);
     if (!target) return;
+    this.cancelling.set(appointmentId, target);
 
     // 1. Optimistic removal from calendar grid
     this.appointments.update((list) => list.filter((a) => a.id !== appointmentId));
@@ -233,10 +241,17 @@ export class CalendarStateService {
     // 2. Call DELETE /appointments/{id} and roll back if it fails
     this.http.delete(`${this.baseUrl}/appointments/${appointmentId}`).subscribe({
       next: () => {
+        this.cancelling.delete(appointmentId);
+        this.appointments.update((list) => list.filter((a) => a.id !== appointmentId));
         this.bannerMessage.set('Appointment cancelled.');
       },
       error: () => {
-        this.appointments.set(previousList);
+        const restored = this.cancelling.get(appointmentId) ?? target;
+        this.cancelling.delete(appointmentId);
+        // Restore only this appointment, unless a reload already brought it back
+        this.appointments.update((list) =>
+          list.some((a) => a.id === appointmentId) ? list : [...list, restored]
+        );
         this.bannerMessage.set('Could not cancel appointment. Restored to schedule.');
       }
     });
