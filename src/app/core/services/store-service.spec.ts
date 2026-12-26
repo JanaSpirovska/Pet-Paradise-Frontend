@@ -52,6 +52,24 @@ describe('StoreService', () => {
     expect(service.cart().length).toBe(0);
   });
 
+  it('empties the cart on logout so the next user does not inherit it', () => {
+    const login = () => {
+      authService.login('marko@example.com', 'marko123').subscribe();
+      httpMock
+        .expectOne(`${environment.apiUrl}/api/auth/login`)
+        .flush({ token: 'jwt-token', role: 'ADOPTER', customerId: 2, name: 'Marko' });
+    };
+
+    login();
+    service.addToCart(sampleProduct);
+    expect(service.totalItems()).toBe(1);
+
+    authService.logout();
+    login();
+
+    expect(service.cart()).toEqual([]);
+  });
+
   it('sends customerId query param on placeOrder and clears cart on success', () => {
     authService.login('marko@example.com', 'marko123').subscribe();
     const loginReq = httpMock.expectOne(`${environment.apiUrl}/api/auth/login`);

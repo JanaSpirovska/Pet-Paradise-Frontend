@@ -1,9 +1,9 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, linkedSignal } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, map, tap, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { Order, Product, SpringPage } from '../models/pet-paradise.models';
-import { AuthService } from './authService';
+import { AuthService, AuthSession } from './authService';
 
 interface ProductApiResponse extends Omit<Product, 'status'> {
   productStatus: Product['status'];
@@ -22,7 +22,11 @@ export class StoreService {
   private auth = inject(AuthService);
   private readonly baseUrl = environment.apiUrl;
 
-  private readonly cartState = signal<CartItem[]>([]);
+  // Resets to empty whenever the session changes, so a cart never carries over to another user
+  private readonly cartState = linkedSignal<AuthSession | null, CartItem[]>({
+    source: this.auth.session,
+    computation: () => []
+  });
   readonly cart = this.cartState.asReadonly();
 
   readonly totalItems = computed(() =>
