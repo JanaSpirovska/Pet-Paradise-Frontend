@@ -26,7 +26,7 @@ describe('AnalyticsService', () => {
       reportResult = res;
     });
 
-    const req = httpMock.expectOne(`${environment.apiUrl}/report/adoptions-by-breed`);
+    const req = httpMock.expectOne(`${environment.apiUrl}/report/adoptions-by-breed?size=100`);
     expect(req.request.method).toBe('GET');
     req.flush([
       { breed: 'Golden Retriever', count: 3 },

@@ -12,7 +12,10 @@ export class AnalyticsService {
   private readonly baseUrl = environment.apiUrl;
 
   getAdoptionsByBreed(): Observable<BreedReport[]> {
-    return this.http.get<BreedReport[]>(`${this.baseUrl}/report/adoptions-by-breed`);
+    // The report is paginated; 100 is the largest page the server returns
+    return this.http.get<BreedReport[]>(`${this.baseUrl}/report/adoptions-by-breed`, {
+      params: { size: 100 }
+    });
   }
 
   getAuditLogs(): Observable<AuditEntry[]> {
