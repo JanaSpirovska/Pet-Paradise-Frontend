@@ -3,6 +3,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { AppointmentCalendarComponent } from './appointment-calendar';
 import { AuthService } from '../../../core/services/authService';
+import { CalendarAppointment } from '../../../core/services/calendarStateService';
 import { environment } from '../../../../environments/environment';
 
 describe('AppointmentCalendarComponent', () => {
@@ -68,6 +69,8 @@ describe('AppointmentCalendarComponent', () => {
   });
 
   it('2. previews next hour with ArrowDown and confirms move on Enter', () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 11, 21, 8));
     const fixture = TestBed.createComponent(AppointmentCalendarComponent);
     const component = fixture.componentInstance;
     component.anchorDate.set('2026-12-23');
@@ -203,5 +206,43 @@ describe('AppointmentCalendarComponent', () => {
     expect(slotText('09:00')).not.toContain('Busy');
     expect(slotText('10:00')).toContain('Busy until 10:30');
     expect(slotText('11:00')).not.toContain('Busy');
+  });
+
+  it('9. blocks booking a time that has already passed', () => {
+    const component = createOn(new Date(2026, 11, 28, 12)); // Monday noon
+    component.newDate = '2026-12-28';
+    component.newHour = 11;
+
+    component.onBookAppointment();
+
+    httpMock.expectNone(`${environment.apiUrl}/appointments/appointments`);
+    expect(component.calendar.bannerMessage()).toContain('already passed');
+  });
+
+  it('10. blocks moving an appointment into the past by keyboard, button or drop', () => {
+    const component = createOn(new Date(2026, 11, 28, 12)); // Monday noon
+    const appt: CalendarAppointment = {
+      id: 106,
+      timeOfAppointment: '2026-12-28T13:00:00',
+      appointmentType: 'VET',
+      customerId: 2
+    };
+    component.calendar.appointments.set([appt]);
+
+    component.startKeyboardMove(appt);
+    component.keyboardTargetSlotIso.set('2026-12-28T11:00:00');
+    component.confirmKeyboardMove();
+    expect(component.keyboardStatusMessage()).toContain('already passed');
+    expect(component.isSlotConflict('2026-12-28T11:00:00')).toBe(true);
+
+    component.shiftAppointment(appt, 0, -1);
+    expect(component.keyboardStatusMessage()).toContain('already passed');
+
+    component.draggedAppt.set(appt);
+    component.onDrop(new Event('drop') as DragEvent, '2026-12-28T11:00:00');
+    expect(component.calendar.bannerMessage()).toContain('already passed');
+
+    httpMock.expectNone(`${environment.apiUrl}/appointments/106`);
+    expect(component.calendar.appointments()[0].timeOfAppointment).toBe('2026-12-28T13:00:00');
   });
 });

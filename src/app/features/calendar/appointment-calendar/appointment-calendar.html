@@ -126,7 +126,7 @@
                       class="kbd-target-indicator"
                       [class.conflict]="isSlotConflict(slotIso)"
                     >
-                      {{ isSlotConflict(slotIso) ? 'Conflict' : 'Drop here (Enter)' }}
+                      {{ isSlotConflict(slotIso) ? 'Unavailable' : 'Drop here (Enter)' }}
                     </div>
                   }
                   @for (appt of appointmentsInSlot(day, hour); track appt.id) {

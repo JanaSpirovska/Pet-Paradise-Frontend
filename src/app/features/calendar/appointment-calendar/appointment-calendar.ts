@@ -97,6 +97,17 @@ export class AppointmentCalendarComponent implements OnInit {
     return day === 0 || day === 6; // 0 = Sunday, 6 = Saturday
   }
 
+  // Why a slot can never be used, whatever else is booked; null when it is open
+  private closedSlotReason(slotIso: string): string | null {
+    if (this.isWeekend(slotIso)) {
+      return 'Shelter is closed on weekends. Please choose Monday–Friday.';
+    }
+    if (new Date(slotIso).getTime() <= Date.now()) {
+      return 'That time has already passed. Please choose a future slot.';
+    }
+    return null;
+  }
+
   canEditAppointment(appt: CalendarAppointment): boolean {
     if (this.auth.isStaff()) return true;
     return this.calendar.getOwnerId(appt) === this.auth.customerId();
@@ -158,8 +169,9 @@ export class AppointmentCalendarComponent implements OnInit {
     const appt = this.draggedAppt();
     this.draggedAppt.set(null);
     if (!appt) return;
-    if (this.isWeekend(targetSlotIso)) {
-      this.calendar.bannerMessage.set('Shelter is closed on weekends. Please choose Monday–Friday.');
+    const closedReason = this.closedSlotReason(targetSlotIso);
+    if (closedReason) {
+      this.calendar.bannerMessage.set(closedReason);
       return;
     }
 
@@ -180,11 +192,18 @@ export class AppointmentCalendarComponent implements OnInit {
   isSlotConflict(slotIso: string): boolean {
     const kbdAppt = this.keyboardAppt();
     if (kbdAppt && this.keyboardTargetSlotIso() === slotIso) {
-      return this.calendar.hasOverlap(slotIso, kbdAppt.appointmentType, kbdAppt.id);
+      return this.isSlotBlocked(slotIso, kbdAppt);
     }
     const dragging = this.draggedAppt();
     if (!dragging || this.hoverSlotIso() !== slotIso) return false;
-    return this.calendar.hasOverlap(slotIso, dragging.appointmentType, dragging.id);
+    return this.isSlotBlocked(slotIso, dragging);
+  }
+
+  private isSlotBlocked(slotIso: string, appt: CalendarAppointment): boolean {
+    return (
+      this.closedSlotReason(slotIso) !== null ||
+      this.calendar.hasOverlap(slotIso, appt.appointmentType, appt.id)
+    );
   }
 
   isKeyboardTarget(slotIso: string): boolean {
@@ -278,8 +297,9 @@ export class AppointmentCalendarComponent implements OnInit {
       return;
     }
 
-    if (this.isWeekend(targetIso)) {
-      this.keyboardStatusMessage.set('Shelter is closed on weekends. Choose Monday–Friday or press Escape.');
+    const closedReason = this.closedSlotReason(targetIso);
+    if (closedReason) {
+      this.keyboardStatusMessage.set(`${closedReason} Press Escape to cancel.`);
       return;
     }
 
@@ -308,8 +328,13 @@ export class AppointmentCalendarComponent implements OnInit {
     }
 
     const nextIso = this.computeShiftedSlotIso(appt.timeOfAppointment, dayDelta, hourDelta);
-    if (!nextIso || this.isWeekend(nextIso)) {
-      this.keyboardStatusMessage.set('Appointments must be on weekdays (Mon–Fri) between 9:00 and 16:00.');
+    if (!nextIso) {
+      this.keyboardStatusMessage.set('Appointments must start between 9:00 and 16:00.');
+      return;
+    }
+    const closedReason = this.closedSlotReason(nextIso);
+    if (closedReason) {
+      this.keyboardStatusMessage.set(closedReason);
       return;
     }
 
@@ -331,11 +356,12 @@ export class AppointmentCalendarComponent implements OnInit {
   onBookAppointment(): void {
     const customerId = this.auth.customerId();
     if (!customerId) return;
-    if (this.isWeekend(this.newDate)) {
-      this.calendar.bannerMessage.set('Shelter is closed on weekends. Please choose Monday–Friday.');
+    const slotIso = this.buildSlotIso(this.newDate, Number(this.newHour));
+    const closedReason = this.closedSlotReason(slotIso);
+    if (closedReason) {
+      this.calendar.bannerMessage.set(closedReason);
       return;
     }
-    const slotIso = this.buildSlotIso(this.newDate, Number(this.newHour));
     this.calendar.createAppointment(slotIso, this.newType, customerId);
   }
 
@@ -359,6 +385,11 @@ export class AppointmentCalendarComponent implements OnInit {
 
     this.ensureDayVisible(nextIso.slice(0, 10));
     this.keyboardTargetSlotIso.set(nextIso);
+    const closedReason = this.closedSlotReason(nextIso);
+    if (closedReason) {
+      this.keyboardStatusMessage.set(`Target ${this.formatSlotLabel(nextIso)} — ${closedReason}`);
+      return;
+    }
     const conflict = this.calendar.hasOverlap(nextIso, appt.appointmentType, appt.id);
     this.keyboardStatusMessage.set(
       conflict
