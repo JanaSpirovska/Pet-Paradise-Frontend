@@ -31,6 +31,15 @@
   }
 </header>
 
+@if (auth.isLoggedIn() && auth.globalError()) {
+  <div class="app-global-error" role="alert">
+    <span>{{ auth.globalError() }}</span>
+    <button type="button" aria-label="Dismiss access message" (click)="dismissGlobalError()">
+      Dismiss
+    </button>
+  </div>
+}
+
 <div class="app-shell-content">
   <router-outlet />
 </div>

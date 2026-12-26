@@ -20,4 +20,8 @@ export class App {
     this.auth.logout('You have been signed out.');
     this.router.navigate(['/login']);
   }
+
+  dismissGlobalError(): void {
+    this.auth.setGlobalError(null);
+  }
 }
