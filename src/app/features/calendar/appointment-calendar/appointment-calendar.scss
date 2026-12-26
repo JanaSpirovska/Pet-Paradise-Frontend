@@ -140,23 +140,6 @@
   }
 }
 
-.kbd-target-indicator {
-  font: 700 0.72rem inherit;
-  color: var(--color-success-text);
-  background: rgba(21, 128, 61, 0.12);
-  border: 1.5px dashed var(--color-success);
-  border-radius: 6px;
-  padding: 0.2rem 0.4rem;
-  margin-bottom: 0.3rem;
-  text-align: center;
-
-  &.conflict {
-    color: var(--color-danger-text);
-    background: rgba(190, 18, 60, 0.12);
-    border-color: var(--color-danger);
-  }
-}
-
 .appt-card {
   padding: 0.55rem 0.68rem;
   border-radius: var(--radius-sm);
@@ -207,6 +190,13 @@
   span {
     font-size: 0.75rem;
     opacity: 0.9;
+  }
+
+  .appt-type {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    opacity: 1;
   }
 }
 

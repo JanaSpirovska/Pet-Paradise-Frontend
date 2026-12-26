@@ -1,9 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { AppointmentCalendarComponent } from '../../features/calendar/appointment-calendar/appointment-calendar';
-import { AuthService } from './authService';
-import { environment } from '../../../environments/environment';
+import { AppointmentCalendarComponent } from './appointment-calendar';
+import { AuthService } from '../../../core/services/authService';
+import { environment } from '../../../../environments/environment';
 
 describe('AppointmentCalendarComponent', () => {
   let httpMock: HttpTestingController;

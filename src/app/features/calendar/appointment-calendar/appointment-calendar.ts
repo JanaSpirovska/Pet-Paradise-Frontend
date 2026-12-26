@@ -134,18 +134,18 @@ export class AppointmentCalendarComponent implements OnInit {
   }
 
   onDrop(event: DragEvent, targetSlotIso: string): void {
-  event.preventDefault();
-  this.hoverSlotIso.set(null);
-  const appt = this.draggedAppt();
-  this.draggedAppt.set(null);
-  if (!appt) return;
-  if (this.isWeekend(targetSlotIso)) {
-    this.calendar.bannerMessage.set('Shelter is closed on weekends. Please choose Monday–Friday.');
-    return;
-  }
+    event.preventDefault();
+    this.hoverSlotIso.set(null);
+    const appt = this.draggedAppt();
+    this.draggedAppt.set(null);
+    if (!appt) return;
+    if (this.isWeekend(targetSlotIso)) {
+      this.calendar.bannerMessage.set('Shelter is closed on weekends. Please choose Monday–Friday.');
+      return;
+    }
 
-  this.calendar.moveAppointmentOptimistic(appt.id, targetSlotIso, this.canEditAppointment(appt));
-}
+    this.calendar.moveAppointmentOptimistic(appt.id, targetSlotIso, this.canEditAppointment(appt));
+  }
 
   isMovingWithKeyboard(appt: CalendarAppointment): boolean {
     return this.keyboardAppt()?.id === appt.id;
@@ -281,7 +281,7 @@ export class AppointmentCalendarComponent implements OnInit {
     this.focusAppointmentCard(appt.id);
   }
 
-   shiftAppointment(appt: CalendarAppointment, dayDelta: number, hourDelta: number): void {
+  shiftAppointment(appt: CalendarAppointment, dayDelta: number, hourDelta: number): void {
     if (!this.canEditAppointment(appt)) return;
     if (this.keyboardAppt()?.id === appt.id) {
       this.keyboardAppt.set(null);
@@ -310,15 +310,15 @@ export class AppointmentCalendarComponent implements OnInit {
   }
 
   onBookAppointment(): void {
-  const customerId = this.auth.customerId();
-  if (!customerId) return;
-  if (this.isWeekend(this.newDate)) {
-    this.calendar.bannerMessage.set('Shelter is closed on weekends. Please choose Monday–Friday.');
-    return;
+    const customerId = this.auth.customerId();
+    if (!customerId) return;
+    if (this.isWeekend(this.newDate)) {
+      this.calendar.bannerMessage.set('Shelter is closed on weekends. Please choose Monday–Friday.');
+      return;
+    }
+    const slotIso = this.buildSlotIso(this.newDate, Number(this.newHour));
+    this.calendar.createAppointment(slotIso, this.newType, customerId);
   }
-  const slotIso = this.buildSlotIso(this.newDate, Number(this.newHour));
-  this.calendar.createAppointment(slotIso, this.newType, customerId);
-}
 
   formatSlotLabel(slotIso: string): string {
     const [date, time] = slotIso.split('T');

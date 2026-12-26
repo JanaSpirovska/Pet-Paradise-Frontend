@@ -138,7 +138,7 @@ export class StoreComponent implements OnInit {
     return null;
   }
 
-    readonly showAddProduct = signal<boolean>(false);
+  readonly showAddProduct = signal<boolean>(false);
   newProduct = {
     name: '',
     description: '',

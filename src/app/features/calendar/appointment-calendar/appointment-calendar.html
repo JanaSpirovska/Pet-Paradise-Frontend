@@ -17,7 +17,7 @@
         [ngModel]="anchorDate()"
         (ngModelChange)="anchorDate.set($event)"
       />
-        <button type="button" class="btn-outline" (click)="shiftRange(viewMode() === 'week' ? -7 : -1)">
+      <button type="button" class="btn-outline" (click)="shiftRange(viewMode() === 'week' ? -7 : -1)">
         ‹ Prev
       </button>
       <button type="button" class="btn-outline" (click)="jumpToToday()">
@@ -26,7 +26,6 @@
       <button type="button" class="btn-outline" (click)="shiftRange(viewMode() === 'week' ? 7 : 1)">
         Next ›
       </button>
-
 
       <div class="view-toggle" role="group" aria-label="Calendar View Mode">
         <button
@@ -140,7 +139,7 @@
                       (keydown)="onCardKeydown($event, appt)"
                     >
                       <div class="appt-title">
-                        <span style="display:inline-flex;align-items:center;gap:0.3rem;opacity:1;">
+                        <span class="appt-type">
                           <span class="appt-icon" aria-hidden="true">
                             @if (appt.appointmentType === 'GROOMING') {
                               <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
