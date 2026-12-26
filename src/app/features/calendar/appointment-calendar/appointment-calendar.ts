@@ -114,6 +114,25 @@ export class AppointmentCalendarComponent implements OnInit {
       .filter((a) => typeof a.timeOfAppointment === 'string' && a.timeOfAppointment.startsWith(prefix));
   }
 
+  // End time (HH:mm) of an appointment that started in an earlier slot and still runs into this one
+  busyUntil(slotIso: string): string | null {
+    const slotStart = new Date(slotIso).getTime();
+    const endTimes = this.calendar
+      .appointments()
+      .filter((appt) => !appt.deletedAt)
+      .map((appt) => {
+        const start = new Date(appt.timeOfAppointment).getTime();
+        const end = start + this.calendar.getDurationMinutes(appt.appointmentType) * 60_000;
+        return { start, end };
+      })
+      .filter(({ start, end }) => start < slotStart && end > slotStart)
+      .map(({ end }) => end);
+    if (endTimes.length === 0) return null;
+
+    const end = new Date(Math.max(...endTimes));
+    return `${end.getHours()}:${end.getMinutes().toString().padStart(2, '0')}`;
+  }
+
   // --- HTML5 Drag-and-Drop Handlers ---
   onDragStart(event: DragEvent, appt: CalendarAppointment): void {
     if (!this.canEditAppointment(appt)) {

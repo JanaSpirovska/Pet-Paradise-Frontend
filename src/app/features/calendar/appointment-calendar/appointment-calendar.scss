@@ -131,6 +131,10 @@
     background: #fcfbf8;
   }
 
+  &.slot-busy {
+    background: var(--color-surface-muted);
+  }
+
   &.slot-hover {
     background: var(--color-success-soft);
   }
@@ -138,6 +142,12 @@
   &.slot-conflict {
     background: var(--color-danger-soft);
   }
+}
+
+.busy-note {
+  margin: 0 0 0.3rem;
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
 }
 
 .appt-card {

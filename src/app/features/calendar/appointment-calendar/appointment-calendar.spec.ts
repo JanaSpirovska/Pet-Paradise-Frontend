@@ -182,4 +182,26 @@ describe('AppointmentCalendarComponent', () => {
       '2026-12-28'
     ]);
   });
+
+  it('8. marks the next slot as busy while a 90-minute grooming is still running', () => {
+    const fixture = TestBed.createComponent(AppointmentCalendarComponent);
+    fixture.componentInstance.anchorDate.set('2026-12-28');
+    fixture.detectChanges();
+
+    httpMock.expectOne(`${environment.apiUrl}/appointments/my`).flush([
+      {
+        id: 105,
+        timeOfAppointment: '2026-12-28T09:00:00',
+        appointmentType: 'GROOMING',
+        customerId: 2
+      }
+    ]);
+    fixture.detectChanges();
+
+    const slotText = (time: string): string =>
+      fixture.nativeElement.querySelector(`[data-slot="2026-12-28T${time}:00"]`).textContent;
+    expect(slotText('09:00')).not.toContain('Busy');
+    expect(slotText('10:00')).toContain('Busy until 10:30');
+    expect(slotText('11:00')).not.toContain('Busy');
+  });
 });

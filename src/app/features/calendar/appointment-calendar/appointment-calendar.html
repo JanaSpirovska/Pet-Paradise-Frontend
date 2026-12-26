@@ -107,15 +107,20 @@
               <td class="time-col">{{ hour }}:00</td>
               @for (day of visibleDays(); track day) {
                 @let slotIso = buildSlotIso(day, hour);
+                @let busyEnd = busyUntil(slotIso);
                 <td
                   class="slot-cell"
                   [attr.data-slot]="slotIso"
+                  [class.slot-busy]="busyEnd"
                   [class.slot-hover]="isSlotPreview(slotIso)"
                   [class.slot-conflict]="isSlotConflict(slotIso)"
                   (dragover)="onDragOver($event, slotIso)"
                   (dragleave)="onDragLeave()"
                   (drop)="onDrop($event, slotIso)"
                 >
+                  @if (busyEnd) {
+                    <p class="busy-note">Busy until {{ busyEnd }}</p>
+                  }
                   @if (isKeyboardTarget(slotIso)) {
                     <div
                       class="kbd-target-indicator"
