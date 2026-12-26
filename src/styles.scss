@@ -377,15 +377,6 @@ main {
   }
 }
 
-@keyframes gentleFloat {
-  0%, 100% {
-    transform: translateX(-50%) translateY(0);
-  }
-  50% {
-    transform: translateX(-50%) translateY(-3px);
-  }
-}
-
 @keyframes pawWiggle {
   0%, 100% {
     transform: rotate(0deg);
@@ -422,7 +413,7 @@ main {
   position: relative;
   width: 100%;
   max-width: 440px;
-  margin-top: 3.1rem;
+  margin-top: 7.5rem;
 
   &.wide {
     max-width: 470px;
@@ -436,35 +427,22 @@ main {
 .peeking-pet {
   position: absolute;
   left: 50%;
-  top: -58px;
+  top: -112px;
+  width: 170px;
+  height: 113px;
   transform: translateX(-50%);
   z-index: 2;
   pointer-events: none;
-  animation: gentleFloat 3.4s ease-in-out infinite;
+  // Cut off at the card edge, so the pet peeks from behind it
+  overflow: hidden;
 
   img {
     display: block;
-    filter: drop-shadow(0 4px 6px rgba(24, 34, 42, 0.12));
-  }
-
-  // The picture is cut off at the card edge, so the pet peeks from behind it
-  &.sitting {
-    top: -112px;
     width: 170px;
-    height: 113px;
-    overflow: hidden;
-    animation: none;
-
-    img {
-      width: 170px;
-      height: 170px;
-      animation: peek 5s ease-in-out infinite;
-    }
+    height: 170px;
+    filter: drop-shadow(0 4px 6px rgba(24, 34, 42, 0.12));
+    animation: peek 5s ease-in-out infinite;
   }
-}
-
-.auth-card-wrap.with-sitting-pet {
-  margin-top: 7.5rem;
 }
 
 @keyframes peek {
@@ -664,8 +642,7 @@ main {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .peeking-pet,
-  .peeking-pet.sitting img,
+  .peeking-pet img,
   .paw-loader .paw-dot {
     animation: none;
   }
