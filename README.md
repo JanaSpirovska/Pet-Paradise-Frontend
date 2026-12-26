@@ -10,7 +10,7 @@ A full-stack pet shelter management, lifestyle adoption matching, supply store, 
 - **Interactive Swagger API Docs:** https://pet-paradise-api-x59z.onrender.com/swagger-ui/index.html
 - **Backend Repository:** https://github.com/JanaSpirovska/Pet-Paradise.git
 
-> **Note on Cloud Cold Starts:** The Spring Boot backend runs on Render's free tier and spins down after 15 minutes of inactivity. The initial login or API request may take **30–50 seconds** while the server wakes up; subsequent requests respond immediately.
+> **Note on Cloud Cold Starts:** The Spring Boot backend runs on Render's free tier and spins down after 15 minutes of inactivity. The initial login or API request may take **up to 3 minutes** while the server wakes up; subsequent requests respond immediately.
 
 > **Backend database upgrade:** Before deploying the updated backend to PostgreSQL, run `PetParadise/PetParadise/src/main/resources/db/manual/expand_preferred_species.sql` and `PetParadise/PetParadise/src/main/resources/db/manual/expand_appointment_types.sql` against the database. These scripts remove the old enum check constraints so the new species and `MEET_AND_GREET` appointment type can be stored.
 
@@ -88,12 +88,12 @@ Use the built-in quick-fill buttons on `/login` or sign in with either seeded ac
    npm run build
    ```
 
-**AI Tools & Engineering Process**
+## AI Tools & Engineering Process
 
 This project was built using an incremental, developer-directed workflow combining Google Gemini, GitHub Copilot (VS Code), and Claude Code, governed by project-specific rules committed in AGENTS.md:
-• Google Gemini: Used for initial Angular workspace architecture, scaffolding standalone components and Angular Signals services (AuthService, CalendarStateService, AnimalService, StoreService, AnalyticsService), debugging Spring Boot ↔ Angular REST API contract mismatches (OrderController query params, PUT /animals/{id} adoption updates, and PUT /orders/{id}/ship), troubleshooting Angular bootstrap/Zone.js configuration (NG0908), and drafting unit test suites (calendar-state.service.spec.ts, auth-interceptor.spec.ts, store-service.spec.ts).
-• GitHub Copilot (VS Code): Used for inline TypeScript/SCSS completions, template refactoring, and repetitive form/table markup inside VS Code.
-• Claude Code: Used on 26 December to review the project, find calendar and cart bugs, and write the fixes, their regression tests, the lazy-loaded routes, the busy-slot display, past-time blocking, and the GitHub Actions workflow. It also added the animated pets on the sign-in and sign-up pages, fixed the adoption report and audit log order, and wrote the backend access rules and their tests. It drafted the matching README and DEVLOG updates.
-• ChatGPT: Used to generate the pet pictures in public/pets/. Claude Code resized them and connected them to the pet avatar component.
-• Project Instruction File (AGENTS.md): Committed at the repository root to enforce strict TypeScript, Angular Signals state management, role-based access rules (ADOPTER vs. STAFF), exact backend JSON/endpoint contracts, and small incremental commits.
-• Development Log (DEVLOG.md): Chronological log documenting architectural decisions, bugs encountered and resolved, and milestone progress.
+- **Google Gemini:** Used for initial Angular workspace architecture, scaffolding standalone components and Angular Signals services (AuthService, CalendarStateService, AnimalService, StoreService, AnalyticsService), debugging Spring Boot ↔ Angular REST API contract mismatches (OrderController query params, PUT /animals/{id} adoption updates, and PUT /orders/{id}/ship), troubleshooting Angular bootstrap/Zone.js configuration (NG0908), and drafting unit test suites (calendar-state.service.spec.ts, auth-interceptor.spec.ts, store-service.spec.ts).
+- **GitHub Copilot (VS Code):** Used for inline TypeScript/SCSS completions, template refactoring, and repetitive form/table markup inside VS Code.
+- **Claude Code:** Used on 26 December to review the project, find calendar and cart bugs, and write the fixes, their regression tests, the lazy-loaded routes, the busy-slot display, past-time blocking, and the GitHub Actions workflow. It also added the animated pets on the sign-in and sign-up pages, fixed the adoption report and audit log order, and wrote the backend access rules and their tests. It drafted the matching README and DEVLOG updates.
+- **ChatGPT:** Used to generate the pet pictures in public/pets/. Claude Code resized them and connected them to the pet avatar component.
+- **Project Instruction File (AGENTS.md):** Committed at the repository root to enforce strict TypeScript, Angular Signals state management, role-based access rules (ADOPTER vs. STAFF), exact backend JSON/endpoint contracts, and small incremental commits.
+- **Development Log (DEVLOG.md):** Chronological log documenting architectural decisions, bugs encountered and resolved, and milestone progress.
