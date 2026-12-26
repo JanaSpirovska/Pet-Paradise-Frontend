@@ -36,7 +36,7 @@ export class RegisterComponent {
     this.isLoading.set(true);
     this.errorMessage.set(null);
 
-    this.auth.register(this.form).subscribe({
+    this.auth.register({ ...this.form, role: 'ADOPTER' }).subscribe({
       next: () => {
         this.isLoading.set(false);
         this.router.navigate(['/calendar']);
