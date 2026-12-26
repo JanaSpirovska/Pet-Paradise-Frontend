@@ -77,63 +77,112 @@ describe('CalendarStateService', () => {
     expect(service.bannerMessage()).toContain('409');
   });
 
-  it('5. keeps the latest slot when two rapid consecutive moves occur and the second succeeds', () => {
-    service.appointments.set([
-      { id: 20, timeOfAppointment: '2026-12-15T09:00:00', appointmentType: 'VET' }
-    ]);
+  describe('rapid moves on the same appointment', () => {
+    const NINE = '2026-12-15T09:00:00';
+    const TEN = '2026-12-15T10:00:00';
+    const ELEVEN = '2026-12-15T11:00:00';
+    const TWELVE = '2026-12-15T12:00:00';
+    const url = `${environment.apiUrl}/appointments/20`;
+    const conflict = { status: 409, statusText: 'Conflict' };
 
-    service.moveAppointmentOptimistic(20, '2026-12-15T10:00:00', true);
-    service.moveAppointmentOptimistic(20, '2026-12-15T12:00:00', true);
+    const currentSlot = () => service.appointments()[0].timeOfAppointment;
+    const move = (slot: string) => service.moveAppointmentOptimistic(20, slot, true);
 
-    const reqs = httpMock.match(`${environment.apiUrl}/appointments/20`);
-    expect(reqs.length).toBe(2);
+    // expectOne also proves that no second request is in flight at the same time
+    const expectMoveTo = (slot: string) => {
+      const request = httpMock.expectOne(url);
+      expect(request.request.body.timeOfAppointment).toBe(slot);
+      return {
+        accept: () => request.flush({ id: 20, timeOfAppointment: slot, appointmentType: 'VET' }),
+        reject: () => request.flush({ message: 'Conflict' }, conflict)
+      };
+    };
 
-    reqs[0].flush({}, { status: 500, statusText: 'Server Error' });
-    expect(service.appointments()[0].timeOfAppointment).toBe('2026-12-15T12:00:00');
+    beforeEach(() => {
+      service.appointments.set([{ id: 20, timeOfAppointment: NINE, appointmentType: 'VET' }]);
+    });
 
-    reqs[1].flush({ id: 20, timeOfAppointment: '2026-12-15T12:00:00', appointmentType: 'VET' });
-    expect(service.appointments()[0].timeOfAppointment).toBe('2026-12-15T12:00:00');
-  });
+    it('5. keeps the latest slot when the first move fails and the second succeeds', () => {
+      move(TEN);
+      move(TWELVE);
 
-  it('6. rolls back to the original slot when two rapid moves both fail', () => {
-    service.appointments.set([
-      { id: 30, timeOfAppointment: '2026-12-15T09:00:00', appointmentType: 'VET' }
-    ]);
+      expectMoveTo(TEN).reject();
+      expect(currentSlot()).toBe(TWELVE);
 
-    service.moveAppointmentOptimistic(30, '2026-12-15T10:00:00', true);
-    service.moveAppointmentOptimistic(30, '2026-12-15T11:00:00', true);
+      expectMoveTo(TWELVE).accept();
+      expect(currentSlot()).toBe(TWELVE);
+      expect(service.bannerMessage()).toBe('Appointment rescheduled.');
+    });
 
-    const reqs = httpMock.match(`${environment.apiUrl}/appointments/30`);
-    expect(reqs.length).toBe(2);
+    it('6. rolls back to the original slot when both moves fail', () => {
+      move(TEN);
+      move(ELEVEN);
 
-    reqs[0].flush({ message: 'Conflict' }, { status: 409, statusText: 'Conflict' });
-    reqs[1].flush({ message: 'Conflict' }, { status: 409, statusText: 'Conflict' });
+      expectMoveTo(TEN).reject();
+      expectMoveTo(ELEVEN).reject();
 
-    expect(service.appointments()[0].timeOfAppointment).toBe('2026-12-15T09:00:00');
-    expect(service.bannerMessage()).toContain('409');
-  });
-  
-    it('6b. rolls back to the first move slot when the first move succeeds and the second fails', () => {
-    service.appointments.set([
-      { id: 35, timeOfAppointment: '2026-12-15T09:00:00', appointmentType: 'VET' }
-    ]);
+      expect(currentSlot()).toBe(NINE);
+      expect(service.bannerMessage()).toContain('409');
+    });
 
-    // Move 1: 09:00 -> 10:00, then Move 2: 10:00 -> 11:00
-    service.moveAppointmentOptimistic(35, '2026-12-15T10:00:00', true);
-    service.moveAppointmentOptimistic(35, '2026-12-15T11:00:00', true);
+    it('6b. rolls back to the first move when it succeeds and the second fails', () => {
+      move(TEN);
+      move(ELEVEN);
 
-    const reqs = httpMock.match(`${environment.apiUrl}/appointments/35`);
-    expect(reqs.length).toBe(2);
+      expectMoveTo(TEN).accept();
+      expect(currentSlot()).toBe(ELEVEN);
 
-    // First move succeeds on server (server now has 10:00)
-    reqs[0].flush({ id: 35, timeOfAppointment: '2026-12-15T10:00:00', appointmentType: 'VET' });
-    // UI stays on optimistic 11:00 while second move is in flight
-    expect(service.appointments()[0].timeOfAppointment).toBe('2026-12-15T11:00:00');
+      expectMoveTo(ELEVEN).reject();
+      expect(currentSlot()).toBe(TEN);
+      expect(service.bannerMessage()).toContain('409');
+    });
 
-    // Second move fails -> must roll back to 10:00 (what the server saved), NOT 09:00
-    reqs[1].flush({ message: 'Conflict' }, { status: 409, statusText: 'Conflict' });
-    expect(service.appointments()[0].timeOfAppointment).toBe('2026-12-15T10:00:00');
-    expect(service.bannerMessage()).toContain('409');
+    it('6c. sends only the latest queued move and skips the ones in between', () => {
+      move(TEN);
+      move(ELEVEN);
+      move(TWELVE);
+
+      expectMoveTo(TEN).accept();
+      expectMoveTo(TWELVE).accept();
+
+      expect(currentSlot()).toBe(TWELVE);
+    });
+
+    it('6d. rolls a later move back to the last slot the server confirmed', () => {
+      move(TEN);
+      move(TWELVE);
+      expectMoveTo(TEN).accept();
+      expectMoveTo(TWELVE).accept();
+
+      move(ELEVEN);
+      expectMoveTo(ELEVEN).reject();
+
+      expect(currentSlot()).toBe(TWELVE);
+    });
+
+    it('6e. sends nothing more when the queued move returns to the confirmed slot', () => {
+      move(TEN);
+      move(NINE);
+
+      expectMoveTo(TEN).reject();
+
+      httpMock.expectNone(url);
+      expect(currentSlot()).toBe(NINE);
+    });
+
+    it('6f. drops the queued move when the appointment is cancelled', () => {
+      move(TEN);
+      move(ELEVEN);
+      const firstMove = expectMoveTo(TEN);
+
+      service.deleteAppointmentOptimistic(20, true);
+      httpMock.expectOne({ method: 'DELETE', url }).flush(null);
+      firstMove.accept();
+
+      httpMock.expectNone(url);
+      expect(service.appointments()).toEqual([]);
+      expect(service.bannerMessage()).toBe('Appointment cancelled.');
+    });
   });
 
   it('7. blocks unauthorized users from moving another user appointment', () => {

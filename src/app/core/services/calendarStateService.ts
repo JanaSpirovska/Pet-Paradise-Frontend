@@ -16,6 +16,12 @@ export interface CalendarAppointment {
   deletedAt?: string | null;
 }
 
+interface PendingMove {
+  appointmentType: AppointmentType;
+  confirmedSlot: string; // last slot the server accepted, used for rollback
+  queuedSlot: string | null; // latest move made while a request is in flight
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -28,9 +34,8 @@ export class CalendarStateService {
   readonly errorMessage = signal<string | null>(null);
   readonly bannerMessage = signal<string | null>(null);
 
-  // Per-appointment move counter + last server-confirmed slot for safe rollback across rapid moves
-  private moveVersion = new Map<number, number>();
-  private confirmedSlot = new Map<number, string>();
+  // One entry per appointment with a PUT in flight, so its moves reach the server one at a time
+  private readonly pendingMoves = new Map<number, PendingMove>();
 
   getOwnerId(appt: CalendarAppointment): number | undefined {
     return appt.customer?.id ?? appt.customerId;
@@ -51,7 +56,6 @@ export class CalendarStateService {
         .get<{ content: CalendarAppointment[] }>(`${this.baseUrl}/appointments/appointments?size=100`)
         .subscribe({
           next: (page) => {
-            this.confirmedSlot.clear();
             this.appointments.set(page.content);
             this.isLoading.set(false);
           },
@@ -65,7 +69,6 @@ export class CalendarStateService {
         .get<CalendarAppointment[]>(`${this.baseUrl}/appointments/my`)
         .subscribe({
           next: (list) => {
-            this.confirmedSlot.clear();
             this.appointments.set(list);
             this.isLoading.set(false);
           },
@@ -144,71 +147,72 @@ export class CalendarStateService {
       return;
     }
 
-    // Preserve the true server-confirmed slot if no prior move is currently in flight
-    if (!this.confirmedSlot.has(appointmentId)) {
-      this.confirmedSlot.set(appointmentId, target.timeOfAppointment);
+    // Optimistic update: show the new slot before the server answers
+    this.setSlot(appointmentId, newStartIso);
+
+    const pending = this.pendingMoves.get(appointmentId);
+    if (pending) {
+      pending.queuedSlot = newStartIso;
+      return;
     }
 
-    const nextVersion = (this.moveVersion.get(appointmentId) ?? 0) + 1;
-    this.moveVersion.set(appointmentId, nextVersion);
+    this.pendingMoves.set(appointmentId, {
+      appointmentType: target.appointmentType,
+      confirmedSlot: target.timeOfAppointment,
+      queuedSlot: null
+    });
+    this.sendMove(appointmentId, newStartIso);
+  }
 
-    // 1. Optimistic update: move immediately in Signals
-    this.appointments.update((list) =>
-      list.map((a) => (a.id === appointmentId ? { ...a, timeOfAppointment: newStartIso } : a))
-    );
+  private sendMove(appointmentId: number, slot: string): void {
+    const pending = this.pendingMoves.get(appointmentId);
+    if (!pending) return;
 
-    // 2. Persist to backend and roll back to the latest server-confirmed slot if rejected
     this.http
-      .put<CalendarAppointment>(`${this.baseUrl}/appointments/${appointmentId}`, {
-        timeOfAppointment: newStartIso,
-        appointmentType: target.appointmentType
+      .put<CalendarAppointment | null>(`${this.baseUrl}/appointments/${appointmentId}`, {
+        timeOfAppointment: slot,
+        appointmentType: pending.appointmentType
       })
       .subscribe({
         next: (saved) => {
-          const confirmedTime =
-            typeof saved?.timeOfAppointment === 'string'
-              ? saved.timeOfAppointment
-              : newStartIso;
-
-          // Always record the latest slot confirmed by the server
-          this.confirmedSlot.set(appointmentId, confirmedTime);
-
-          if (this.moveVersion.get(appointmentId) === nextVersion) {
-            this.confirmedSlot.delete(appointmentId);
-            this.appointments.update((list) =>
-              list.map((a) =>
-                a.id === appointmentId
-                  ? {
-                      ...a,
-                      ...saved,
-                      timeOfAppointment: confirmedTime
-                    }
-                  : a
-              )
-            );
-            this.bannerMessage.set('Appointment rescheduled.');
-          }
+          pending.confirmedSlot = saved?.timeOfAppointment ?? slot;
+          this.settleMove(appointmentId, pending, 'Appointment rescheduled.');
         },
         error: (err: HttpErrorResponse) => {
-          if (this.moveVersion.get(appointmentId) === nextVersion) {
-            const latestConfirmedSlot =
-              this.confirmedSlot.get(appointmentId) ?? target.timeOfAppointment;
-            this.confirmedSlot.delete(appointmentId);
-            this.appointments.update((list) =>
-              list.map((a) =>
-                a.id === appointmentId
-                  ? { ...a, timeOfAppointment: latestConfirmedSlot }
-                  : a
-              )
-            );
-            this.bannerMessage.set(
-              err.status === 409
-                ? 'Conflict (409): another user took this slot. Appointment rolled back.'
-                : 'Server error while saving move. Reverted to previous slot.'
-            );
-          }
+          this.settleMove(
+            appointmentId,
+            pending,
+            err.status === 409
+              ? 'Conflict (409): another user took this slot. Appointment rolled back.'
+              : 'Server error while saving move. Reverted to previous slot.'
+          );
         }
       });
+  }
+
+  // Sends the queued move if there is one; otherwise shows the slot the server last confirmed
+  private settleMove(appointmentId: number, pending: PendingMove, message: string): void {
+    const isCancelled = !this.appointments().some((a) => a.id === appointmentId);
+    const nextSlot = pending.queuedSlot;
+    pending.queuedSlot = null;
+
+    if (!isCancelled && nextSlot !== null && nextSlot !== pending.confirmedSlot) {
+      this.sendMove(appointmentId, nextSlot);
+      return;
+    }
+
+    this.pendingMoves.delete(appointmentId);
+    if (isCancelled) return;
+
+    this.setSlot(appointmentId, pending.confirmedSlot);
+    // A queued move back to the confirmed slot already has the result the user asked for
+    this.bannerMessage.set(nextSlot === null ? message : 'Appointment rescheduled.');
+  }
+
+  private setSlot(appointmentId: number, slot: string): void {
+    this.appointments.update((list) =>
+      list.map((a) => (a.id === appointmentId ? { ...a, timeOfAppointment: slot } : a))
+    );
   }
 
   deleteAppointmentOptimistic(appointmentId: number, canEdit: boolean): void {
