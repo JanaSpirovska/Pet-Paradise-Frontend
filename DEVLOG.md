@@ -230,3 +230,12 @@
   - The new calendar and cart tests failed on the old code and pass on the new code.
   - `npm test -- --watch=false`: **51 tests passed across 10 test files**.
   - `npm run build`: passed with no warnings.
+  - I also tested the app to see the new changes, now slots are slightly coloured to reflect their unavailability due to the length of another appointment just before that slot.
+  - I also tried to book an appointment on a past date and that does not work now!
+- **Change:** replaced the hand-drawn SVG avatars with illustrations of all 15 species, and made them bigger in the lists and on each pet's page. Adopted pets now have a heart badge. On the sign-in and sign-up pages, a puppy and a kitten now peek over the card.
+- **Where AI helped:**
+  - I generated the pictures with ChatGPT.
+  - Claude Code shrank them to small WebP files, updated the pet avatar component and added two tests.
+- **Testing:**
+  - `ng test --watch=false`: **53 tests passed across 11 test files**.
+  - `ng build`: passed with no warnings.

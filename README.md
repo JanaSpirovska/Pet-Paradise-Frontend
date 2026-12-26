@@ -67,7 +67,8 @@ Use the built-in quick-fill buttons on `/login` or sign in with either seeded ac
    ```bash
    ng test --watch=false
    ```
-   Runs 51 unit tests across 10 test suites (GitHub Actions also runs them, plus the production build, on every push to `main`):
+   Runs 53 unit tests across 11 test suites (GitHub Actions also runs them, plus the production build, on every push to `main`):
+   - `src/app/shared/pet-avatar/pet-avatar.spec.ts` (2 tests: picture per species and the adopted badge)
    - `src/app/app.spec.ts` (1 test: displays and dismisses global access messages outside the login page)
    - `src/app/core/services/calendar-state.service.spec.ts` (17 tests: VET 45m / GROOMING 90m / MEET_AND_GREET 30m overlap rules, meet-and-greet booking, 409 Conflict rollback, queued rapid moves, double-failure rollback, first-move-succeeds/second-fails rollback, unauthorized move blocking, booking overlap blocking, and failed cancellations)
    - `src/app/features/calendar/appointment-calendar/appointment-calendar.spec.ts` (10 tests: keyboard move mode activation on Enter, ArrowDown slot preview + Enter confirm, Escape cancellation, weekend skipping, booking date default, busy slots, and past-time blocking)
@@ -90,5 +91,6 @@ This project was built using an incremental, developer-directed workflow combini
 • Google Gemini: Used for initial Angular workspace architecture, scaffolding standalone components and Angular Signals services (AuthService, CalendarStateService, AnimalService, StoreService, AnalyticsService), debugging Spring Boot ↔ Angular REST API contract mismatches (OrderController query params, PUT /animals/{id} adoption updates, and PUT /orders/{id}/ship), troubleshooting Angular bootstrap/Zone.js configuration (NG0908), and drafting unit test suites (calendar-state.service.spec.ts, auth-interceptor.spec.ts, store-service.spec.ts).
 • GitHub Copilot (VS Code): Used for inline TypeScript/SCSS completions, template refactoring, and repetitive form/table markup inside VS Code.
 • Claude Code: Used on 26 December to review the project, find calendar and cart bugs, and write the fixes, their regression tests, the lazy-loaded routes, the busy-slot display, past-time blocking, and the GitHub Actions workflow. It also drafted the matching README and DEVLOG updates.
+• ChatGPT: Used to generate the pet pictures in public/pets/. Claude Code resized them and connected them to the pet avatar component.
 • Project Instruction File (AGENTS.md): Committed at the repository root to enforce strict TypeScript, Angular Signals state management, role-based access rules (ADOPTER vs. STAFF), exact backend JSON/endpoint contracts, and small incremental commits.
 • Development Log (DEVLOG.md): Chronological log documenting architectural decisions, bugs encountered and resolved, and milestone progress.
