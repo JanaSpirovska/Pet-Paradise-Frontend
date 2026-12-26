@@ -438,8 +438,9 @@ main {
 }
 
 .pet-avatar {
-  width: 60px;
-  height: 60px;
+  position: relative;
+  width: 92px;
+  height: 92px;
   border-radius: 50%;
   display: inline-flex;
   align-items: center;
@@ -447,7 +448,6 @@ main {
   flex-shrink: 0;
   border: 2px solid var(--color-primary-soft);
   background: var(--color-surface-tint);
-  font-size: 1.7rem;
   box-shadow: var(--shadow-xs);
 
   &.energy-high {
@@ -466,20 +466,29 @@ main {
   }
 
   &.lg {
-    width: 78px;
-    height: 78px;
-    font-size: 2.2rem;
+    width: 128px;
+    height: 128px;
   }
 
-  svg {
-    width: 46px;
-    height: 46px;
+  img {
+    width: 90%;
+    height: 90%;
     display: block;
   }
 
-  &.lg svg {
-    width: 62px;
-    height: 62px;
+  &.adopted::after {
+    content: '\2665';
+    position: absolute;
+    right: -2px;
+    bottom: -2px;
+    width: 26px;
+    height: 26px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #fff;
+    color: var(--color-danger);
+    box-shadow: var(--shadow-xs);
   }
 }
 
