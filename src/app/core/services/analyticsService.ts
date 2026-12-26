@@ -16,6 +16,9 @@ export class AnalyticsService {
   }
 
   getAuditLogs(): Observable<AuditEntry[]> {
-    return this.http.get<AuditEntry[]>(`${this.baseUrl}/api/audit`);
+    // The log is paginated, so ask for the newest entries first
+    return this.http.get<AuditEntry[]>(`${this.baseUrl}/api/audit`, {
+      params: { sort: 'timestamp,desc' }
+    });
   }
 }

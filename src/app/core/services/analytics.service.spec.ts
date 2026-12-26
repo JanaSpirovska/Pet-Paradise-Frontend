@@ -37,13 +37,13 @@ describe('AnalyticsService', () => {
     expect((reportResult as { breed: string; count: number }[]).length).toBe(2);
   });
 
-  it('2. fetches system audit logs from GET /api/audit', () => {
+  it('2. fetches system audit logs from GET /api/audit, newest first', () => {
     let logsResult: unknown;
     service.getAuditLogs().subscribe((res) => {
       logsResult = res;
     });
 
-    const req = httpMock.expectOne(`${environment.apiUrl}/api/audit`);
+    const req = httpMock.expectOne(`${environment.apiUrl}/api/audit?sort=timestamp,desc`);
     expect(req.request.method).toBe('GET');
     req.flush([
       { id: 1, action: 'ADOPTION', details: 'Max adopted', timestamp: '2026-12-23T11:00:00' }
