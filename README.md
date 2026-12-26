@@ -55,21 +55,35 @@ Use the built-in quick-fill buttons on `/login` or sign in with either seeded ac
 1. **Install dependencies:**
    ```bash
    npm install
-2. Start the local development server:bash
-ng serve -o
-Use code with caution.
-Opens http://localhost:4200/ connected to the live Render backend (src/environments/environment.development.ts).
-3. **Run unit tests:bash**
-ng test --watch=false
-Use code with caution.
-Runs 31 unit tests across 7 test suites:
-• src/app/core/services/calendar-state.service.spec.ts (10 tests: VET 45m / GROOMING 90m / MEET_AND_GREET 30m overlap rules, meet-and-greet booking, 409 Conflict rollback, rapid consecutive move versioning, double-failure rollback, first-move-succeeds/second-fails rollback, unauthorized move blocking, booking overlap blocking, and optimistic delete rollback)
-• src/app/features/calendar/appointment-calendar/appointment-calendar.spec.ts (3 tests: keyboard move mode activation on Enter, ArrowDown slot preview + Enter confirm, and Escape cancellation)
-• src/app/core/guards/auth-guard.spec.ts (4 tests: authGuard unauthenticated redirect to /login, authenticated pass-through, staffGuard 403 block for ADOPTER, and STAFF pass-through)
-• src/app/core/services/auth-interceptor.spec.ts (4 tests: Bearer header attachment on own API, external domain token isolation, 401 logout/redirect, and 403 error alert)
-• src/app/core/services/animalService.spec.ts (5 tests: adoption status update, lifestyle matcher request, multi-page getAllAnimals aggregation, createAnimal defaults, and deleteAnimal)
-• src/app/core/services/store-service.spec.ts (3 tests: cart stock cap enforcement, out-of-stock/deleted item filtering, and ?customerId= checkout with cart reset)
-• src/app/core/services/analytics.service.spec.ts (2 tests: GET /report/adoptions-by-breed and GET /api/audit)
+   ```
+
+2. **Start the local development server:**
+   ```bash
+   ng serve -o
+   ```
+   Opens http://localhost:4200/ connected to the live Render backend (`src/environments/environment.development.ts`).
+
+3. **Run unit tests:**
+   ```bash
+   ng test --watch=false
+   ```
+   Runs 36 unit tests across 10 test suites:
+   - `src/app/app.spec.ts` (1 test: displays and dismisses global access messages outside the login page)
+   - `src/app/core/services/calendar-state.service.spec.ts` (10 tests: VET 45m / GROOMING 90m / MEET_AND_GREET 30m overlap rules, meet-and-greet booking, 409 Conflict rollback, rapid consecutive move versioning, double-failure rollback, first-move-succeeds/second-fails rollback, unauthorized move blocking, booking overlap blocking, and optimistic delete rollback)
+   - `src/app/core/services/appointment-calendar.spec.ts` (3 tests: keyboard move mode activation on Enter, ArrowDown slot preview + Enter confirm, and Escape cancellation)
+   - `src/app/core/guards/auth-guard.spec.ts` (4 tests: authGuard unauthenticated redirect to /login, authenticated pass-through, staffGuard 403 block for ADOPTER, and STAFF pass-through)
+   - `src/app/core/services/auth-interceptor.spec.ts` (4 tests: Bearer header attachment on own API, external domain token isolation, 401 logout/redirect, and 403 error alert)
+   - `src/app/core/services/animalService.spec.ts` (5 tests: adoption status update, lifestyle matcher request, multi-page getAllAnimals aggregation, createAnimal defaults, and deleteAnimal)
+   - `src/app/core/services/store-service.spec.ts` (3 tests: cart stock cap enforcement, out-of-stock/deleted item filtering, and ?customerId= checkout with cart reset)
+   - `src/app/core/services/analytics.service.spec.ts` (2 tests: GET /report/adoptions-by-breed and GET /api/audit)
+   - `src/app/features/auth/register/register.spec.ts` (1 test: public registration always submits the ADOPTER role)
+   - `src/app/features/animals/animal-detail/animal-detail.spec.ts` (3 tests: rejects Saturday and Sunday meet-and-greet bookings and allows a future weekday booking)
+
+4. **Build for production:**
+   ```bash
+   npm run build
+   ```
+
 **AI Tools & Engineering Process**
 
 This project was built using an incremental, developer-directed workflow combining Google Gemini and GitHub Copilot (VS Code), governed by project-specific rules committed in AGENTS.md:

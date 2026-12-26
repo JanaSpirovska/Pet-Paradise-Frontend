@@ -197,3 +197,16 @@
   - Cleared the remaining `appointment-calendar.scss` and `store.scss` style budget warnings by removing duplicate `.loading` and unused `.cat-tag` rules and moving `.sr-only` into `src/styles.scss`, bringing `ng build` to **0 errors, 0 warnings** (`499.46 kB`) with all **31 unit tests** passing across 7 suites.
 - **Next steps:**
   - Run a final Incognito end-to-end check on the live Vercel + Render deployment across both `ADOPTER` and `STAFF` accounts on December 26–27 before submitting.
+
+## 2026-12-26 — Final Access, Booking and Documentation Checks
+- **What I worked on:**
+  - Removed public STAFF role selection from registration and made the frontend submit new accounts as `ADOPTER`. The backend now independently forces public registrations to `ADOPTER`.
+  - Blocked Saturday and Sunday meet-and-greet bookings with a clear message, matching the calendar's weekday-only policy.
+  - Added a dismissible app-shell alert for global access-denied messages, so staff-only route denials are visible after redirecting away from login.
+  - Fixed the README setup command formatting and updated its test suite paths and counts.
+  - Verified the deployed STAFF and ADOPTER demo accounts sign in and receive their role-appropriate navigation.
+- **Testing:**
+  - `npm test -- --watch=false`: **36 tests passed across 10 test files**.
+  - `npm run build`: passed with no warnings.
+  - Focused registration, weekend meet-and-greet, and app-shell access-message tests passed.
+  - The backend registration regression test could not be run locally because the installed JDK 25 is incompatible with this backend's current Lombok/compiler setup. The backend fix was pushed and the deployed API was reachable; repeat role-enforcement verification after deployment.
