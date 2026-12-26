@@ -210,3 +210,16 @@
   - `npm run build`: passed with no warnings.
   - Focused registration, weekend meet-and-greet, and app-shell access-message tests passed.
   - The backend registration regression test could not be run locally because the installed JDK 25 is incompatible with this backend's current Lombok/compiler setup. The backend fix was pushed and the deployed API was reachable; repeat role-enforcement verification after deployment.
+  - Quick moves: moving an appointment twice quickly sent two requests at once, so late replies could leave the calendar showing a different slot from the server. Each appointment now sends one move at a time, and only the latest waiting move is kept.
+  - Failed cancellation: restoring the whole old list also undid moves made to other appointments. Now only the cancelled appointment comes back, in the last slot the server confirmed.
+  - Weekends: week view, day navigation, the arrow controls and the default booking date now skip Saturday and Sunday.
+  - Cart: it stayed filled after logout, so the next user could inherit it. It now empties whenever the session changes.
+  - Performance: pages now load only when they are opened, which cut the initial bundle from 500 kB to 307 kB.
+- **Decision:**
+  - Replaced move version numbers with a queue. Versions let the browser ignore old replies, but they cannot control which request the server handles last.
+- **Where AI helped:**
+  - Used Claude Code to review the project. It found these bugs and wrote the fixes and their tests.
+- **Testing after these fixes:**
+  - The new calendar and cart tests failed on the old code and pass on the new code.
+  - `npm test -- --watch=false`: **48 tests passed across 10 test files**.
+  - `npm run build`: passed with no warnings.
