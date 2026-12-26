@@ -210,16 +210,23 @@
   - `npm run build`: passed with no warnings.
   - Focused registration, weekend meet-and-greet, and app-shell access-message tests passed.
   - The backend registration regression test could not be run locally because the installed JDK 25 is incompatible with this backend's current Lombok/compiler setup. The backend fix was pushed and the deployed API was reachable; repeat role-enforcement verification after deployment.
+  - Completed that check later the same day in Swagger: a register request with `"role": "STAFF"` returned `200` and created the account as `ADOPTER`, so the deployed server enforces the rule and not just the form. This is so that only new adopter accounts can be created.
+- **Later the same day: calendar and cart fixes:**
   - Quick moves: moving an appointment twice quickly sent two requests at once, so late replies could leave the calendar showing a different slot from the server. Each appointment now sends one move at a time, and only the latest waiting move is kept.
   - Failed cancellation: restoring the whole old list also undid moves made to other appointments. Now only the cancelled appointment comes back, in the last slot the server confirmed.
   - Weekends: week view, day navigation, the arrow controls and the default booking date now skip Saturday and Sunday.
-  - Cart: it stayed filled after logout, so the next user could inherit it. It now empties whenever the session changes.
-  - Performance: pages now load only when they are opened, which cut the initial bundle from 500 kB to 307 kB.
+  - Cart: it stayed filled after logout, so the next user could inherit it. It now empties whenever the session changes. This matters on a shared computer, because the next person could have ordered someone else's items.
+  - Busy slots: a 90-minute grooming at 9:00 only filled its first slot, so 10:00 looked free. Covered slots are now shaded and show "Busy until 10:30". This helps users see which slots they can't book because a longer appointment is still running.
+  - Past times: the calendar allowed booking or moving an appointment to a time that had already passed. Both are now blocked with a clear message.
+  - Performance: pages now load only when they are opened, which cut the initial bundle from 500 kB to 307 kB. The browser downloads less code on the first visit.
+  - Automation: added a GitHub Actions workflow that runs the tests and production build on every push to `main`. Its first run passed.
+  - Cleanup: fixed uneven indentation, removed an inline style and a duplicate style block, and moved the calendar component test next to its component. I used AI to help me with this part so that my code looks cleaner and nicer.
+  - Updated the DEVLOG and README to reflect the current changes of the project.
 - **Decision:**
   - Replaced move version numbers with a queue. Versions let the browser ignore old replies, but they cannot control which request the server handles last.
 - **Where AI helped:**
-  - Used Claude Code to review the project. It found these bugs and wrote the fixes and their tests.
+  - Used Claude Code to review the project. It found these bugs, wrote the fixes, their tests and the GitHub Actions workflow, and drafted this part of the log.
 - **Testing after these fixes:**
   - The new calendar and cart tests failed on the old code and pass on the new code.
-  - `npm test -- --watch=false`: **48 tests passed across 10 test files**.
+  - `npm test -- --watch=false`: **51 tests passed across 10 test files**.
   - `npm run build`: passed with no warnings.
