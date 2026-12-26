@@ -423,9 +423,50 @@ main {
   pointer-events: none;
   animation: gentleFloat 3.4s ease-in-out infinite;
 
-  svg {
+  img {
     display: block;
     filter: drop-shadow(0 4px 6px rgba(24, 34, 42, 0.12));
+  }
+
+  // The picture is cut off at the card edge, so the pet peeks from behind it
+  &.sitting {
+    top: -112px;
+    width: 170px;
+    height: 113px;
+    overflow: hidden;
+    animation: none;
+
+    img {
+      width: 170px;
+      height: 170px;
+      animation: peek 5s ease-in-out infinite;
+    }
+  }
+}
+
+.auth-card-wrap.with-sitting-pet {
+  margin-top: 7.5rem;
+}
+
+@keyframes peek {
+  0%,
+  10%,
+  90%,
+  100% {
+    transform: translateY(40px);
+  }
+
+  28%,
+  72% {
+    transform: none;
+  }
+
+  44% {
+    transform: rotate(-5deg);
+  }
+
+  58% {
+    transform: rotate(4deg);
   }
 }
 
@@ -600,6 +641,7 @@ main {
 
 @media (prefers-reduced-motion: reduce) {
   .peeking-pet,
+  .peeking-pet.sitting img,
   .paw-loader .paw-dot {
     animation: none;
   }
