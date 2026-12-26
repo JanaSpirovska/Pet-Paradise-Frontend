@@ -14,6 +14,8 @@ A full-stack pet shelter management, lifestyle adoption matching, supply store, 
 
 > **Backend database upgrade:** Before deploying the updated backend to PostgreSQL, run `PetParadise/PetParadise/src/main/resources/db/manual/expand_preferred_species.sql` and `PetParadise/PetParadise/src/main/resources/db/manual/expand_appointment_types.sql` against the database. These scripts remove the old enum check constraints so the new species and `MEET_AND_GREET` appointment type can be stored.
 
+> **Backend settings on Render:** `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME` and `SPRING_DATASOURCE_PASSWORD` connect the database. `JWT_SECRET` signs the login tokens and must be a private value.
+
 ---
 
 ## Demo Accounts
@@ -30,6 +32,7 @@ Use the built-in quick-fill buttons on `/login` or sign in with either seeded ac
 ## Architecture & Key Features
 
 ### 1. Authentication & Role-Based Access Control
+- **Server-side rules:** The backend also enforces roles: staff-only actions and other customers' accounts, orders and appointments return `403 Forbidden`.
 - **JWT Session Management (`AuthService`):** Reactive Angular Signals (`signal`, `computed`) backed by `localStorage` persistence across page refreshes.
 - **HTTP Interceptor (`authInterceptor`):** Restricts `Authorization: Bearer <token>` attachment strictly to requests targeting the backend API origin (`environment.apiUrl`), and handles `401 Unauthorized` (session expiry redirect) and `403 Forbidden` alerts.
 - **Route Guards (`authGuard` & `staffGuard`):** Protects authenticated routes and blocks `ADOPTER` accounts from accessing `/analytics`.
@@ -46,7 +49,7 @@ Use the built-in quick-fill buttons on `/login` or sign in with either seeded ac
 - **Meet-and-Greet Bookings:** Adopters can book a 30-minute, animal-specific appointment from an available pet's profile. Bookings appear on the shared appointment calendar and are checked for time conflicts.
 - **Pet Care History:** Staff can record vaccinations, checkups, treatments, and medications with optional next-due dates. Care records appear on the pet profile, including overdue reminders.
 - **Supply Store & Order Management (`/store`, `/orders`):** Signals-powered shopping cart with stock caps, transactional checkout (`POST /orders?customerId=...` with automatic stock deduction), customer order history (`GET /orders/customer/{id}`), Staff product creation (`POST /products/products`), live stock adjustment (`PUT /products/{id}`), and Staff order shipping (`PUT /orders/{id}/ship`). Product API payloads use `productStatus`; the frontend maps this to its local `status` field.
-- **Staff Analytics & Audit Log (`/analytics`):** Role-restricted operational report showing adoptions by breed (`GET /report/adoptions-by-breed`) and recent audit trail entries (`GET /api/audit`). Both endpoints return paginated responses; the frontend displays entries from the `content` array.
+- **Staff Analytics & Audit Log (`/analytics`):** Role-restricted operational report showing adoptions by breed (`GET /report/adoptions-by-breed`) and recent audit trail entries (`GET /api/audit`). Both endpoints return paginated responses; the frontend displays entries from the `content` array, requesting up to 100 breeds and the newest audit entries first. Adopting a pet saves the adoption record that the report counts.
 
 ---
 
@@ -90,7 +93,7 @@ Use the built-in quick-fill buttons on `/login` or sign in with either seeded ac
 This project was built using an incremental, developer-directed workflow combining Google Gemini, GitHub Copilot (VS Code), and Claude Code, governed by project-specific rules committed in AGENTS.md:
 • Google Gemini: Used for initial Angular workspace architecture, scaffolding standalone components and Angular Signals services (AuthService, CalendarStateService, AnimalService, StoreService, AnalyticsService), debugging Spring Boot ↔ Angular REST API contract mismatches (OrderController query params, PUT /animals/{id} adoption updates, and PUT /orders/{id}/ship), troubleshooting Angular bootstrap/Zone.js configuration (NG0908), and drafting unit test suites (calendar-state.service.spec.ts, auth-interceptor.spec.ts, store-service.spec.ts).
 • GitHub Copilot (VS Code): Used for inline TypeScript/SCSS completions, template refactoring, and repetitive form/table markup inside VS Code.
-• Claude Code: Used on 26 December to review the project, find calendar and cart bugs, and write the fixes, their regression tests, the lazy-loaded routes, the busy-slot display, past-time blocking, and the GitHub Actions workflow. It also drafted the matching README and DEVLOG updates.
+• Claude Code: Used on 26 December to review the project, find calendar and cart bugs, and write the fixes, their regression tests, the lazy-loaded routes, the busy-slot display, past-time blocking, and the GitHub Actions workflow. It also added the animated pets on the sign-in and sign-up pages, fixed the adoption report and audit log order, and wrote the backend access rules and their tests. It drafted the matching README and DEVLOG updates.
 • ChatGPT: Used to generate the pet pictures in public/pets/. Claude Code resized them and connected them to the pet avatar component.
 • Project Instruction File (AGENTS.md): Committed at the repository root to enforce strict TypeScript, Angular Signals state management, role-based access rules (ADOPTER vs. STAFF), exact backend JSON/endpoint contracts, and small incremental commits.
 • Development Log (DEVLOG.md): Chronological log documenting architectural decisions, bugs encountered and resolved, and milestone progress.

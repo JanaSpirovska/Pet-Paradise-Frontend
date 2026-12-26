@@ -15,7 +15,7 @@
   - Handle `401 Unauthorized` by clearing the stored session, setting a *"Session expired"* message, and redirecting to `/login`.
   - Handle `403 Forbidden` by showing a clear *"Access denied"* alert.
 - **Role Permissions:**
-  - `ADOPTER`: views and reschedules only their own appointments (`GET /appointments/my`, `PUT /appointments/{id}`), browses animals/store, and views only their own orders (`GET /orders/my`, `POST /orders`).
+  - `ADOPTER`: views and reschedules only their own appointments (`GET /appointments/my`, `PUT /appointments/{id}`), browses animals/store, and views only their own orders (`GET /orders/customer/{id}`, `POST /orders`). Adopters may adopt an available animal (`PUT /animals/{id}` with status `ADOPTED`).
   - `STAFF`: views and reschedules all appointments (`GET /appointments/appointments`), manages product stock (`PUT /products/{id}`), and views `/analytics` (`GET /report/adoptions-by-breed`, `GET /api/audit`).
 - **Exact Backend Endpoints & JSON Shapes:**
   - Animals: `GET /animals/animals` (paginated `{ content, totalElements, totalPages, number, size }`), `GET /animals/{id}`
@@ -30,11 +30,11 @@
   - Support drag-and-drop rescheduling to a new time slot.
   - Provide a full **keyboard alternative** for moving appointments (arrow keys to shift day/time slot + Enter to confirm, or an accessible reschedule control on each appointment card).
 - **Overlap & Optimistic Rollback Rules:**
-  - Appointment durations: `VET` = 45 minutes, `GROOMING` = 90 minutes.
+  - Appointment durations: `VET` = 45 minutes, `GROOMING` = 90 minutes, `MEET_AND_GREET` = 30 minutes.
   - Show immediate visual overlap feedback while dragging/previewing.
   - Apply moves **optimistically** in Signals state so the UI updates immediately, then send `PUT /appointments/{id}` to the server.
   - If the server rejects the move (`409 Conflict` or network error), **roll back immediately** to the previous time slot and display a clear error banner.
-  - Track per-appointment move versions/sequences so **two quick moves in a row** do not overwrite the latest state with stale responses.
+  - Keep only one move request in flight per appointment and queue the latest one, so **two quick moves in a row** reach the server in order.
 - **Role Enforcement on Calendar:** Adopters can only move their own appointments (`(appointment.customer?.id ?? appointment.customerId) === currentUser.customerId`); Staff can move any appointment.
 
 ## 4. Supporting Screens & Resilience

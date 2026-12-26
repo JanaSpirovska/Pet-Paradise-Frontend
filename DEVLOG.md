@@ -239,3 +239,19 @@
 - **Testing:**
   - `ng test --watch=false`: **53 tests passed across 11 test files**.
   - `ng build`: passed with no warnings.
+
+### 26 December: analytics and access rules
+- **Problem:** I adopted a pet and the analytics did not change. The app only changed the animal's status, while the report counts adoption records that the backend never created.
+- **Fix:** the backend now saves an adoption record. The app now asks for the newest audit log entries first and for up to 100 breeds in the report.
+- **Problem:** the app hid staff buttons, but the backend still accepted most of those requests from any signed-in user.
+- **Fix:** the backend now checks the role and the account owner, and returns 403 otherwise.
+- **Where AI helped:**
+  - Claude Code found the causes, wrote both fixes and their tests, and drafted this entry.
+- **Testing:**
+  - Frontend: `ng test --watch=false`: **53 tests passed across 11 test files**.
+  - Backend: 8 tests passed, run against an in-memory database. To run them on JDK 25, newer Lombok and Mockito versions were used for the test run only.
+- **Known limitation:** the backend still stores passwords as plain text.
+- **Next steps:**
+  - Check on Render that the latest backend version is deployed and that `JWT_SECRET` is set.
+  - On the live site, adopt a pet, place an order, then move and cancel an appointment as an adopter. Then check the analytics as staff.
+  - The Render database expires on 12 January 2027. Keep it available until grades are published.
