@@ -270,3 +270,21 @@
   - After adding the calendar message and its test: **55 tests passed across 11 test files**, and the build passed with no warnings.
   - Against the live server, as an adopter: booked, moved and cancelled a test appointment, and placed order #7. Key presses were simulated.
   - The live server now returns 403 when an adopter requests the customer list, and the analytics count a new adoption.
+
+### 26 December: slow server start
+- **Problem:** the backend took more than two minutes to answer. Render's free plan puts it to sleep after about 15 minutes without visitors, and then it has to start again from zero. This is why it was taking so long to open.
+- **Fix:** I set up UptimeRobot to open the backend every 5 minutes so it doesn't fall asleep. The app and README now say the first request can take up to 3 minutes instead of 30–50 seconds.
+- **Where AI helped:**
+  - Claude Code noticed the slow start, changed the messages, suggested UptimeRobot, drafted this entry and I edited it. I set up UptimeRobot myself, it was quick and easy.
+- **Testing:**
+  - `ng test --watch=false`: **55 tests passed across 11 test files**. `ng build`: passed with no warnings.
+  - After the setup, the backend answered in about 0.3 seconds.
+
+### 26 December: gender on new animals
+- **Problem:** I tried to add a new animal as staff and couldn't choose its gender. And then I realised that the form had no gender field, so every new animal was saved as male. This is a problem as a staff member will have to constantly edit the animal details to change the gender.
+- **Fix:** the form now has a Gender field with Male and Female, like the edit form already had.
+- **Where AI helped:**
+  - I found the bug. Claude Code added the field and its test, drafted this entry and I edited it.
+- **Testing:**
+  - The new test chooses Female in the form and checks that Female is what gets saved.
+  - `ng test --watch=false`: **56 tests passed across 12 test files**. `ng build`: passed with no warnings.
