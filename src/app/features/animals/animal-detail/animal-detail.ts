@@ -152,8 +152,11 @@ export class AnimalDetailComponent implements OnInit {
       this.bannerMessage.set('The shelter is closed on weekends. Choose Monday–Friday.');
       return;
     }
-    if (selectedTime.getHours() < 9 || selectedTime.getHours() > 16) {
-      this.bannerMessage.set('Choose a time between 9:00 and 16:00.');
+    if (
+      selectedTime.getHours() < 9 ||
+      this.calendar.endsAfterClosing(this.meetAndGreetTime, 'MEET_AND_GREET')
+    ) {
+      this.bannerMessage.set('Choose a time between 9:00 and 16:30, so the visit ends before closing.');
       return;
     }
 

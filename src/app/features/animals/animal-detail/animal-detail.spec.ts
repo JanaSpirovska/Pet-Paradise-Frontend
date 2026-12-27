@@ -12,6 +12,7 @@ describe('AnimalDetailComponent meet-and-greet booking', () => {
   let fixture: ComponentFixture<AnimalDetailComponent>;
   let component: AnimalDetailComponent;
   let bookMeetAndGreet: ReturnType<typeof vi.fn>;
+  let endsAfterClosing: ReturnType<typeof vi.fn>;
 
   const animal: Animal = {
     id: 12,
@@ -37,6 +38,8 @@ describe('AnimalDetailComponent meet-and-greet booking', () => {
       })
     );
 
+    endsAfterClosing = vi.fn(() => false);
+
     await TestBed.configureTestingModule({
       imports: [AnimalDetailComponent],
       providers: [
@@ -58,7 +61,7 @@ describe('AnimalDetailComponent meet-and-greet booking', () => {
         },
         {
           provide: CalendarStateService,
-          useValue: { bookMeetAndGreet }
+          useValue: { bookMeetAndGreet, endsAfterClosing }
         }
       ]
     }).compileComponents();
@@ -79,6 +82,17 @@ describe('AnimalDetailComponent meet-and-greet booking', () => {
       expect(component.bannerMessage()).toContain('closed on weekends');
     }
   );
+
+  it('rejects a meet-and-greet that would run past closing time', () => {
+    endsAfterClosing.mockReturnValue(true);
+    component.meetAndGreetTime = '2030-01-07T16:45';
+
+    component.onBookMeetAndGreet(animal);
+
+    expect(endsAfterClosing).toHaveBeenCalledWith('2030-01-07T16:45', 'MEET_AND_GREET');
+    expect(bookMeetAndGreet).not.toHaveBeenCalled();
+    expect(component.bannerMessage()).toContain('before closing');
+  });
 
   it('allows a future weekday meet-and-greet during shelter hours', () => {
     component.meetAndGreetTime = '2030-01-07T10:00';
