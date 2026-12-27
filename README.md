@@ -70,18 +70,19 @@ Use the built-in quick-fill buttons on `/login` or sign in with either seeded ac
    ```bash
    ng test --watch=false
    ```
-   Runs 56 unit tests across 12 test suites (GitHub Actions also runs them, plus the production build, on every push to `main`):
+   Runs 63 unit tests across 13 test suites (GitHub Actions also runs them, plus the production build, on every push to `main`):
    - `src/app/shared/pet-avatar/pet-avatar.spec.ts` (2 tests: picture per species and the adopted badge)
    - `src/app/app.spec.ts` (1 test: displays and dismisses global access messages outside the login page)
    - `src/app/core/services/calendar-state.service.spec.ts` (17 tests: VET 45m / GROOMING 90m / MEET_AND_GREET 30m overlap rules, meet-and-greet booking, 409 Conflict rollback, queued rapid moves, double-failure rollback, first-move-succeeds/second-fails rollback, unauthorized move blocking, booking overlap blocking, and failed cancellations)
-   - `src/app/features/calendar/appointment-calendar/appointment-calendar.spec.ts` (12 tests: client and service names on cards, empty message, keyboard move mode activation on Enter, ArrowDown slot preview + Enter confirm, Escape cancellation, weekend skipping, booking date default, busy slots, and past-time blocking)
+   - `src/app/features/calendar/appointment-calendar/appointment-calendar.spec.ts` (16 tests: client and service names on cards, empty message, keyboard move mode activation on Enter, ArrowDown slot preview + Enter confirm, Escape cancellation, weekend skipping, booking date default, busy slots, past-time blocking, cleared dates, rejected keyboard moves, and switching users)
    - `src/app/core/guards/auth-guard.spec.ts` (4 tests: authGuard unauthenticated redirect to /login, authenticated pass-through, staffGuard 403 block for ADOPTER, and STAFF pass-through)
    - `src/app/core/services/auth-interceptor.spec.ts` (4 tests: Bearer header attachment on own API, external domain token isolation, 401 logout/redirect, and 403 error alert)
    - `src/app/core/services/animalService.spec.ts` (5 tests: adoption status update, lifestyle matcher request, multi-page getAllAnimals aggregation, createAnimal defaults, and deleteAnimal)
    - `src/app/core/services/store-service.spec.ts` (4 tests: cart stock cap enforcement, out-of-stock/deleted item filtering, cart reset on logout, and ?customerId= checkout with cart reset)
    - `src/app/core/services/analytics.service.spec.ts` (2 tests: GET /report/adoptions-by-breed and GET /api/audit)
    - `src/app/features/auth/register/register.spec.ts` (1 test: public registration always submits the ADOPTER role)
-   - `src/app/features/animals/animal-list/animal-list.spec.ts` (1 test: the gender staff choose is saved for a new animal)
+   - `src/app/features/animals/animal-list/animal-list.spec.ts` (1 test: the gender staff choose is saved for a new animal, and a negative age is refused)
+   - `src/app/features/store/store/store.spec.ts` (3 tests: quick stock clicks, a failed stock change, and refusing a negative price)
    - `src/app/features/animals/animal-detail/animal-detail.spec.ts` (3 tests: rejects Saturday and Sunday meet-and-greet bookings and allows a future weekday booking)
 
 4. **Build for production:**
