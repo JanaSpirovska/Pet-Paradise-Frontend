@@ -320,6 +320,27 @@ describe('AppointmentCalendarComponent', () => {
     expect(component.calendar.bannerMessage()).toBe('Please choose a date first.');
   });
 
+  it('15. shows only the rollback message when the server rejects a keyboard move', () => {
+    const component = createOn(new Date(2026, 11, 28, 8));
+    const appt: CalendarAppointment = {
+      id: 110,
+      timeOfAppointment: '2026-12-29T10:00:00',
+      appointmentType: 'VET',
+      customerId: 2
+    };
+    component.calendar.appointments.set([appt]);
+
+    component.startKeyboardMove(appt);
+    component.keyboardTargetSlotIso.set('2026-12-29T11:00:00');
+    component.confirmKeyboardMove();
+    httpMock
+      .expectOne(`${environment.apiUrl}/appointments/110`)
+      .flush({}, { status: 409, statusText: 'Conflict' });
+
+    expect(component.keyboardStatusMessage()).toBeNull();
+    expect(component.calendar.bannerMessage()).toContain('rolled back');
+  });
+
   it('16. does not show the previous user\'s appointments when loading fails', () => {
     const component = createOn(new Date(2026, 11, 28, 8));
     component.calendar.appointments.set([

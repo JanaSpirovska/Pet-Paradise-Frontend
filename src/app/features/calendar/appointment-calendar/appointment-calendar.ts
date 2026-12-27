@@ -339,11 +339,10 @@ export class AppointmentCalendarComponent implements OnInit {
 
     this.keyboardAppt.set(null);
     this.keyboardTargetSlotIso.set(null);
+    // The calendar banner announces the result once the server has answered
+    this.keyboardStatusMessage.set(null);
     this.ensureDayVisible(targetIso.slice(0, 10));
     this.calendar.moveAppointmentOptimistic(appt.id, targetIso, this.canEditAppointment(appt));
-    this.keyboardStatusMessage.set(
-      `Moved ${this.typeLabels[appt.appointmentType]} appointment to ${this.formatSlotLabel(targetIso)}.`
-    );
     this.focusAppointmentCard(appt.id);
   }
 
@@ -365,6 +364,7 @@ export class AppointmentCalendarComponent implements OnInit {
       return;
     }
 
+    this.keyboardStatusMessage.set(null);
     this.ensureDayVisible(nextIso.slice(0, 10));
     this.calendar.moveAppointmentOptimistic(appt.id, nextIso, this.canEditAppointment(appt));
     this.focusAppointmentCard(appt.id);
