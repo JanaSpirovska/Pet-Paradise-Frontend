@@ -3,6 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { EMPTY, Observable, Subject, catchError, concatMap, tap } from 'rxjs';
 import { StoreService } from '../../../core/services/storeService';
 import { AuthService } from '../../../core/services/authService';
 import { Product, ProductCategory } from '../../../core/models/pet-paradise.models';
@@ -48,6 +49,15 @@ export class StoreComponent implements OnInit {
   readonly errorMessage = signal<string | null>(null);
   readonly bannerMessage = signal<string | null>(null);
 
+  // One stock change is saved at a time, so quick clicks add up instead of overwriting each other
+  private readonly stockChanges = new Subject<{ productId: number; delta: number }>();
+
+  constructor() {
+    this.stockChanges
+      .pipe(concatMap(({ productId, delta }) => this.saveStockChange(productId, delta)))
+      .subscribe();
+  }
+
   formatCategory(cat: ProductCategory): string {
     return cat.replace('_', ' ');
   }
@@ -73,18 +83,26 @@ export class StoreComponent implements OnInit {
   }
 
   onAdjustStock(product: Product, delta: number): void {
-    const nextQty = Math.max(0, product.quantity + delta);
-    this.store.updateProductStock(product, nextQty).subscribe({
-      next: (updated) => {
+    this.stockChanges.next({ productId: product.id, delta });
+  }
+
+  private saveStockChange(productId: number, delta: number): Observable<Product> {
+    // Read here, not on click, so it includes the changes saved just before this one
+    const product = this.products().find((p) => p.id === productId);
+    if (!product || product.quantity + delta < 0) return EMPTY;
+
+    return this.store.updateProductStock(product, product.quantity + delta).pipe(
+      tap((updated) => {
         this.products.update((list) =>
           list.map((p) => (p.id === updated.id ? updated : p))
         );
         this.bannerMessage.set(`Updated ${updated.name} stock to ${updated.quantity}.`);
-      },
-      error: () => {
+      }),
+      catchError(() => {
         this.bannerMessage.set(`Failed to update stock for ${product.name}.`);
-      }
-    });
+        return EMPTY;
+      })
+    );
   }
 
   onCheckout(): void {
