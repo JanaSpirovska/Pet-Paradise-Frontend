@@ -292,4 +292,26 @@ describe('AppointmentCalendarComponent', () => {
     component.calendar.errorMessage.set('Could not load');
     expect(text()).not.toContain('You have no appointments');
   });
+
+  it('16. does not show the previous user\'s appointments when loading fails', () => {
+    const component = createOn(new Date(2026, 11, 28, 8));
+    component.calendar.appointments.set([
+      { id: 111, timeOfAppointment: '2026-12-29T10:00:00', appointmentType: 'VET', customerId: 2 }
+    ]);
+
+    authService.logout();
+    authService.login('ana@example.com', 'ana123').subscribe();
+    httpMock.expectOne(`${environment.apiUrl}/api/auth/login`).flush({
+      token: 'other-token',
+      role: 'ADOPTER',
+      customerId: 3,
+      name: 'Ana'
+    });
+    component.calendar.loadAppointments(false);
+    httpMock
+      .expectOne(`${environment.apiUrl}/appointments/my`)
+      .flush({}, { status: 500, statusText: 'Server Error' });
+
+    expect(component.calendar.appointments()).toEqual([]);
+  });
 });

@@ -1,7 +1,8 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, inject, linkedSignal, signal } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import { AuthService, AuthSession } from './authService';
 
 export type AppointmentType = 'VET' | 'GROOMING' | 'MEET_AND_GREET';
 
@@ -27,12 +28,20 @@ interface PendingMove {
 })
 export class CalendarStateService {
   private http = inject(HttpClient);
+  private auth = inject(AuthService);
   private readonly baseUrl = environment.apiUrl;
 
-  readonly appointments = signal<CalendarAppointment[]>([]);
+  // Both reset whenever the session changes, so nothing carries over to another user
+  readonly appointments = linkedSignal<AuthSession | null, CalendarAppointment[]>({
+    source: this.auth.session,
+    computation: () => []
+  });
+  readonly bannerMessage = linkedSignal<AuthSession | null, string | null>({
+    source: this.auth.session,
+    computation: () => null
+  });
   readonly isLoading = signal<boolean>(false);
   readonly errorMessage = signal<string | null>(null);
-  readonly bannerMessage = signal<string | null>(null);
 
   // One entry per appointment with a PUT in flight, so its moves reach the server one at a time
   private readonly pendingMoves = new Map<number, PendingMove>();
