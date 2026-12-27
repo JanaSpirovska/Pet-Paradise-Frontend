@@ -8,7 +8,7 @@ import { Animal } from '../../../core/models/pet-paradise.models';
 import { AnimalListComponent } from './animal-list';
 
 describe('AnimalListComponent', () => {
-  it('saves the gender that staff choose for a new animal', async () => {
+  it('saves the chosen gender and refuses a negative age for a new animal', async () => {
     // Copied because the form clears its fields after saving
     const saved: Partial<Animal>[] = [];
     const createAnimal = (pet: Partial<Animal>) => {
@@ -38,6 +38,15 @@ describe('AnimalListComponent', () => {
     fill('#pet-name', 'Luna', 'input');
     fill('#pet-breed', 'Siamese', 'input');
     fill('#pet-gender', 'FEMALE', 'change');
+
+    const saveButton = page.querySelector<HTMLButtonElement>('.staff-form button[type="submit"]')!;
+    fill('#pet-age', '-3', 'input');
+    fixture.detectChanges();
+    expect(saveButton.disabled).toBe(true);
+    fill('#pet-age', '2', 'input');
+    fixture.detectChanges();
+    expect(saveButton.disabled).toBe(false);
+
     page.querySelector('.staff-form')!.dispatchEvent(new Event('submit'));
 
     expect(saved).toEqual([expect.objectContaining({ animalName: 'Luna', gender: 'FEMALE' })]);

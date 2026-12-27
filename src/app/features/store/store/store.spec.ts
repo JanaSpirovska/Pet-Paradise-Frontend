@@ -68,4 +68,25 @@ describe('StoreComponent staff controls', () => {
 
     expect(fixture.componentInstance.products()[0].quantity).toBe(6);
   });
+
+  it('does not let staff save a product with a negative price', async () => {
+    fixture.componentInstance.showAddProduct.set(true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const fill = (selector: string, value: string): void => {
+      const field = page.querySelector<HTMLInputElement>(selector)!;
+      field.value = value;
+      field.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+    };
+    const saveButton = page.querySelector<HTMLButtonElement>('.add-product-form button[type="submit"]')!;
+
+    fill('#prod-name', 'Rope');
+    fill('#prod-desc', 'Strong');
+    fill('#prod-price', '-5');
+    expect(saveButton.disabled).toBe(true);
+
+    fill('#prod-price', '5');
+    expect(saveButton.disabled).toBe(false);
+  });
 });

@@ -92,7 +92,7 @@
     @if (showAddModal()) {
       <section class="modal-card" aria-label="Add New Shelter Animal">
         <h2>Register New Pet</h2>
-        <form (ngSubmit)="onCreatePet()" class="staff-form">
+        <form (ngSubmit)="onCreatePet()" class="staff-form" #petForm="ngForm">
           <div>
             <label for="pet-name">Pet Name</label>
             <input id="pet-name" name="animalName" required [(ngModel)]="newPet.animalName" />
@@ -111,7 +111,7 @@
           </div>
           <div>
             <label for="pet-age">Age (Years)</label>
-            <input id="pet-age" name="age" type="number" min="0" [(ngModel)]="newPet.age" />
+            <input id="pet-age" name="age" type="number" min="0" required [(ngModel)]="newPet.age" />
           </div>
           <div>
             <label for="pet-gender">Gender</label>
@@ -138,7 +138,10 @@
               Requires yard
             </label>
           </div>
-          <button type="submit" class="btn-adopt">Save Pet</button>
+          @if (petForm.invalid) {
+            <p class="subtitle">Enter a name, a breed and an age of 0 or more.</p>
+          }
+          <button type="submit" class="btn-adopt" [disabled]="petForm.invalid">Save Pet</button>
         </form>
       </section>
     }
@@ -184,7 +187,7 @@
           </div>
 
           @if (editingAnimalId() === animal.id) {
-            <form (ngSubmit)="onUpdateAnimal(animal)" class="staff-form animal-edit-form">
+            <form (ngSubmit)="onUpdateAnimal(animal)" class="staff-form animal-edit-form" #editForm="ngForm">
               <div>
                 <label [for]="'edit-name-' + animal.id">Pet Name</label>
                 <input [id]="'edit-name-' + animal.id" name="animalName" required [(ngModel)]="editPet.animalName" />
@@ -238,8 +241,11 @@
                   Cuddly
                 </label>
               </div>
+              @if (editForm.invalid) {
+                <p class="subtitle">Enter a name, a breed and an age of 0 or more.</p>
+              }
               <div class="edit-actions">
-                <button type="submit" class="btn-adopt" [disabled]="savingAnimalId() === animal.id">
+                <button type="submit" class="btn-adopt" [disabled]="editForm.invalid || savingAnimalId() === animal.id">
                   {{ savingAnimalId() === animal.id ? 'Saving...' : 'Save Changes' }}
                 </button>
                 <button type="button" class="btn-outline" [disabled]="savingAnimalId() === animal.id" (click)="cancelEditing()">

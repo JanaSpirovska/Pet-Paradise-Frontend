@@ -18,7 +18,7 @@
     @if (showAddProduct()) {
       <section class="cart-panel add-product-panel" aria-label="Add New Store Product">
         <h2>Add Supply Product</h2>
-        <form class="add-product-form" (ngSubmit)="onCreateProduct()">
+        <form class="add-product-form" (ngSubmit)="onCreateProduct()" #productForm="ngForm">
           <div>
             <label for="prod-name">Product Name</label>
             <input id="prod-name" name="name" required [(ngModel)]="newProduct.name" />
@@ -40,13 +40,16 @@
           </div>
           <div>
             <label for="prod-price">Price ($)</label>
-            <input id="prod-price" name="price" type="number" step="0.01" min="0.5" [(ngModel)]="newProduct.price" />
+            <input id="prod-price" name="price" type="number" step="0.01" min="0.5" required [(ngModel)]="newProduct.price" />
           </div>
           <div>
             <label for="prod-qty">Initial Stock</label>
-            <input id="prod-qty" name="quantity" type="number" min="0" [(ngModel)]="newProduct.quantity" />
+            <input id="prod-qty" name="quantity" type="number" min="0" required [(ngModel)]="newProduct.quantity" />
           </div>
-          <button type="submit" class="btn-checkout">Save Product</button>
+          @if (productForm.invalid) {
+            <p class="subtitle">Fill in every field. Price must be at least $0.50 and stock 0 or more.</p>
+          }
+          <button type="submit" class="btn-checkout" [disabled]="productForm.invalid">Save Product</button>
         </form>
       </section>
     }
