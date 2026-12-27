@@ -293,6 +293,33 @@ describe('AppointmentCalendarComponent', () => {
     expect(text()).not.toContain('You have no appointments');
   });
 
+  it('13. keeps the last valid week when the start date is cleared', async () => {
+    const fixture = TestBed.createComponent(AppointmentCalendarComponent);
+    fixture.componentInstance.anchorDate.set('2027-01-04');
+    fixture.detectChanges();
+    httpMock.expectOne(`${environment.apiUrl}/appointments/my`).flush([]);
+    await fixture.whenStable();
+
+    const input = (fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>('#anchor-date')!;
+    input.value = '';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(fixture.componentInstance.visibleDays()[0]).toBe('2027-01-04');
+
+    input.dispatchEvent(new Event('blur'));
+    expect(input.value).toBe('2027-01-04');
+  });
+
+  it('14. asks for a date instead of sending a booking without one', () => {
+    const component = createOn(new Date(2026, 11, 28, 8));
+    component.newDate = '';
+
+    component.onBookAppointment();
+
+    httpMock.expectNone(`${environment.apiUrl}/appointments/appointments`);
+    expect(component.calendar.bannerMessage()).toBe('Please choose a date first.');
+  });
+
   it('16. does not show the previous user\'s appointments when loading fails', () => {
     const component = createOn(new Date(2026, 11, 28, 8));
     component.calendar.appointments.set([

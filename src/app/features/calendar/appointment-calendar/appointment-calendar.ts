@@ -80,6 +80,11 @@ export class AppointmentCalendarComponent implements OnInit {
     this.calendar.loadAppointments(this.auth.isStaff());
   }
 
+  // A cleared date input sends an empty value, so the last valid date stays in use
+  onAnchorDateChange(date: string): void {
+    if (date) this.anchorDate.set(date);
+  }
+
   jumpToToday(): void {
     const nextBizDay = this.nextWorkday(new Date());
     this.anchorDate.set(nextBizDay);
@@ -378,6 +383,10 @@ export class AppointmentCalendarComponent implements OnInit {
   onBookAppointment(): void {
     const customerId = this.auth.customerId();
     if (!customerId) return;
+    if (!this.newDate) {
+      this.calendar.bannerMessage.set('Please choose a date first.');
+      return;
+    }
     const slotIso = this.buildSlotIso(this.newDate, Number(this.newHour));
     const closedReason = this.closedSlotReason(slotIso);
     if (closedReason) {

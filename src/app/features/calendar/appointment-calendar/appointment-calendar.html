@@ -12,10 +12,12 @@
     <div class="controls">
       <label for="anchor-date">Start Date</label>
       <input
+        #anchorInput
         id="anchor-date"
         type="date"
         [ngModel]="anchorDate()"
-        (ngModelChange)="anchorDate.set($event)"
+        (ngModelChange)="onAnchorDateChange($event)"
+        (blur)="anchorInput.value = anchorDate()"
       />
       <button type="button" class="btn-outline" (click)="shiftRange(viewMode() === 'week' ? -7 : -1)">
         ‹ Prev
