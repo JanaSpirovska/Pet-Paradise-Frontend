@@ -358,8 +358,9 @@
   - On the live backend, both demo accounts could sign in, and the animals, products, orders, appointments and audit log loaded with the same data as before.
 
 ### 27 December: Restored low stock indicator
-- **Problem:** after checking the commit history for the 5 separate store/order/analytics commits (`81c75c1` store category filter, `77b263c` cart quantity steppers, `747fd3f` expandable order items, and `c0a1738` analytics KPI cards and CSS bar chart), the low stock indicator (`Only X left!` badge when `0 < quantity <= 3`) was missing from `store.html` and `styles.scss`.
+- **Problem:** after checking the commit history for the 5 separate store/order/analytics commits (`81c75c1` store category filter, `77b263c` cart quantity steppers, `747fd3f` expandable order items, and `c0a1738` analytics KPI cards and CSS bar chart), the low stock indicator (`Only X left!` badge when `0 < quantity <= 3`) was missing from `store.html` and `styles.scss`. So it was added using AntiGravity.
 - **Fix:** restored the `.low-stock-pill` badge in `src/app/features/store/store/store.html` and its CSS in `src/styles.scss` as its own commit so the store UI matches the devlog and shows low-stock warnings clearly.
 - **Testing:**
   - `npm run build`: passed with **0 errors, 0 warnings** (`309.66 kB` initial bundle).
   - `npm test -- --watch=false`: **68 tests passed across 15 test files**.
+
