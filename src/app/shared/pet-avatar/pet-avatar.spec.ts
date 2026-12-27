@@ -15,9 +15,9 @@ describe('PetAvatarComponent', () => {
     expect(render('GUINEA_PIG', false).querySelector('img')!.getAttribute('src')).toBe('pets/guinea-pig.webp');
   });
 
-  it('keeps the same picture and adds the adopted badge for an adopted pet', () => {
-    const element = render('DOG', true);
-    expect(element.querySelector('img')!.getAttribute('src')).toBe('pets/dog.webp');
+  it('shows the happy picture and the adopted badge for an adopted pet', () => {
+    const element = render('GUINEA_PIG', true);
+    expect(element.querySelector('img')!.getAttribute('src')).toBe('pets/guinea-pig-adopted.webp');
     expect(element.querySelector('.pet-avatar')!.classList).toContain('adopted');
   });
 });

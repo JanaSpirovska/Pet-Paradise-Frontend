@@ -24,5 +24,9 @@ export class PetAvatarComponent {
   readonly adopted = input<boolean>(false);
   readonly size = input<'md' | 'lg'>('md');
 
-  readonly picture = computed(() => `pets/${this.species().toLowerCase().replace('_', '-')}.webp`);
+  // Every species has a second picture with a happy face for adopted pets
+  readonly picture = computed(() => {
+    const name = this.species().toLowerCase().replace('_', '-');
+    return `pets/${name}${this.adopted() ? '-adopted' : ''}.webp`;
+  });
 }
