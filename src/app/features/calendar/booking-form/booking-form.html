@@ -1,0 +1,27 @@
+<section class="book-bar" aria-label="Book New Appointment">
+  <div class="field">
+    <label for="book-date">Date</label>
+    <input id="book-date" type="date" [(ngModel)]="date" />
+  </div>
+
+  <div class="field">
+    <label for="book-hour">Time</label>
+    <select id="book-hour" [(ngModel)]="hour">
+      @for (h of hours; track h) {
+        <option [value]="h">{{ h }}:00</option>
+      }
+    </select>
+  </div>
+
+  <div class="field">
+    <label for="book-type">Service</label>
+    <select id="book-type" [(ngModel)]="type">
+      <option value="VET">Vet Checkup (45 min)</option>
+      <option value="GROOMING">Grooming (90 min)</option>
+    </select>
+  </div>
+
+  <button type="button" class="btn-primary" (click)="onBook()">
+    Book Appointment
+  </button>
+</section>

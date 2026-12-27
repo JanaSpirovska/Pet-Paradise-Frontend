@@ -8,6 +8,12 @@ export const CLOSING_HOUR = 17;
 
 export type AppointmentType = 'VET' | 'GROOMING' | 'MEET_AND_GREET';
 
+export const APPOINTMENT_LABELS: Record<AppointmentType, string> = {
+  VET: 'Vet Checkup',
+  GROOMING: 'Grooming',
+  MEET_AND_GREET: 'Meet & Greet'
+};
+
 export interface CalendarAppointment {
   id: number;
   timeOfAppointment: string; // e.g. '2026-12-15T10:00:00'
@@ -66,6 +72,22 @@ export class CalendarStateService {
     const closing = new Date(start);
     closing.setHours(CLOSING_HOUR, 0, 0, 0);
     return start.getTime() + this.getDurationMinutes(type) * 60_000 > closing.getTime();
+  }
+
+  // Why this service can never use a slot, whatever else is booked; null when it is open
+  closedSlotReason(slotIso: string, type: AppointmentType): string | null {
+    const start = new Date(slotIso);
+    if (start.getDay() === 0 || start.getDay() === 6) {
+      return 'Shelter is closed on weekends. Please choose Monday–Friday.';
+    }
+    if (start.getTime() <= Date.now()) {
+      return 'That time has already passed. Please choose a future slot.';
+    }
+    if (this.endsAfterClosing(slotIso, type)) {
+      const minutes = this.getDurationMinutes(type);
+      return `${APPOINTMENT_LABELS[type]} takes ${minutes} minutes and would run past closing time (${CLOSING_HOUR}:00). Please choose an earlier slot.`;
+    }
+    return null;
   }
 
   loadAppointments(isStaff: boolean): void {

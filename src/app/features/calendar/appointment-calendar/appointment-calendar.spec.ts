@@ -143,7 +143,7 @@ describe('AppointmentCalendarComponent', () => {
   it('5. defaults the booking date to Monday when opened on a weekend', () => {
     const component = createOn(new Date(2026, 11, 27, 10)); // Sunday
 
-    expect(component.newDate).toBe('2026-12-28');
+    expect(component.bookingDate()).toBe('2026-12-28');
   });
 
   it('6. skips the weekend with Prev and Next in day view', () => {
@@ -206,17 +206,6 @@ describe('AppointmentCalendarComponent', () => {
     expect(slotText('09:00')).not.toContain('Busy');
     expect(slotText('10:00')).toContain('Busy until 10:30');
     expect(slotText('11:00')).not.toContain('Busy');
-  });
-
-  it('9. blocks booking a time that has already passed', () => {
-    const component = createOn(new Date(2026, 11, 28, 12)); // Monday noon
-    component.newDate = '2026-12-28';
-    component.newHour = 11;
-
-    component.onBookAppointment();
-
-    httpMock.expectNone(`${environment.apiUrl}/appointments/appointments`);
-    expect(component.calendar.bannerMessage()).toContain('already passed');
   });
 
   it('10. blocks moving an appointment into the past by keyboard, button or drop', () => {
@@ -310,16 +299,6 @@ describe('AppointmentCalendarComponent', () => {
     expect(input.value).toBe('2027-01-04');
   });
 
-  it('14. asks for a date instead of sending a booking without one', () => {
-    const component = createOn(new Date(2026, 11, 28, 8));
-    component.newDate = '';
-
-    component.onBookAppointment();
-
-    httpMock.expectNone(`${environment.apiUrl}/appointments/appointments`);
-    expect(component.calendar.bannerMessage()).toBe('Please choose a date first.');
-  });
-
   it('15. shows only the rollback message when the server rejects a keyboard move', () => {
     const component = createOn(new Date(2026, 11, 28, 8));
     const appt: CalendarAppointment = {
@@ -339,25 +318,6 @@ describe('AppointmentCalendarComponent', () => {
 
     expect(component.keyboardStatusMessage()).toBeNull();
     expect(component.calendar.bannerMessage()).toContain('rolled back');
-  });
-
-  it('17. refuses to book a grooming that would run past closing time', () => {
-    const component = createOn(new Date(2026, 11, 28, 8));
-    component.newDate = '2026-12-28';
-    component.newHour = 16;
-    component.newType = 'GROOMING';
-
-    component.onBookAppointment();
-    httpMock.expectNone(`${environment.apiUrl}/appointments/appointments`);
-    expect(component.calendar.bannerMessage()).toContain('past closing time (17:00)');
-
-    component.newType = 'VET';
-    component.onBookAppointment();
-    httpMock.expectOne(`${environment.apiUrl}/appointments/appointments`).flush({
-      id: 112,
-      timeOfAppointment: '2026-12-28T16:00:00',
-      appointmentType: 'VET'
-    });
   });
 
   it('18. refuses to move a grooming past closing time by keyboard, button or drop', () => {

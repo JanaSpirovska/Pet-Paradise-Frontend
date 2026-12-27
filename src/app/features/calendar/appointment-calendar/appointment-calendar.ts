@@ -12,17 +12,19 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../../core/services/authService';
 import {
+  APPOINTMENT_LABELS,
   AppointmentType,
-  CLOSING_HOUR,
   CalendarAppointment,
   CalendarStateService
 } from '../../../core/services/calendar-state.service';
 import { PawLoaderComponent } from '../../../shared/paw-loader/paw-loader';
+import { BookingFormComponent } from '../booking-form/booking-form';
+import { SLOT_HOURS, buildSlotIso, formatDate, nextWorkday, skipWeekend } from '../calendar-dates';
 
 @Component({
   selector: 'app-appointment-calendar',
   standalone: true,
-  imports: [CommonModule, FormsModule, PawLoaderComponent],
+  imports: [CommonModule, FormsModule, PawLoaderComponent, BookingFormComponent],
   templateUrl: './appointment-calendar.html',
   styleUrl: './appointment-calendar.scss'
 })
@@ -34,7 +36,7 @@ export class AppointmentCalendarComponent implements OnInit {
   readonly calendar = inject(CalendarStateService);
 
   readonly viewMode = signal<'week' | 'day'>('week');
-  readonly anchorDate = signal<string>(this.nextWorkday(new Date()));
+  readonly anchorDate = signal<string>(nextWorkday(new Date()));
   readonly draggedAppt = signal<CalendarAppointment | null>(null);
   readonly hoverSlotIso = signal<string | null>(null);
 
@@ -43,26 +45,20 @@ export class AppointmentCalendarComponent implements OnInit {
   readonly keyboardTargetSlotIso = signal<string | null>(null);
   readonly keyboardStatusMessage = signal<string | null>(null);
 
-  // Quick booking form state
-  newDate = this.nextWorkday(new Date());
-  newHour = 11;
-  newType: AppointmentType = 'VET';
-  readonly typeLabels: Record<AppointmentType, string> = {
-    VET: 'Vet Checkup',
-    GROOMING: 'Grooming',
-    MEET_AND_GREET: 'Meet & Greet'
-  };
-  readonly hours = Array.from({ length: 8 }, (_, index) => index + 9);
+  readonly bookingDate = signal<string>(nextWorkday(new Date()));
+  readonly typeLabels = APPOINTMENT_LABELS;
+  readonly hours = SLOT_HOURS;
+  readonly buildSlotIso = buildSlotIso;
 
   readonly visibleDays = computed<string[]>(() => {
     const base = new Date(this.anchorDate() + 'T00:00:00');
     if (this.viewMode() === 'day') {
-      return [this.formatDate(base)];
+      return [formatDate(base)];
     }
     // Five workdays starting at anchorDate, skipping the weekend
     return Array.from({ length: 5 }, () => {
-      this.skipWeekend(base, 1);
-      const day = this.formatDate(base);
+      skipWeekend(base, 1);
+      const day = formatDate(base);
       base.setDate(base.getDate() + 1);
       return day;
     });
@@ -87,49 +83,16 @@ export class AppointmentCalendarComponent implements OnInit {
   }
 
   jumpToToday(): void {
-    const nextBizDay = this.nextWorkday(new Date());
+    const nextBizDay = nextWorkday(new Date());
     this.anchorDate.set(nextBizDay);
-    this.newDate = nextBizDay;
+    this.bookingDate.set(nextBizDay);
   }
 
   shiftRange(days: number): void {
     const current = new Date(this.visibleDays()[0] + 'T00:00:00');
     current.setDate(current.getDate() + days);
-    this.skipWeekend(current, days < 0 ? -1 : 1);
-    this.anchorDate.set(this.formatDate(current));
-  }
-
-  private nextWorkday(d: Date): string {
-    const copy = new Date(d);
-    this.skipWeekend(copy, 1);
-    return this.formatDate(copy);
-  }
-
-  // Moves a weekend date to the nearest workday in the given direction
-  private skipWeekend(date: Date, step: 1 | -1): void {
-    while (date.getDay() === 0 || date.getDay() === 6) {
-      date.setDate(date.getDate() + step);
-    }
-  }
-
-  private isWeekend(dateStr: string): boolean {
-    const day = new Date(dateStr.slice(0, 10) + 'T00:00:00').getDay();
-    return day === 0 || day === 6; // 0 = Sunday, 6 = Saturday
-  }
-
-  // Why this service can never use a slot, whatever else is booked; null when it is open
-  private closedSlotReason(slotIso: string, type: AppointmentType): string | null {
-    if (this.isWeekend(slotIso)) {
-      return 'Shelter is closed on weekends. Please choose Monday–Friday.';
-    }
-    if (new Date(slotIso).getTime() <= Date.now()) {
-      return 'That time has already passed. Please choose a future slot.';
-    }
-    if (this.calendar.endsAfterClosing(slotIso, type)) {
-      const minutes = this.calendar.getDurationMinutes(type);
-      return `${this.typeLabels[type]} takes ${minutes} minutes and would run past closing time (${CLOSING_HOUR}:00). Please choose an earlier slot.`;
-    }
-    return null;
+    skipWeekend(current, days < 0 ? -1 : 1);
+    this.anchorDate.set(formatDate(current));
   }
 
   canEditAppointment(appt: CalendarAppointment): boolean {
@@ -143,11 +106,6 @@ export class AppointmentCalendarComponent implements OnInit {
     // A newly booked appointment comes back without the customer's name
     if (ownerId !== undefined && ownerId === this.auth.customerId()) return this.auth.userName() ?? 'You';
     return `Client #${ownerId ?? 'N/A'}`;
-  }
-
-  buildSlotIso(day: string, hour: number): string {
-    const padded = hour.toString().padStart(2, '0');
-    return `${day}T${padded}:00:00`;
   }
 
   appointmentsInSlot(day: string, hour: number): CalendarAppointment[] {
@@ -201,7 +159,7 @@ export class AppointmentCalendarComponent implements OnInit {
     const appt = this.draggedAppt();
     this.draggedAppt.set(null);
     if (!appt) return;
-    const closedReason = this.closedSlotReason(targetSlotIso, appt.appointmentType);
+    const closedReason = this.calendar.closedSlotReason(targetSlotIso, appt.appointmentType);
     if (closedReason) {
       this.calendar.bannerMessage.set(closedReason);
       return;
@@ -233,7 +191,7 @@ export class AppointmentCalendarComponent implements OnInit {
 
   private isSlotBlocked(slotIso: string, appt: CalendarAppointment): boolean {
     return (
-      this.closedSlotReason(slotIso, appt.appointmentType) !== null ||
+      this.calendar.closedSlotReason(slotIso, appt.appointmentType) !== null ||
       this.calendar.hasOverlap(slotIso, appt.appointmentType, appt.id)
     );
   }
@@ -329,7 +287,7 @@ export class AppointmentCalendarComponent implements OnInit {
       return;
     }
 
-    const closedReason = this.closedSlotReason(targetIso, appt.appointmentType);
+    const closedReason = this.calendar.closedSlotReason(targetIso, appt.appointmentType);
     if (closedReason) {
       this.keyboardStatusMessage.set(`${closedReason} Press Escape to cancel.`);
       return;
@@ -363,7 +321,7 @@ export class AppointmentCalendarComponent implements OnInit {
       this.keyboardStatusMessage.set('Appointments must start between 9:00 and 16:00.');
       return;
     }
-    const closedReason = this.closedSlotReason(nextIso, appt.appointmentType);
+    const closedReason = this.calendar.closedSlotReason(nextIso, appt.appointmentType);
     if (closedReason) {
       this.keyboardStatusMessage.set(closedReason);
       return;
@@ -383,22 +341,6 @@ export class AppointmentCalendarComponent implements OnInit {
       }
       this.calendar.deleteAppointmentOptimistic(appt.id, this.canEditAppointment(appt));
     }
-  }
-
-  onBookAppointment(): void {
-    const customerId = this.auth.customerId();
-    if (!customerId) return;
-    if (!this.newDate) {
-      this.calendar.bannerMessage.set('Please choose a date first.');
-      return;
-    }
-    const slotIso = this.buildSlotIso(this.newDate, Number(this.newHour));
-    const closedReason = this.closedSlotReason(slotIso, this.newType);
-    if (closedReason) {
-      this.calendar.bannerMessage.set(closedReason);
-      return;
-    }
-    this.calendar.createAppointment(slotIso, this.newType, customerId);
   }
 
   formatSlotLabel(slotIso: string): string {
@@ -421,7 +363,7 @@ export class AppointmentCalendarComponent implements OnInit {
 
     this.ensureDayVisible(nextIso.slice(0, 10));
     this.keyboardTargetSlotIso.set(nextIso);
-    const closedReason = this.closedSlotReason(nextIso, appt.appointmentType);
+    const closedReason = this.calendar.closedSlotReason(nextIso, appt.appointmentType);
     if (closedReason) {
       this.keyboardStatusMessage.set(`Target ${this.formatSlotLabel(nextIso)} — ${closedReason}`);
       return;
@@ -438,19 +380,19 @@ export class AppointmentCalendarComponent implements OnInit {
     const current = new Date(baseIso);
     if (dayDelta !== 0) {
       current.setDate(current.getDate() + dayDelta);
-      this.skipWeekend(current, dayDelta < 0 ? -1 : 1);
+      skipWeekend(current, dayDelta < 0 ? -1 : 1);
     }
     current.setHours(current.getHours() + hourDelta);
 
     const nextHour = current.getHours();
     if (nextHour < 9 || nextHour > 16) return null;
 
-    return this.buildSlotIso(this.formatDate(current), nextHour);
+    return buildSlotIso(formatDate(current), nextHour);
   }
 
   private normalizeSlotIso(iso: string): string {
     const d = new Date(iso);
-    return this.buildSlotIso(this.formatDate(d), d.getHours());
+    return buildSlotIso(formatDate(d), d.getHours());
   }
 
   private ensureDayVisible(targetDay: string): void {
@@ -469,9 +411,9 @@ export class AppointmentCalendarComponent implements OnInit {
       const start = new Date(targetDay + 'T00:00:00');
       for (let i = 0; i < 4; i++) {
         start.setDate(start.getDate() - 1);
-        this.skipWeekend(start, -1);
+        skipWeekend(start, -1);
       }
-      this.anchorDate.set(this.formatDate(start));
+      this.anchorDate.set(formatDate(start));
     }
   }
 
@@ -485,12 +427,5 @@ export class AppointmentCalendarComponent implements OnInit {
       },
       { injector: this.injector }
     );
-  }
-
-  private formatDate(d: Date): string {
-    const y = d.getFullYear();
-    const m = (d.getMonth() + 1).toString().padStart(2, '0');
-    const day = d.getDate().toString().padStart(2, '0');
-    return `${y}-${m}-${day}`;
   }
 }

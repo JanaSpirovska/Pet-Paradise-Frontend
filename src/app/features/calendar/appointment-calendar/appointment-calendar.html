@@ -65,33 +65,7 @@
     }
   </div>
 
-  <section class="book-bar" aria-label="Book New Appointment">
-    <div class="field">
-      <label for="book-date">Date</label>
-      <input id="book-date" type="date" [(ngModel)]="newDate" />
-    </div>
-
-    <div class="field">
-      <label for="book-hour">Time</label>
-      <select id="book-hour" [(ngModel)]="newHour">
-        @for (h of hours; track h) {
-          <option [value]="h">{{ h }}:00</option>
-        }
-      </select>
-    </div>
-
-    <div class="field">
-      <label for="book-type">Service</label>
-      <select id="book-type" [(ngModel)]="newType">
-        <option value="VET">Vet Checkup (45 min)</option>
-        <option value="GROOMING">Grooming (90 min)</option>
-      </select>
-    </div>
-
-    <button type="button" class="btn-primary" (click)="onBookAppointment()">
-      Book Appointment
-    </button>
-  </section>
+  <app-booking-form [(date)]="bookingDate" />
 
   @if (calendar.isLoading()) {
     <app-paw-loader
