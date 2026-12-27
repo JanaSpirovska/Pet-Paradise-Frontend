@@ -3,7 +3,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { AppointmentCalendarComponent } from './appointment-calendar';
 import { AuthService } from '../../../core/services/authService';
-import { CalendarAppointment } from '../../../core/services/calendarStateService';
+import { CalendarAppointment } from '../../../core/services/calendar-state.service';
 import { environment } from '../../../../environments/environment';
 
 describe('AppointmentCalendarComponent', () => {

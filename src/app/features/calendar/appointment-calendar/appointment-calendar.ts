@@ -16,7 +16,7 @@ import {
   CLOSING_HOUR,
   CalendarAppointment,
   CalendarStateService
-} from '../../../core/services/calendarStateService';
+} from '../../../core/services/calendar-state.service';
 import { PawLoaderComponent } from '../../../shared/paw-loader/paw-loader';
 
 @Component({

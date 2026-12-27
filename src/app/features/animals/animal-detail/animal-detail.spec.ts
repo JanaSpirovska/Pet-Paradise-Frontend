@@ -5,7 +5,7 @@ import { AnimalDetailComponent } from './animal-detail';
 import { AnimalService } from '../../../core/services/animalService';
 import { AnimalHealthRecordService } from '../../../core/services/animalHealthRecordService';
 import { AuthService } from '../../../core/services/authService';
-import { CalendarStateService } from '../../../core/services/calendarStateService';
+import { CalendarStateService } from '../../../core/services/calendar-state.service';
 import { Animal } from '../../../core/models/pet-paradise.models';
 
 describe('AnimalDetailComponent meet-and-greet booking', () => {
