@@ -152,7 +152,12 @@
 
               <h2>{{ item.name }}</h2>
               <p class="desc">{{ item.description }}</p>
-              <p class="stock">In stock: <strong>{{ item.quantity }}</strong></p>
+              <p class="stock">
+                In stock: <strong>{{ item.quantity }}</strong>
+                @if (item.quantity > 0 && item.quantity <= 3) {
+                  <span class="low-stock-pill">Only {{ item.quantity }} left!</span>
+                }
+              </p>
 
               @if (auth.isStaff()) {
                 <div class="staff-controls">
