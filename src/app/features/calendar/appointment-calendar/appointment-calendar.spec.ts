@@ -341,6 +341,52 @@ describe('AppointmentCalendarComponent', () => {
     expect(component.calendar.bannerMessage()).toContain('rolled back');
   });
 
+  it('17. refuses to book a grooming that would run past closing time', () => {
+    const component = createOn(new Date(2026, 11, 28, 8));
+    component.newDate = '2026-12-28';
+    component.newHour = 16;
+    component.newType = 'GROOMING';
+
+    component.onBookAppointment();
+    httpMock.expectNone(`${environment.apiUrl}/appointments/appointments`);
+    expect(component.calendar.bannerMessage()).toContain('past closing time (17:00)');
+
+    component.newType = 'VET';
+    component.onBookAppointment();
+    httpMock.expectOne(`${environment.apiUrl}/appointments/appointments`).flush({
+      id: 112,
+      timeOfAppointment: '2026-12-28T16:00:00',
+      appointmentType: 'VET'
+    });
+  });
+
+  it('18. refuses to move a grooming past closing time by keyboard, button or drop', () => {
+    const component = createOn(new Date(2026, 11, 28, 8));
+    const appt: CalendarAppointment = {
+      id: 113,
+      timeOfAppointment: '2026-12-28T15:00:00',
+      appointmentType: 'GROOMING',
+      customerId: 2
+    };
+    component.calendar.appointments.set([appt]);
+
+    component.startKeyboardMove(appt);
+    component.keyboardTargetSlotIso.set('2026-12-28T16:00:00');
+    expect(component.isSlotConflict('2026-12-28T16:00:00')).toBe(true);
+    component.confirmKeyboardMove();
+    expect(component.keyboardStatusMessage()).toContain('past closing time');
+
+    component.shiftAppointment(appt, 0, 1);
+    expect(component.keyboardStatusMessage()).toContain('past closing time');
+
+    component.draggedAppt.set(appt);
+    component.onDrop(new Event('drop') as DragEvent, '2026-12-28T16:00:00');
+    expect(component.calendar.bannerMessage()).toContain('past closing time');
+
+    httpMock.expectNone(`${environment.apiUrl}/appointments/113`);
+    expect(component.calendar.appointments()[0].timeOfAppointment).toBe('2026-12-28T15:00:00');
+  });
+
   it('16. does not show the previous user\'s appointments when loading fails', () => {
     const component = createOn(new Date(2026, 11, 28, 8));
     component.calendar.appointments.set([

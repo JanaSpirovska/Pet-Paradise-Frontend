@@ -13,6 +13,7 @@ import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../../core/services/authService';
 import {
   AppointmentType,
+  CLOSING_HOUR,
   CalendarAppointment,
   CalendarStateService
 } from '../../../core/services/calendarStateService';
@@ -116,13 +117,17 @@ export class AppointmentCalendarComponent implements OnInit {
     return day === 0 || day === 6; // 0 = Sunday, 6 = Saturday
   }
 
-  // Why a slot can never be used, whatever else is booked; null when it is open
-  private closedSlotReason(slotIso: string): string | null {
+  // Why this service can never use a slot, whatever else is booked; null when it is open
+  private closedSlotReason(slotIso: string, type: AppointmentType): string | null {
     if (this.isWeekend(slotIso)) {
       return 'Shelter is closed on weekends. Please choose Monday–Friday.';
     }
     if (new Date(slotIso).getTime() <= Date.now()) {
       return 'That time has already passed. Please choose a future slot.';
+    }
+    if (this.calendar.endsAfterClosing(slotIso, type)) {
+      const minutes = this.calendar.getDurationMinutes(type);
+      return `${this.typeLabels[type]} takes ${minutes} minutes and would run past closing time (${CLOSING_HOUR}:00). Please choose an earlier slot.`;
     }
     return null;
   }
@@ -196,7 +201,7 @@ export class AppointmentCalendarComponent implements OnInit {
     const appt = this.draggedAppt();
     this.draggedAppt.set(null);
     if (!appt) return;
-    const closedReason = this.closedSlotReason(targetSlotIso);
+    const closedReason = this.closedSlotReason(targetSlotIso, appt.appointmentType);
     if (closedReason) {
       this.calendar.bannerMessage.set(closedReason);
       return;
@@ -228,7 +233,7 @@ export class AppointmentCalendarComponent implements OnInit {
 
   private isSlotBlocked(slotIso: string, appt: CalendarAppointment): boolean {
     return (
-      this.closedSlotReason(slotIso) !== null ||
+      this.closedSlotReason(slotIso, appt.appointmentType) !== null ||
       this.calendar.hasOverlap(slotIso, appt.appointmentType, appt.id)
     );
   }
@@ -324,7 +329,7 @@ export class AppointmentCalendarComponent implements OnInit {
       return;
     }
 
-    const closedReason = this.closedSlotReason(targetIso);
+    const closedReason = this.closedSlotReason(targetIso, appt.appointmentType);
     if (closedReason) {
       this.keyboardStatusMessage.set(`${closedReason} Press Escape to cancel.`);
       return;
@@ -358,7 +363,7 @@ export class AppointmentCalendarComponent implements OnInit {
       this.keyboardStatusMessage.set('Appointments must start between 9:00 and 16:00.');
       return;
     }
-    const closedReason = this.closedSlotReason(nextIso);
+    const closedReason = this.closedSlotReason(nextIso, appt.appointmentType);
     if (closedReason) {
       this.keyboardStatusMessage.set(closedReason);
       return;
@@ -388,7 +393,7 @@ export class AppointmentCalendarComponent implements OnInit {
       return;
     }
     const slotIso = this.buildSlotIso(this.newDate, Number(this.newHour));
-    const closedReason = this.closedSlotReason(slotIso);
+    const closedReason = this.closedSlotReason(slotIso, this.newType);
     if (closedReason) {
       this.calendar.bannerMessage.set(closedReason);
       return;
@@ -416,7 +421,7 @@ export class AppointmentCalendarComponent implements OnInit {
 
     this.ensureDayVisible(nextIso.slice(0, 10));
     this.keyboardTargetSlotIso.set(nextIso);
-    const closedReason = this.closedSlotReason(nextIso);
+    const closedReason = this.closedSlotReason(nextIso, appt.appointmentType);
     if (closedReason) {
       this.keyboardStatusMessage.set(`Target ${this.formatSlotLabel(nextIso)} — ${closedReason}`);
       return;

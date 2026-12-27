@@ -38,6 +38,15 @@ describe('CalendarStateService', () => {
     expect(service.hasOverlap('2026-12-15T10:30:00', 'VET')).toBe(false);
   });
 
+  it('2b. allows each service to end exactly at closing time (17:00) but not after it', () => {
+    expect(service.endsAfterClosing('2026-12-15T15:30:00', 'GROOMING')).toBe(false);
+    expect(service.endsAfterClosing('2026-12-15T16:00:00', 'GROOMING')).toBe(true);
+    expect(service.endsAfterClosing('2026-12-15T16:15:00', 'VET')).toBe(false);
+    expect(service.endsAfterClosing('2026-12-15T16:16:00', 'VET')).toBe(true);
+    expect(service.endsAfterClosing('2026-12-15T16:30:00', 'MEET_AND_GREET')).toBe(false);
+    expect(service.endsAfterClosing('2026-12-15T16:45:00', 'MEET_AND_GREET')).toBe(true);
+  });
+
   it('3. books a meet-and-greet for a selected animal', () => {
     let createdAppointmentId: number | undefined;
     service.bookMeetAndGreet(41, '2026-12-22T10:30:00').subscribe((appointment) => {

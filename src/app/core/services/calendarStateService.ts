@@ -4,6 +4,8 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { AuthService, AuthSession } from './authService';
 
+export const CLOSING_HOUR = 17;
+
 export type AppointmentType = 'VET' | 'GROOMING' | 'MEET_AND_GREET';
 
 export interface CalendarAppointment {
@@ -56,6 +58,14 @@ export class CalendarStateService {
     if (type === 'GROOMING') return 90;
     if (type === 'MEET_AND_GREET') return 30;
     return 45;
+  }
+
+  // True when an appointment starting then would still be running at closing time
+  endsAfterClosing(startIso: string, type: AppointmentType): boolean {
+    const start = new Date(startIso);
+    const closing = new Date(start);
+    closing.setHours(CLOSING_HOUR, 0, 0, 0);
+    return start.getTime() + this.getDurationMinutes(type) * 60_000 > closing.getTime();
   }
 
   loadAppointments(isStaff: boolean): void {
