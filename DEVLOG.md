@@ -75,7 +75,7 @@
   - Deploy to Vercel
   - Fix the Order problem, it still says items are out of stock
 
-## 2026-12-12 — Bug Fixing, Vercel Deployment
+## 2026-12-11 — Bug Fixing, Vercel Deployment
 - **What I worked on:**
   - Tried to fix the problem with the "out of stock message when placing an order". When I tried again it said this: "Checkout failed: Unexpected token ']', ..."derItems":]}}]}}]}}]"... is not valid JSON (HTTP 201)". Fixed the import on the storeService file. 
   - Deployed frontend to vercel
@@ -119,7 +119,7 @@
   - Fixed a missing comma syntax error in `ProductStatus.java` (`AVAILABLE, DELETED, OUT_OF_STOCK`) and updated `OrderService.createOrder` to call `product.setProductStatus(ProductStatus.OUT_OF_STOCK)` (matching the `Product` entity setter), confirming the backend compiles and deploys cleanly on Render.
   - Updated `JwtAuthFilter` on the backend to restrict `GET /orders` and `PUT /orders/{id}/ship` to `STAFF` tokens (`403 Forbidden` for `ADOPTER`), while keeping `POST /orders` and `GET /orders/customer/{id}` accessible to adopters.
 - **Next steps:**
-  - Run `ng test --watch=false` and perform a final end-to-end check on `https://vercel.app` across both `STAFF` and `ADOPTER` accounts ahead of the December 27 submission.
+  - Run `ng test --watch=false` and perform a final end-to-end check on `https://pet-paradise-frontend.vercel.app` across both `STAFF` and `ADOPTER` accounts ahead of the December 27 submission.
   - Verify `SecurityConfig` on the backend restricts `GET /orders` and `PUT /orders/{id}/ship` to `STAFF`.
   - Clean up the test documentation in `README.md` (since `2e29e32` removed `app.spec.ts` and `appointment-calendar.spec.ts`) and replace the placeholder `https://onrender.com` Swagger link once the exact endpoint is confirmed.
   - Perform final end-to-end testing on the live Vercel + Render deployment for both `STAFF` and `ADOPTER` accounts.
@@ -159,7 +159,6 @@
   - Updated `AppointmentCalendarComponent` with `nextWorkday(new Date())` so that the schedule and quick-booking form automatically open on today's date or skips from Saturday/Sunday to Monday so that the 5 day workweek stays on weekdays only. I also added new buttons such as  `Prev`, `Today` and `Next`.
   - I upgraded to unit test suite from only 6 tests to 17 tests across 4  spec files. Thes 4 files cover double-failure rollback, the meet-and-greet 30 minute overlap rules, unauthorised move blocking and `authInterceptor` origin/401/403 behaviou, as well as `StoreService` stock caps and checkout.
   - Shifted the seeded PostgreSQL appointments forward into the current week via pgAdmin so that the demo appointments appear immediately when opening the calendar.
-  - Shifted the seeded PostgreSQL appointments forward into the current week via pgAdmin so demo appointments appear immediately when opening `/calendar`.
   - When testing out the calendar, I realised that appointments could still be booked on weekends. I changed appointment-calendar.ts so that appointments can only be booked or moved on weekdays (Monday–Friday), displaying a banner message if a user selects or drags onto Saturday or Sunday.
   - Added a new file to conduct tests `appointment-calendar.spec.ts`, it helps to track the keyboard movement and the buttons. 
 - **Things I got stuck on & how I got unstuck:**
@@ -288,3 +287,72 @@
 - **Testing:**
   - The new test chooses Female in the form and checks that Female is what gets saved.
   - `ng test --watch=false`: **56 tests passed across 12 test files**. `ng build`: passed with no warnings.
+
+## 2026-12-27 — Final Bug Fixes Before Submission
+- **How the bugs were found:**
+  - I asked Claude Code to check the app again and to discover any new bugs. It read the frontend and backend code and found a total of 7 bugs. While testing the calendar myself, I cleared the date, tried to book and only got the message "Failed to create appointment." This is wrong as it should send another message.
+- **Calendar fixes:**
+  - Clearing the Start Date broke the calendar and half the slots got cut off and disappeared. This shouldn't be the case as it should still show the calendar in its normal state. Pressing the clear button should not break the entire calendar. It showed "NaN-NaN-NaN". It now keeps the last valid date.
+  - Booking without a date sent an incomplete request to the server. It now properly shows "Please choose a date first."
+  - When the server rejected a keyboard move, the page still said "Moved" next to the rollback message. Now, only the rollback message is visible. Moved should not be there as the appointment has not been moved!
+  - If the next user's appointments failed to load, the previous user's appointments stayed on the screen. They are now cleared when the user changes.
+- **Store and animal fixes:**
+  - Staff couldn't restock a sold-out product, this was because the backend only allowed changes to products marked `AVAILABLE`. Restocking now works properly and makes the product available again.
+  - Two quick clicks on +1 Stock only counted once. Stock changes are now saved one after another. For example - If you had 5 items and clicked +1 Stock twice quickly, you got 6 instead of 7. Now you correctly get 7.
+  - The forms accepted a negative price or age. This is invalid since the price of an item cannot be negative and the age of an animal cannot be negative. The Save button is now disabled for these values, which means that the user has to enter positive values for the price and age. In addition, the backend refuses them for new products and animals. It also refuses a negative age or stock when an animal or product is edited.
+- **Decision:**
+  - Stock clicks wait in a queue instead of the button being disabled while saving, so no click is lost. I could have decided to turn the button off while it was saving but this would've created another problem, staff would have to wait after every click. So the clicks wait in line instead, and every single click is counted.
+- **DEVLOG corrections:** fixed the date of the 11 December entry, a wrong link and a repeated line.
+- **Where AI helped:**
+  - Claude Code found the bugs, wrote the fixes and their tests, and drafted this entry. After Claude was done, I edited the devlog and wrote it in my own words.
+- **Testing:**
+  - Frontend: `ng test --watch=false`: **63 tests passed across 13 test files**. `ng build`: passed with no warnings.
+  - Backend: **13 tests passed**, run against an in-memory database.
+- **Live check:** after I redeployed the backend on Render, the live server refused a product with a negative price.
+
+### 27 December: Happy faces for adopted pets
+- **What changed:** adopted pets used the same images as available ones, with only a heart badge added. All 15 species now have second images with closed, smiling eyes, which are shown once the pet is adopted. The heart badge stays.
+- **Where AI helped:**
+  - I generated the new smiling pictures with ChatGPT by using the normal images as sources.
+  - Claude Code removed the coloured specks around the edges, shrank the pictures to WebP files of about 13 to 26 KB each, updated the pet avatar component and its test, and helped draft this entry. After it was done, I edited the text and put it into my own words.
+- **Testing:**
+  - The avatar test now checks that an adopted pet gets the happy picture and the heart badge. This is important so that it is accurate and consistent.
+  - `ng test --watch=false`: **63 tests passed across 13 test files**. `ng build`: passed with no warnings.
+
+### 27 December: Closing time and a smaller calendar component
+- **Why:** these were open suggestions in the professor's report.
+- **Closing time:** a 90-minute `GROOMING` appointment could start at 16:00 and run until 17:30. Now every appointment has to finish by 17:00, so the last grooming slot in the calendar is 15:00. The rule applies to booking, moving, and booking a meet-and-greet from an animal's page. This is a fix that needed to be implemented so that the calendar is consistent and now staff can close at the appropriate time.
+- **Calendar split:** the calendar component had about 480 lines. It was the largest file in the entire project, which made it hard to read and change. The booking form and the week/day grid are now separate components, and the main one has about 100 lines.
+- **File name:** renamed `calendarStateService.ts` to `calendar-state.service.ts` so it matches its test file. This is done for consistency.
+- **Backend check:** at first only the frontend checked the closing time. Now the backend also refuses appointments that are in the past or don't fit between 9:00 and 17:00. The backend and the frontend need to align so that there are no gaps.
+- **Wrong error code:** asking the backend for something that doesn't exist, like an animal with a made-up number, gave a server error (500). Now it gives not found (404) which is correct.
+- **Where AI helped:**
+  - Claude Code made these changes and their tests, and drafted this entry. I edited it after it was done.
+- **Testing:**
+  - New tests cover closing time in the calendar, the booking form and the animal page.
+  - `ng test --watch=false`: **68 tests passed across 15 test files**. `ng build`: passed with no warnings.
+  - Backend, after adding these checks at the end of the day: **24 tests passed**, run against an in-memory database.
+
+### 27 December: Password hashing
+- **Problem:** the backend stored passwords as plain text, so anyone who could see the database could read them. This is a problem as anyone could access all the accounts since they are readable.
+- **Fix:** passwords are now stored as BCrypt hashes when someone registers or staff add a customer. Older passwords are hashed when the server starts, so everyone can still sign in with the same password. The database only has the hashed text like `$2a$10$N9qo8uLO...` and never the real password. So now when someone accesses the database, they will only see the hashed text instead of the plain text, essentially making the passwords unreadable. Registering with an empty password is refused.
+- **Decision:** I only added Spring's small password library and not all of Spring Security, because the app already has its own JWT filter.
+- **Live check:** I backed up the live Render database first, because the old version can't read the new passwords. After the change was deployed on Render, both demo accounts could still sign in with the same passwords.
+- **Where AI helped:**
+  - Claude Code wrote the change and its tests, and drafted this entry. I edited it after it was done!
+- **Testing:**
+  - The tests check that older accounts can still sign in, that wrong passwords are refused, and that new accounts are saved with a hash.
+  - Backend: **18 tests passed**, run against an in-memory database.
+
+### 27 December: Moving the database to Neon
+- **Problem:** the free PostgreSQL database on Render expires on 12 January 2027. After that the live app would stop working, maybe before the grades are out. This is a problem as the data will not be shown and therefore testing will be impossible to do. The professor won't be able to grade my app.
+- **Fix:** I moved the database to Neon, whose free plan doesn't expire after 30 days. I backed up the Render database with pgAdmin first, then I restored it into Neon, and changed the database settings of the backend on Render so that they now contain the details of the Neon Server. No code had to change during this process.
+- **Problem during the restore:** pgAdmin showed the restore as failed, which confused me. The errors were only about the owner of the tables, because the Render database user doesn't exist on Neon. All the tables and data were copied, I checked this and saw that all of the tables were there.
+- **Decision:** the free plan has a monthly limit on how long the database can be awake. I set the backend to close its database connections when nobody is using the app, so the database can go to sleep. This was done using a new environment variable (which I added on Render): `SPRING_DATASOURCE_HIKARI_MINIMUMIDLE = 0`.
+  - The backend keeps some connections to the database open so that it can answer quickly. A tool called HikariCP, which comes with Spring Boot, manages them.
+  - Normally it would keep 10 connections open all the time, even when nobody is actually using the app. With this variable set to 0, it's allowed to close all of them when they're not needed.
+- **Where AI helped:**
+  - Claude Code suggested the steps and settings, read the pgAdmin logs, checked the live backend and drafted this entry, after Claude was done I edited this entry and wrote it in my own words. I set up Neon, did the backup and restore of the Render database, and changed the settings on Render to reflect the new changes.
+- **Testing:**
+  - A query on Neon showed 3 open connections from the backend.
+  - On the live backend, both demo accounts could sign in, and the animals, products, orders, appointments and audit log loaded with the same data as before.
